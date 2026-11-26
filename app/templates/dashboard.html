@@ -1,0 +1,542 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_dashboard" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;1,7..72,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+  @layer base {
+    html, body { margin: 0; padding: 0; }
+    body { overscroll-behavior: none; }
+    main > :first-child { margin-top: 0 !important; }
+    main > :last-child { margin-bottom: 0 !important; }
+  }
+  ::-webkit-scrollbar { display: none; }
+</style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "tertiary": "#4d3300",
+          "surface-container-high": "#ece7e4",
+          "error": "#ba1a1a",
+          "secondary-container": "#e1e6c3",
+          "on-secondary": "#ffffff",
+          "surface-container": "#f1ede9",
+          "on-secondary-fixed": "#191d08",
+          "secondary": "#5c6146",
+          "outline": "#86736e",
+          "background": "#fdf8f5",
+          "surface-container-low": "#f7f3ef",
+          "on-primary-fixed-variant": "#703626",
+          "tertiary-fixed": "#ffdeac",
+          "error-container": "#ffdad6",
+          "on-tertiary-fixed": "#281900",
+          "surface-bright": "#fdf8f5",
+          "surface-dim": "#ddd9d6",
+          "surface": "#fdf8f5",
+          "on-secondary-fixed-variant": "#444930",
+          "tertiary-fixed-dim": "#eac07e",
+          "on-tertiary": "#ffffff",
+          "outline-variant": "#d8c2bc",
+          "on-background": "#1c1b1a",
+          "primary-fixed": "#ffdbd1",
+          "inverse-primary": "#ffb5a0",
+          "on-tertiary-fixed-variant": "#5e420a",
+          "on-error-container": "#93000a",
+          "on-surface-variant": "#53433f",
+          "surface-container-highest": "#e6e2de",
+          "primary-fixed-dim": "#ffb5a0",
+          "on-primary-fixed": "#380c02",
+          "primary-container": "#7a3e2d",
+          "primary": "#5e2819",
+          "on-surface": "#1c1b1a",
+          "tertiary-container": "#674a13",
+          "secondary-fixed": "#e1e6c3",
+          "inverse-surface": "#31302e",
+          "surface-container-lowest": "#ffffff",
+          "on-primary-container": "#ffad96",
+          "surface-variant": "#e6e2de",
+          "inverse-on-surface": "#f4f0ec",
+          "on-primary": "#ffffff",
+          "surface-tint": "#8d4d3b",
+          "on-tertiary-container": "#e4bb79",
+          "on-error": "#ffffff",
+          "on-secondary-container": "#62674c",
+          "secondary-fixed-dim": "#c5caa9"
+        },
+        borderRadius: {
+          "DEFAULT": "0.125rem",
+          "lg": "0.25rem",
+          "xl": "0.5rem",
+          "full": "0.75rem"
+        },
+        fontFamily: {
+          "display": ["Playfair Display", "serif"],
+          "body": ["Literata", "serif"],
+          "sans": ["Inter", "sans-serif"]
+        }
+      }
+    }
+  }
+</script>
+</head>
+<body class="bg-[#FAF7F2] font-body text-on-surface antialiased selection:bg-primary-fixed selection:text-primary">
+<!-- Serene Sanctuary Sidebar -->
+<aside class="fixed left-4 top-0 z-50 w-[312px] pointer-events-auto filter drop-shadow-[0_12px_24px_rgba(40,32,25,0.14)]" style="height: min(96vh, 880px); filter: drop-shadow(rgba(44, 30, 22, 0.14) 0px 12px 24px) drop-shadow(rgba(0, 0, 0, 0.08) 0px 2px 6px);">
+  <!-- Bookmark Ribbon Body with V-notch swallowtail cutout -->
+  <div class="relative w-full h-full flex flex-col justify-between pt-5 pb-12 px-4 transition-all duration-300" style="background-color: rgb(221, 229, 220); clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% calc(100% - 28px), 0% 100%);">
+    <!-- Faux-stitched inner border line -->
+    <div class="absolute inset-1.5 pointer-events-none rounded-sm border border-dashed border-[#B5C2B4]/80" style="clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% calc(100% - 26px), 0% 100%);"></div>
+
+    <!-- Antique Brass Grommet / Eyelet at Top Center -->
+    <div class="absolute top-2.5 right-6 w-5 h-5 rounded-full flex items-center justify-center shadow-inner z-10" style="background: radial-gradient(circle, #8A7B54 0%, #AFA47B 65%, #6E613F 100%); border: 1.5px solid #635738;">
+      <div class="w-2 h-2 rounded-full bg-[#34312A] shadow-inner"></div>
+    </div>
+
+    <!-- Top Section: Athenaeum Brand Emblem & Identity -->
+    <div class="relative z-10 flex flex-col items-center text-center mt-2"><div class="w-20 h-20 mb-2 flex items-center justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDX0LV4kGK6pO18lNmuCVKcZEtCWF3Lf97anPxF0xNffxfadcnxp_zYSkvk-ZK2wxbllHb1UWR5_bbycyaY9mEMwt9QK0CRIF_3Fkb7RifDoMhfFzeRqas6OB_Ph_q7XRsqSQwLZGZAueICkuLoyCPZb3La-JFP71DSWKv0uH5Y_OtDEISf8wCj2Dutl4Oc52Cui5OqZd6HInDt8ZATzw4lqqCDFreoFYT4bH4FXEbVmHUfDOAGQynoZg" alt="Athenaeum Emblem" class="w-full h-full object-contain filter contrast-105"></div><div class="font-display font-bold tracking-[0.18em] text-[#2C241E] text-lg uppercase leading-tight">ATHENAEUM</div><div class="font-sans text-xs tracking-[0.18em] uppercase text-[#536052] font-semibold mt-1">Personal Sanctuary</div><div class="w-12 h-[1px] bg-[#BCC9BB] mt-2.5 mb-3"></div></div>
+
+    <!-- Navigation Action Card -->
+    <div class="relative z-10 px-0.5">
+      <a href="#" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-surface-container-lowest/95 border border-[#C5D1C4] shadow-sm hover:border-primary-container/40 transition-all text-[#28211C] group">
+        <div class="w-4 h-4 grid grid-cols-2 gap-0.5 p-0.5 rounded-sm bg-[#5C6146]/15 group-hover:bg-[#5C6146]/25 transition-colors">
+          <span class="bg-[#5C6146] rounded-[1px]"></span>
+          <span class="bg-[#5C6146] rounded-[1px]"></span>
+          <span class="bg-[#5C6146] rounded-[1px]"></span>
+          <span class="bg-[#5C6146] rounded-[1px]"></span>
+        </div>
+        <span class="font-display font-semibold text-xs tracking-wide text-[#231E1B]">Sanctuary Desk</span>
+      </a>
+    </div>
+
+    <!-- Philosopher Portrait Slate Card -->
+    <div class="relative z-10 rounded-sm bg-[#1A1D1C] text-[#F3EFEA] p-2.5 shadow-md flex flex-col overflow-hidden border border-[#2F3432]">
+      <div class="w-[280px] h-[280px] mx-auto bg-[#141615] rounded-sm overflow-hidden mb-2 relative flex items-center justify-center">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8LoKn_kBC2JqD8wX1dODiFPGwM0Dl_L43dwAP-toh8vTt38LtUubgN47xGwgKwFANB2sWEuJ_fwOwhhOCmamIXkF4k3WWU0VJuEQVY5xz94nriKvgVa2PT5y9jm75t4OSBalrxqcDiNLw5Ix17qNeG8gJhccy0LHEn1u4kwiQdyBEUsU_UoAvzRKInNMlqu_Zo2UTI2ofJswszX_zOR86GGOQhT8GavCbafGOpEEufA" alt="I. Kant Bust" class="w-full h-full object-cover filter contrast-110 opacity-90">
+        <div class="absolute inset-0 bg-gradient-to-t from-[#1A1D1C] via-transparent to-transparent opacity-80"></div>
+      </div>
+      <div class="flex items-baseline justify-between px-1 pt-1">
+        <span class="font-display italic text-xs text-[#EAE4DC] tracking-wide">Critique &amp; Reason</span>
+        <span class="font-sans text-[0.5625rem] font-bold uppercase tracking-[0.16em] text-[#A69C90]">I. KANT</span>
+      </div>
+    </div>
+
+    <!-- Aristotle Maxim & Quote Block -->
+    <div class="relative z-10 px-1 py-1 text-left border-t border-[#BCC9BB]/70 mt-2">
+      <p class="font-display italic text-[#30382E] text-xs leading-relaxed mt-2.5 mb-1.5">
+        “The roots of education are bitter, but the fruit is sweet.”
+      </p>
+      <span class="font-sans text-[0.625rem] uppercase tracking-[0.18em] text-[#556353] font-semibold block">— ARISTOTLE</span>
+    </div>
+
+    <!-- Scholarly Ribbon Footer Notch Base -->
+    <div class="relative z-10 pt-2 border-t border-[#BCC9BB]/70 flex items-center justify-between text-[#556353] font-sans text-[0.625rem] uppercase tracking-wider mb-2">
+      <span class="font-semibold tracking-[0.12em]">Autonomous Scholar</span>
+      <span class="font-serif italic font-medium">Est. 335 BC</span>
+    </div>
+  </div>
+</aside>
+<!-- Main Sanctuary Workspace -->
+<div class="pl-[328px]">
+<!-- Top Navigation Header -->
+<header class="fixed top-0 left-[328px] right-0 h-16 bg-[#FAF7F2]/90 backdrop-blur-xl z-40 border-b border-[#EADFD7] shadow-[0_1px_6px_rgba(94,40,25,0.03)]">
+<div class="h-16 w-full px-8 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 font-sans text-xs text-[#6C5E58]">
+<span class="hover:text-primary transition-colors cursor-pointer">Sanctuary of Peace &amp; Contemplation</span>
+
+
+<span class="material-symbols-outlined text-xs text-[#A89C94]">chevron_right</span>
+<span class="text-primary-container font-semibold">Sanctuary Desk</span>
+</div>
+</div>
+<div class="flex items-center gap-6">
+
+<button aria-label="Notifications" class="relative p-1.5 rounded text-[#6C5E58] hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-primary-container rounded-full ring-2 ring-[#FAF7F2]"></span>
+</button>
+<div class="flex items-center gap-3 pl-3 border-l border-[#E6E0D5]">
+<div class="flex flex-col text-right">
+<span class="font-sans text-xs font-bold text-[#2D211C] leading-tight">Ivan Joseph B. Zara</span>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67]">Independent Scholar • Philosophy &amp; CS</span>
+</div>
+<div class="w-8 h-8 rounded-full border border-primary-container/30 p-0.5 bg-surface-container-lowest shadow-sm">
+<img alt="Ivan Joseph" class="w-full h-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida/ALJJyrDhgRgraIl6DljuiZFUJ2o49LgshlYe3eEt_59aWNRJlc6WWdk5QWr_XPjmJ76xN1SfEzeKG82ya2saaZHSubCL9SYZLRQslFqa68kmyv-Tov7yfsl3Obb5O000lbpsdR1DCHpM_UfQ8itK8qeghbjjtwxT8vWnYSaaLH3quMy3Jtx3Nfp2sNotnlkFjzDoQa7D6UWFxl88oTotMROaWLCZy98whcXxE5PY8xd3kkKl8g">
+</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Core Dashboard Body -->
+<main class="relative pt-16 bg-[#FAF7F2] w-full min-h-screen">
+<div class="w-full px-8 py-10 lg:px-12 flex flex-col gap-10 max-w-[1400px] mx-auto">
+<!-- Scholarly Hero Greeting -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2 border-b border-[#EADFD7]">
+<div>
+<div class="flex items-center gap-2 text-primary-container font-sans text-xs uppercase tracking-[0.14em] font-semibold mb-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container inline-block"></span>
+<span>Sanctuary of Learning &amp; Contemplation • Academic Year 2026–2027</span>
+</div>
+<h1 class="font-display text-3xl sm:text-4xl text-[#2B211C] tracking-tight font-semibold">
+            Welcome back, Ivan
+          </h1>
+</div>
+<!-- Quick Session Indicator & Active Term -->
+<div class="flex items-center gap-3 bg-surface-container-lowest px-4 py-2.5 rounded-lg border border-[#E6E0D5] shadow-sm">
+<div class="w-8 h-8 rounded bg-[#F7F3EF] border border-[#E4DED5] flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined text-base">hourglass_top</span>
+</div>
+<div class="flex flex-col">
+<span class="font-sans text-[0.625rem] uppercase tracking-[0.14em] text-[#7A6E67] font-semibold">Autodidact Session</span>
+<span class="font-sans text-xs font-bold text-[#2D211C]">Prelim Period • Week 5</span>
+</div>
+</div>
+</div>
+<!-- 6 Core Study Hub Cards (3x2 Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Card 1: Scholastic Standing / Grades -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-primary-container"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Grades &amp; Standing</span>
+<span class="px-2 py-0.5 rounded bg-[#F7F3EF] border border-[#EAE3DC] font-sans text-[0.6875rem] text-primary-container uppercase font-semibold tracking-wider">Prelims</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-[#2D211C] tracking-tight">1.25</span>
+<span class="font-sans text-xs text-[#7A6E67]">Cumulative GWA</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-primary-container hover:text-primary font-sans text-xs font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform" type="button">
+<span>View Scholastic Record</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Card 2: Archival Notes & Folios -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-[#D8C2BC]"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Notes &amp; Folios</span>
+<span class="material-symbols-outlined text-[#7A6E67]">description</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-[#2D211C] tracking-tight">14</span>
+<span class="font-sans text-xs text-[#7A6E67]">Archived Folios</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-[#53433F] hover:text-primary-container font-sans text-xs font-semibold flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-base">cloud_upload</span>
+<span>Upload manuscript</span>
+</button>
+</div>
+</div>
+<!-- Card 3: Modules & Syllabi -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-tertiary-fixed-dim"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Modules &amp; Syllabi</span>
+<span class="material-symbols-outlined text-[#7A6E67]">menu_book</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-[#2D211C] tracking-tight">6</span>
+<span class="font-sans text-xs text-[#7A6E67]">Active Syllabi</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-primary-container hover:text-primary font-sans text-xs font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform" type="button">
+<span>Browse syllabi</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Card 4: Quiz & Dialectics -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-[#D8C2BC]"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Quiz &amp; Dialectics</span>
+<span class="material-symbols-outlined text-[#7A6E67]">psychology</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-[#2D211C] tracking-tight">4</span>
+<span class="font-sans text-xs text-[#7A6E67]">Decks to practice</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="bg-primary-container text-on-primary hover:bg-primary px-3.5 py-1.5 rounded font-sans text-xs uppercase tracking-wider font-semibold transition-colors flex items-center gap-1 shadow-sm" type="button">
+<span class="material-symbols-outlined text-sm">play_arrow</span>
+<span>Start Practice</span>
+</button>
+</div>
+</div>
+<!-- Card 5: Flashcards & Memory Codex -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-[#D8C2BC]"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Flashcards</span>
+<span class="material-symbols-outlined text-[#7A6E67]">style</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-[#2D211C] tracking-tight">128</span>
+<span class="font-sans text-xs text-[#7A6E67]">Cards crafted</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-primary-container hover:text-primary font-sans text-xs font-semibold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform" type="button">
+<span>Review Queue</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Card 6: Tasks & Scholarly Deadlines -->
+<div class="group bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)] hover:shadow-md hover:border-[#D8C2BC] transition-all relative overflow-hidden flex flex-col justify-between min-h-[178px]">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-primary-container"></div>
+<div>
+<div class="flex items-center justify-between mb-2">
+<span class="font-display text-lg font-semibold text-[#2D211C]">Tasks &amp; Deadlines</span>
+<span class="material-symbols-outlined text-primary-container">priority_high</span>
+</div>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display text-3xl font-bold text-primary-container tracking-tight">3</span>
+<span class="font-sans text-xs text-[#7A6E67]">Pending to submit</span>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between">
+<button class="text-[#53433F] hover:text-primary-container font-sans text-xs font-semibold flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-base">checklist</span>
+<span>Manage Tasks</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Command Deck: Split 2/3 and 1/3 -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Primary Academic Ledger & Telemetry (Span 8) -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Study Tracker Telemetry -->
+<div class="bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)]">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#F0EBE5] gap-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">timer</span>
+<h2 class="font-display text-xl font-semibold text-[#2D211C]">Study Contemplation Tracker</h2>
+</div>
+<span class="font-sans text-xs uppercase tracking-wider text-primary-container font-bold bg-[#FAF5F0] px-2.5 py-1 rounded border border-[#EADFD7]">71% of 20h Target</span>
+</div>
+<!-- Stats Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-[#FAF7F2] p-4 rounded-lg border border-[#EAE3DC] my-5">
+<div class="flex flex-col">
+<span class="font-sans text-[0.625rem] uppercase tracking-[0.14em] text-[#7A6E67] font-semibold">7-Day Total</span>
+<span class="font-display text-2xl text-[#2D211C] font-bold tracking-tight mt-0.5">14.3h</span>
+</div>
+<div class="flex flex-col border-t sm:border-t-0 sm:border-l border-[#E2DBD0] pt-2 sm:pt-0 sm:pl-4">
+<span class="font-sans text-[0.625rem] uppercase tracking-[0.14em] text-[#7A6E67] font-semibold">Sessions</span>
+<span class="font-display text-2xl text-[#2D211C] font-bold tracking-tight mt-0.5">18</span>
+</div>
+<div class="flex flex-col border-t sm:border-t-0 sm:border-l border-[#E2DBD0] pt-2 sm:pt-0 sm:pl-4">
+<span class="font-sans text-[0.625rem] uppercase tracking-[0.14em] text-primary-container font-bold">Upcoming Colloquium</span>
+<span class="font-sans text-sm font-bold text-[#2D211C] mt-1 truncate">Oral Defense</span>
+</div>
+</div>
+<!-- Weekly Distribution Sparkline / Terracotta Bar Chart -->
+<div class="pt-2">
+<div class="grid grid-cols-7 gap-3 h-24 items-end pt-2">
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-12 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">M</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-16 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">T</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-14 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">W</span>
+</div>
+<!-- Highlight Day (Thursday) -->
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-primary-container rounded-sm h-20 group-hover:bg-primary transition-colors shadow-sm"></div>
+<span class="font-sans text-xs text-primary-container font-bold">T</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-16 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">F</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-9 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">S</span>
+</div>
+<div class="flex flex-col items-center gap-1.5 group">
+<div class="w-full bg-[#EADFD7] rounded-sm h-5 group-hover:bg-primary-container transition-colors"></div>
+<span class="font-sans text-xs text-[#7A6E67]">S</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Recent Academic Actions Chronicle -->
+<div class="bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)]">
+<div class="flex items-center justify-between pb-3 border-b border-[#F0EBE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[#7A6E67]">history_edu</span>
+<h2 class="font-display text-xl font-semibold text-[#2D211C]">Recent Dialectics &amp; Folios</h2>
+</div>
+<button class="text-[#7A6E67] hover:text-[#2D211C] font-sans text-xs uppercase tracking-wider font-semibold transition-colors" type="button">
+                Filter
+              </button>
+</div>
+<div class="flex flex-col divide-y divide-[#F0EBE5] mt-2">
+<div class="py-3 flex items-center gap-3 hover:bg-[#FAF7F2] px-2 rounded transition-colors">
+<div class="w-7 h-7 rounded bg-[#FAF5F0] border border-[#EADFD7] flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-sm">style</span>
+</div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate flex-1">Ethics Flashcards: Deck III (Aristotelian Virtue)</span>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0">09:15</span>
+</div>
+<div class="py-3 flex items-center gap-3 hover:bg-[#FAF7F2] px-2 rounded transition-colors">
+<div class="w-7 h-7 rounded bg-[#FAF5F0] border border-[#EADFD7] flex items-center justify-center text-[#7A6E67] shrink-0">
+<span class="material-symbols-outlined text-sm">menu_book</span>
+</div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate flex-1">Nicomachean Ethics — Module 2 Commentary</span>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0">Yesterday</span>
+</div>
+<div class="py-3 flex items-center gap-3 hover:bg-[#FAF7F2] px-2 rounded transition-colors">
+<div class="w-7 h-7 rounded bg-[#FAF5F0] border border-[#EADFD7] flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-sm">grade</span>
+</div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate flex-1">Prelim Scholastic Assessment Recorded</span>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0">Oct 20</span>
+</div>
+<div class="py-3 flex items-center gap-3 hover:bg-[#FAF7F2] px-2 rounded transition-colors">
+<div class="w-7 h-7 rounded bg-[#FAF5F0] border border-[#EADFD7] flex items-center justify-center text-[#7A6E67] shrink-0">
+<span class="material-symbols-outlined text-sm">psychology</span>
+</div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate flex-1">Dialectic Drill: Syllogistic Deductions</span>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0">Oct 19</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Academic Calendar & Scholarly Mentorship (Span 4) -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Contemplative Academic Calendar -->
+<div class="bg-surface-container-lowest rounded-lg p-6 border border-[#E6E0D5] shadow-[0_2px_8px_rgba(94,40,25,0.03)]">
+<div class="flex items-center justify-between mb-4 pb-2 border-b border-[#F0EBE5]">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">calendar_month</span>
+<h2 class="font-display text-lg font-semibold text-[#2D211C]">October 2026</h2>
+</div>
+<div class="flex items-center gap-1 text-[#7A6E67]">
+<button aria-label="Previous month" class="p-1 hover:text-[#2D211C] hover:bg-[#FAF7F2] rounded transition-colors" type="button">
+<span class="material-symbols-outlined text-base">chevron_left</span>
+</button>
+<button aria-label="Next month" class="p-1 hover:text-[#2D211C] hover:bg-[#FAF7F2] rounded transition-colors" type="button">
+<span class="material-symbols-outlined text-base">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Calendar Grid -->
+<div class="grid grid-cols-7 gap-1 text-center font-sans text-xs">
+<!-- Day headers -->
+<span class="py-1 text-[#86736E] font-semibold">S</span>
+<span class="py-1 text-[#86736E] font-semibold">M</span>
+<span class="py-1 text-[#86736E] font-semibold">T</span>
+<span class="py-1 text-[#86736E] font-semibold">W</span>
+<span class="py-1 text-[#86736E] font-semibold">T</span>
+<span class="py-1 text-[#86736E] font-semibold">F</span>
+<span class="py-1 text-[#86736E] font-semibold">S</span>
+<!-- W1 -->
+<span class="py-1.5 text-[#C5BAAF]">27</span>
+<span class="py-1.5 text-[#C5BAAF]">28</span>
+<span class="py-1.5 text-[#C5BAAF]">29</span>
+<span class="py-1.5 text-[#C5BAAF]">30</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">1</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">2</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">3</span>
+<!-- W2 -->
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">4</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">5</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">6</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">7</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">8</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">9</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">10</span>
+<!-- W3 -->
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">11</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">12</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">13</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">14</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">15</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">16</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">17</span>
+<!-- W4: Current Week -->
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">18</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">19</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">20</span>
+<span class="py-1.5 bg-primary-container text-on-primary font-bold rounded shadow-sm">21</span>
+<span class="py-1.5 text-primary-container font-bold bg-[#FAF5F0] border border-[#EADFD7] rounded cursor-pointer relative" title="Essay Deadline">
+                22
+                <span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-primary-container rounded-full"></span>
+</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer relative" title="Oral Exam">
+                23
+                <span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-secondary rounded-full"></span>
+</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">24</span>
+<!-- W5 -->
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">25</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">26</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">27</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">28</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">29</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">30</span>
+<span class="py-1.5 text-[#2D211C] hover:bg-[#FAF7F2] rounded cursor-pointer">31</span>
+</div>
+<!-- Agenda Preview for October -->
+<div class="mt-4 pt-3 border-t border-[#F0EBE5] flex flex-col gap-1.5">
+<div class="flex items-center justify-between p-1.5 rounded hover:bg-[#FAF7F2] transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-1.5 h-1.5 rounded-full bg-primary-container shrink-0"></div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate">Comparative Ethics Folio</span>
+</div>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0 font-medium">Oct 22</span>
+</div>
+<div class="flex items-center justify-between p-1.5 rounded hover:bg-[#FAF7F2] transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<div class="w-1.5 h-1.5 rounded-full bg-secondary shrink-0"></div>
+<span class="font-sans text-xs font-semibold text-[#2D211C] truncate">Phil 101 Oral Colloquium</span>
+</div>
+<span class="font-sans text-[0.6875rem] text-[#7A6E67] shrink-0 font-medium">Oct 23</span>
+</div>
+</div>
+</div>
+<!-- Scholarly Mentor Consultation Module -->
+
+</div>
+</div>
+</div>
+<!-- Persistent Floating Curator Action (Bottom Right) -->
+<div class="fixed bottom-6 right-6 z-30">
+<button class="flex items-center gap-2 bg-[#2D2724] text-[#FAF7F2] px-4 py-2.5 rounded-full shadow-lg hover:bg-primary-container hover:text-white transition-all duration-200 border border-[#433B36]" type="button">
+<span class="material-symbols-outlined text-base text-tertiary-fixed-dim">support_agent</span>
+<span class="font-sans text-xs uppercase tracking-wider font-semibold">Help Contact</span>
+</button>
+</div>
+</main>
+</div>
+
+
+
+
+</body></html>

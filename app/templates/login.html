@@ -1,0 +1,280 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta content="web_blank" name="shell-type">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;1,7..72,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-container": "#f1ede9",
+            "error-container": "#ffdad6",
+            "on-primary-container": "#ffad96",
+            "on-error-container": "#93000a",
+            "surface-variant": "#e6e2de",
+            "on-secondary-container": "#62674c",
+            "on-primary-fixed": "#380c02",
+            "on-error": "#ffffff",
+            "error": "#ba1a1a",
+            "outline-variant": "#d8c2bc",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#31302e",
+            "on-tertiary-fixed-variant": "#5e420a",
+            "inverse-on-surface": "#f4f0ec",
+            "surface-container-highest": "#e6e2de",
+            "on-surface-variant": "#53433f",
+            "on-primary": "#ffffff",
+            "on-background": "#1c1b1a",
+            "on-tertiary-fixed": "#281900",
+            "secondary-fixed": "#e1e6c3",
+            "tertiary-fixed-dim": "#eac07e",
+            "background": "#fdf8f5",
+            "tertiary": "#4d3300",
+            "secondary-container": "#e1e6c3",
+            "secondary-fixed-dim": "#c5caa9",
+            "surface-bright": "#fdf8f5",
+            "surface-container-high": "#ece7e4",
+            "outline": "#86736e",
+            "on-primary-fixed-variant": "#703626",
+            "on-secondary-fixed-variant": "#444930",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f7f3ef",
+            "tertiary-container": "#674a13",
+            "surface-tint": "#8d4d3b",
+            "primary": "#5e2819",
+            "inverse-primary": "#ffb5a0",
+            "surface-dim": "#ddd9d6",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#e4bb79",
+            "tertiary-fixed": "#ffdeac",
+            "primary-container": "#7a3e2d",
+            "secondary": "#5c6146",
+            "primary-fixed-dim": "#ffb5a0",
+            "surface": "#fdf8f5",
+            "on-secondary-fixed": "#191d08",
+            "on-surface": "#1c1b1a",
+            "primary-fixed": "#ffdbd1"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          fontFamily: {
+            "display": ["Playfair Display", "serif"],
+            "body": ["Literata", "serif"],
+            "sans": ["Inter", "sans-serif"]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#FAF7F2] font-body text-on-surface antialiased selection:bg-primary-fixed selection:text-primary">
+<main class="w-full bg-[#FAF7F2] min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-12">
+<div class="flex flex-col w-full max-w-5xl">
+<!-- Master Folio Container -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(94,40,25,0.06),0_1px_3px_rgba(0,0,0,0.04)] border border-[#E6E0D6] bg-surface-container-lowest">
+<!-- LEFT PANEL: Archival Sanctuary / Classical Contemplation (Warm Alabaster Stone & Scholarly Heritage) -->
+<div class="lg:col-span-5 relative flex flex-col justify-between p-8 sm:p-10 lg:p-12 bg-gradient-to-b from-[#F5EFE8] via-[#F2ECE3] to-[#EAE3D8] border-b lg:border-b-0 lg:border-r border-[#E4DED5] overflow-hidden">
+<!-- Subtle classical architectural ambiance pattern overlay -->
+<div class="absolute inset-0 opacity-[0.035] pointer-events-none mix-blend-multiply" style="background-image: radial-gradient(#5e2819 1px, transparent 1px); background-size: 24px 24px;"></div>
+<div class="absolute -right-20 -top-20 w-64 h-64 rounded-full bg-primary-container/[0.04] blur-3xl pointer-events-none"></div>
+<!-- Top Brand & Seal Header -->
+<div class="relative z-10 space-y-4">
+<div class="flex items-center">
+
+<div>
+<span class="font-sans text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary-container block">Peripatetic Academy • Est. 335 BC</span>
+<span class="font-display text-lg font-semibold tracking-tight text-on-surface">Sanctuary of Peace &amp; Contemplation</span>
+</div>
+</div>
+<div class="w-10 h-[1.5px] bg-primary-container/30"></div>
+</div>
+<!-- Center Embellishment / Sanctuary Iconography -->
+<div class="relative z-10 my-auto py-10 flex flex-col items-center text-center">
+<div class="relative w-64 h-64 sm:w-72 sm:h-72 mb-6 flex items-center justify-center"><img alt="Athenaeum Classical Motif" class="w-56 h-56 sm:w-64 sm:h-64 object-contain filter contrast-100 mix-blend-multiply opacity-95 transition-transform duration-700 hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTebl07Y3ZJOc44XhgK9Sxs0r14ewiK9D6oSNM5SkZPCi8hvqhd84_6MBSXlYzuEUswSWQah9o4inBYTLHx_ABkL-lpRBRPr1NpFtQ-3j2jUQcyM_LQ34G3viRgoSjIZv4B84eXkF702jVgGlgBTVTKqtjInZ4M6lW_QpiRBcMoEDvVGIqa53OrkiWYIUgXWd9-8tvPWaForOhBeyODpYMpTTRJalIVO0Kus9J1fEwxaCuSaR8WdMGDQ"></div>
+<div class="max-w-xs space-y-2.5">
+<p class="font-display italic text-[#382b26] text-base sm:text-lg leading-relaxed">
+                “The roots of education are bitter, but the fruit is sweet.”
+              </p>
+<div class="pt-1">
+<span class="font-sans text-[0.6875rem] tracking-[0.18em] uppercase text-primary-container font-semibold">— ARISTOTLE</span>
+</div>
+</div>
+</div>
+<!-- Bottom Footer Details -->
+<div class="relative z-10 pt-4 border-t border-[#DFD8CE] flex items-center justify-between text-[#7A6E67]">
+<span class="font-sans text-[0.6875rem] tracking-wider uppercase text-on-surface-variant/80 font-medium">Independent Study Sanctuary</span>
+<span class="font-sans text-[0.6875rem] text-primary-container/60 font-semibold tracking-widest">LYC · MMXXV</span>
+</div>
+</div>
+<!-- RIGHT PANEL: Authentication Command Station -->
+<div class="lg:col-span-7 flex flex-col justify-between p-8 sm:p-10 lg:p-14 bg-surface-container-lowest text-on-surface">
+<div>
+<!-- Header Meta -->
+<div class="flex items-center justify-between pb-6 border-b border-[#F0EBE5]">
+<span class="font-sans text-[0.6875rem] uppercase tracking-[0.14em] px-2.5 py-1 rounded-sm bg-[#F7F3EF] text-[#674A13] font-semibold border border-[#E9E3DC]">
+                Personal Archive
+              </span>
+<span class="font-sans text-[0.6875rem] text-[#86736E] tracking-wider flex items-center gap-1.5 font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Secure Port
+              </span>
+</div>
+<!-- Page Title -->
+<div class="pt-7 pb-6 space-y-1.5">
+<h1 class="font-display text-2xl sm:text-3xl text-on-surface tracking-tight font-semibold">Enter the Sanctuary</h1>
+<p class="font-body text-sm text-[#6C5E58]">Authenticate your scholarly credentials to enter the workspace.</p>
+</div>
+<!-- Role Selector Tabs -->
+<div class="flex items-center justify-between px-3.5 py-2.5 rounded bg-[#FAF7F4] border border-[#E9E3DC]"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-base text-primary-container">auto_stories</span><span class="font-sans text-xs uppercase tracking-wider font-semibold text-[#53433F]">Autodidact Session</span></div><span class="font-sans text-[0.6875rem] uppercase tracking-wider text-[#86736E] font-medium">Autonomous Scholar</span></div>
+<!-- Sign In Form -->
+<form class="space-y-4 my-6" onsubmit="event.preventDefault(); triggerAuth();">
+<div class="space-y-1.5">
+<label class="font-sans text-[0.6875rem] text-[#53433F] uppercase tracking-wider block font-semibold" for="identity" id="identity-label">
+                  Scholar ID or Webmail
+                </label>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#86736E] group-focus-within:text-primary transition-colors">
+<span class="material-symbols-outlined text-lg">alternate_email</span>
+</div>
+<input class="w-full pl-10 pr-4 py-2.5 bg-[#FAF7F4] border border-[#DDD5CC] text-on-surface font-sans text-sm rounded transition duration-200 outline-none focus:bg-white focus:border-primary-container focus:ring-1 focus:ring-primary-container" id="identity" placeholder="ivan@lyceum.archive" required="" type="text" value="ivan@lyceum.archive">
+</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="font-sans text-[0.6875rem] text-[#53433F] uppercase tracking-wider block font-semibold" for="password">
+                    Archival Passkey
+                  </label>
+<a class="font-sans text-xs text-primary-container hover:text-primary hover:underline transition-colors font-medium" href="#">
+                    Forgot passkey?
+                  </a>
+</div>
+<div class="relative group">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#86736E] group-focus-within:text-primary transition-colors">
+<span class="material-symbols-outlined text-lg">key</span>
+</div>
+<input class="w-full pl-10 pr-10 py-2.5 bg-[#FAF7F4] border border-[#DDD5CC] text-on-surface font-sans text-sm rounded transition duration-200 outline-none focus:bg-white focus:border-primary-container focus:ring-1 focus:ring-primary-container" id="password" placeholder="Enter your passkey" required="" type="password" value="••••••••••••••••">
+<button aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#86736E] hover:text-on-surface transition-colors" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-lg" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<label class="flex items-center space-x-2.5 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded-sm border-[#C5BAAF] text-primary-container focus:ring-primary-container/20 cursor-pointer accent-[#7A3E2D]" type="checkbox">
+<span class="font-sans text-xs text-[#53433F]">Remember on this terminal</span>
+</label>
+</div>
+<div class="pt-3">
+<button class="w-full group relative flex items-center justify-center space-x-2 py-3 px-6 rounded bg-primary-container hover:bg-primary text-on-primary font-sans text-xs tracking-[0.12em] uppercase shadow-sm hover:shadow transition-all duration-200 active:scale-[0.99] font-semibold" id="submit-btn" type="submit">
+<span>Enter Sanctuary</span>
+<span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>
+</button>
+</div>
+<div class="pt-1 text-center">
+<button class="inline-flex items-center space-x-1.5 text-xs text-[#6C5E58] hover:text-primary transition-colors font-sans uppercase tracking-wider py-1 px-3 rounded hover:bg-[#F7F3EF]" onclick="demoLogin()" type="button">
+<span class="material-symbols-outlined text-sm text-[#7A3E2D]">bolt</span>
+<span>Quick demo access (Ivan Joseph)</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Card Bottom Note -->
+<div class="pt-5 border-t border-[#F0EBE5] flex items-center justify-between text-[#86736E] text-xs">
+<div class="flex items-center space-x-4 font-sans text-[0.6875rem]">
+<a class="hover:text-primary transition-colors" href="#">Curator Help</a>
+<span class="text-[#DDD5CC]">•</span>
+<a class="hover:text-primary transition-colors" href="#">Ethics &amp; Privacy</a>
+</div>
+<span class="font-sans text-[0.6875rem] text-[#86736E]/70">Athenaeum 1.0</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+      function selectRole(role) {
+        const scholarTab = document.getElementById('tab-scholar');
+        const facultyTab = document.getElementById('tab-faculty');
+        const identityLabel = document.getElementById('identity-label');
+        const identityInput = document.getElementById('identity');
+
+        if (role === 'scholar') {
+          scholarTab.className = 'flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded font-sans text-xs uppercase tracking-wider font-semibold transition-all duration-200 bg-surface-container-lowest text-primary shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-[#E6E0D8]';
+          scholarTab.setAttribute('aria-selected', 'true');
+          
+          facultyTab.className = 'flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded font-sans text-xs uppercase tracking-wider font-medium transition-all duration-200 text-[#7A6E67] hover:text-on-surface hover:bg-surface-container-lowest/50';
+          facultyTab.setAttribute('aria-selected', 'false');
+
+          identityLabel.innerText = 'Scholar ID or Webmail';
+          identityInput.value = 'ivan@lyceum.archive';
+          identityInput.placeholder = 'e.g., ivan@lyceum.archive';
+        } else {
+          facultyTab.className = 'flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded font-sans text-xs uppercase tracking-wider font-semibold transition-all duration-200 bg-surface-container-lowest text-primary shadow-[0_1px_2px_rgba(0,0,0,0.05)] border border-[#E6E0D8]';
+          facultyTab.setAttribute('aria-selected', 'true');
+
+          scholarTab.className = 'flex-1 flex items-center justify-center space-x-2 py-2 px-4 rounded font-sans text-xs uppercase tracking-wider font-medium transition-all duration-200 text-[#7A6E67] hover:text-on-surface hover:bg-surface-container-lowest/50';
+          scholarTab.setAttribute('aria-selected', 'false');
+
+          identityLabel.innerText = 'Mentor ID or Faculty Address';
+          identityInput.value = 'mentor.aristotle@lyceum.archive';
+          identityInput.placeholder = 'e.g., mentor.name@lyceum.archive';
+        }
+      }
+
+      function togglePasswordVisibility() {
+        const passInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('eye-icon');
+        if (passInput.type === 'password') {
+          passInput.type = 'text';
+          eyeIcon.innerText = 'visibility_off';
+        } else {
+          passInput.type = 'password';
+          eyeIcon.innerText = 'visibility';
+        }
+      }
+
+      function demoLogin() {
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-lg">progress_activity</span><span>Authenticating Scholar...</span>';
+        submitBtn.classList.add('opacity-90');
+        
+        setTimeout(() => {
+          submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">check_circle</span><span>Sanctuary Unlocked</span>';
+          submitBtn.classList.replace('bg-primary-container', 'bg-secondary');
+        }, 900);
+      }
+
+      function triggerAuth() {
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-lg">progress_activity</span><span>Verifying Credentials...</span>';
+        
+        setTimeout(() => {
+          submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">check_circle</span><span>Authenticated</span>';
+          submitBtn.classList.replace('bg-primary-container', 'bg-secondary');
+        }, 800);
+      }
+    </script>
+</main>
+
+
+
+
+</body></html>
