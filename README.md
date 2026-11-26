@@ -1,2 +1,1 @@
-# Study_Comand_Center_V2
-Building a Web System from scratch
+A philosophy-inspired personal learning sanctuary built with Python, Flask, MySQL, and object-oriented design.
