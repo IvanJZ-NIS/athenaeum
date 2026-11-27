@@ -1,8 +1,17 @@
 import os
 from dotenv import load_dotenv
+from datetime import timedelta
 
 load_dotenv()
 
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+
+SESSION_COOKIE_SECURE = (
+    os.getenv("COOKIE_SECURE", "false").lower() == "true"
+)
+
+PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
 
 class Config:
 

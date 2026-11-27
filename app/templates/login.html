@@ -142,11 +142,58 @@
 <div class="pt-7 pb-6 space-y-1.5">
 <h1 class="font-display text-2xl sm:text-3xl text-on-surface tracking-tight font-semibold">Enter the Sanctuary</h1>
 <p class="font-body text-sm text-[#6C5E58]">Authenticate your scholarly credentials to enter the workspace.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+
+        <div class="my-4 rounded border p-3 text-sm
+            {% if category == 'success' %}
+                bg-green-50 border-green-200 text-green-800
+            {% else %}
+                bg-red-50 border-red-200 text-red-800
+            {% endif %}">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+{% endwith %}
 </div>
 <!-- Role Selector Tabs -->
 <div class="flex items-center justify-between px-3.5 py-2.5 rounded bg-[#FAF7F4] border border-[#E9E3DC]"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-base text-primary-container">auto_stories</span><span class="font-sans text-xs uppercase tracking-wider font-semibold text-[#53433F]">Autodidact Session</span></div><span class="font-sans text-[0.6875rem] uppercase tracking-wider text-[#86736E] font-medium">Autonomous Scholar</span></div>
 <!-- Sign In Form -->
-<form class="space-y-4 my-6" onsubmit="event.preventDefault(); triggerAuth();">
+<form method="POST"
+      action="{{ url_for('auth.login') }}">
+
+    <input type="hidden"
+           name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    <label for="identifier">
+        Scholar Identity
+    </label>
+
+    <input type="text"
+           id="identifier"
+           name="identifier"
+           autocomplete="username"
+           required>
+
+    <label for="password">
+        Archival Passkey
+    </label>
+
+    <input type="password"
+           id="password"
+           name="password"
+           autocomplete="current-password"
+           required>
+
+    <button type="submit">
+        Enter the Sanctuary
+    </button>
+
+</form>
 <div class="space-y-1.5">
 <label class="font-sans text-[0.6875rem] text-[#53433F] uppercase tracking-wider block font-semibold" for="identity" id="identity-label">
                   Scholar ID or Webmail

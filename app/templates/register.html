@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Establish Your Sanctuary</title>
+</head>
+
+<body>
+
+    <h1>Establish Your Sanctuary</h1>
+
+    {% for category, message in
+        get_flashed_messages(with_categories=true) %}
+        <p class="{{ category }}">{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST"
+          action="{{ url_for('auth.register') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label>Display Name</label>
+        <input name="display_name"
+               maxlength="100"
+               required>
+
+        <label>Username</label>
+        <input name="username"
+               autocomplete="username"
+               minlength="3"
+               maxlength="50"
+               required>
+
+        <label>Email Address</label>
+        <input type="email"
+               name="email"
+               maxlength="254"
+               required>
+
+        <label>Archival Passkey</label>
+        <input type="password"
+               name="password"
+               autocomplete="new-password"
+               minlength="15"
+               maxlength="128"
+               required>
+
+        <label>Confirm Passkey</label>
+        <input type="password"
+               name="confirm_password"
+               autocomplete="new-password"
+               required>
+
+        <button type="submit">
+            Create Sanctuary
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('auth.login') }}">
+        Return to Login
+    </a>
+
+</body>
+</html>

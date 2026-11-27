@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Curator's Desk</title>
+</head>
+
+<body>
+
+    <h1>Curator's Desk</h1>
+
+    <p>Welcome, {{ g.user.display_name }}</p>
+
+    {% for category, message in
+        get_flashed_messages(with_categories=true) %}
+        <p>{{ message }}</p>
+    {% endfor %}
+
+    <form method="POST"
+          action="{{ url_for('auth.logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit">Log Out</button>
+
+    </form>
+
+    <section>
+
+        <p>Total Requests: {{ statistics.total }}</p>
+        <p>Pending: {{ statistics.pending }}</p>
+        <p>In Review: {{ statistics.in_review }}</p>
+        <p>Resolved: {{ statistics.resolved }}</p>
+
+    </section>
+
+    <h2>Learner Requests</h2>
+
+    {% for item in requests %}
+
+        <article>
+
+            <h3>{{ item.subject }}</h3>
+
+            <p>From: {{ item.display_name }}</p>
+            <p>Category: {{ item.category }}</p>
+            <p>Status: {{ item.status }}</p>
+            <p>{{ item.description }}</p>
+
+            {% if item.admin_response %}
+                <p>{{ item.admin_response }}</p>
+            {% endif %}
+
+            {% if item.status != 'Resolved' %}
+
+                <form method="POST"
+                      action="{{ url_for(
+                          'admin.review_request',
+                          request_id=item.request_id
+                      ) }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <select name="status">
+                        <option value="In Review">
+                            In Review
+                        </option>
+                        <option value="Resolved">
+                            Resolved
+                        </option>
+                    </select>
+
+                    <textarea name="response"
+                              maxlength="5000"
+                              placeholder="Write a response">{{ item.admin_response or '' }}</textarea>
+
+                    <button type="submit">
+                        Update Request
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <p>No learner requests yet.</p>
+
+    {% endfor %}
+
+</body>
+</html>
