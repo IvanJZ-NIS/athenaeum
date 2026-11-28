@@ -1,0 +1,117 @@
+{% extends "workspace.html" %}
+{% block title %}The Discipline Ledger{% endblock %}
+{% block content %}
+    <a href="{{ url_for('main.dashboard') }}">
+        Return to Sanctuary
+    </a>
+
+    <h1>The Discipline Ledger</h1>
+
+    <p>Transform intention into consistent action.</p>
+
+    {% include "_workspace_messages.html" %}
+
+    <a href="{{ url_for('tasks.create') }}">
+        Create Task
+    </a>
+
+    <nav aria-label="Filter tasks by status">
+        {% for status, label in [('', 'All Tasks'), ('Pending', 'Pending'), ('In Progress', 'In Progress'), ('Completed', 'Completed')] %}
+            <a href="{{ url_for('tasks.index', status=status) if status else url_for('tasks.index') }}"
+               {% if status == selected_status %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+
+    {% for task in tasks %}
+
+        <article>
+
+            <h2>{{ task.title }}</h2>
+
+            <p>{{ task.description or '' }}</p>
+
+            <p>
+                Subject:
+                {{ task.subject_name or 'Personal Objective' }}
+            </p>
+
+            <p>Priority: {{ task.priority }}</p>
+
+            <p>
+                Due:
+                {{ task.due_date or 'No deadline' }}
+            </p>
+
+            <p>Status: {{ task.status }}</p>
+
+            {% if task.is_overdue %}
+                <strong>Overdue</strong>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'tasks.update_status',
+                      task_id=task.task_id
+                  ) }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <select name="status" aria-label="Task status">
+
+                    {% for status in [
+                        'Pending',
+                        'In Progress',
+                        'Completed'
+                    ] %}
+
+                        <option value="{{ status }}"
+                            {% if task.status == status %}
+                                selected
+                            {% endif %}>
+                            {{ status }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Update Progress
+                </button>
+
+            </form>
+
+            <a href="{{ url_for(
+                'tasks.edit',
+                task_id=task.task_id
+            ) }}">
+                Edit
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for(
+                      'tasks.delete',
+                      task_id=task.task_id
+                  ) }}"
+                  onsubmit="return confirm('Delete this task?')">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit">
+                    Delete
+                </button>
+
+            </form>
+
+        </article>
+
+    {% else %}
+
+        <p>No tasks found.</p>
+
+    {% endfor %}
+{% endblock %}

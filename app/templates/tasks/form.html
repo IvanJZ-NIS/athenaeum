@@ -1,0 +1,108 @@
+{% extends "workspace.html" %}
+{% block title %}Learning Objective{% endblock %}
+{% block content %}
+    <h1>
+        {{ 'Edit Objective' if task
+           else 'Establish an Objective' }}
+    </h1>
+
+    {% include "_workspace_messages.html" %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="title">Task Title</label>
+
+        <input type="text"
+               id="title" name="title"
+               maxlength="150"
+               value="{{ request.form.get(
+                   'title', task.title if task else ''
+               ) }}"
+               required>
+
+        <label for="subject_id">Learning Subject</label>
+
+        {% set current_subject = request.form.get(
+            'subject_id',
+            task.subject_id if task else ''
+        ) %}
+
+        <select id="subject_id" name="subject_id">
+
+            <option value="">
+                Personal Objective
+            </option>
+
+            {% for subject in subjects %}
+
+                <option value="{{ subject.subject_id }}"
+                    {% if current_subject|string
+                        == subject.subject_id|string %}
+                        selected
+                    {% endif %}>
+
+                    {{ subject.name }}
+
+                    {% if subject.is_archived %}
+                        (Archived)
+                    {% endif %}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label for="description">Description</label>
+
+        <textarea id="description" name="description"
+                  maxlength="3000">{{ request.form.get(
+                    'description',
+                    (task.description or '') if task else ''
+                  ) }}</textarea>
+
+        <label for="priority">Priority</label>
+
+        {% set current_priority = request.form.get(
+            'priority',
+            task.priority if task else 'Medium'
+        ) %}
+
+        <select id="priority" name="priority">
+
+            {% for priority in ['Low', 'Medium', 'High'] %}
+
+                <option value="{{ priority }}"
+                    {% if current_priority == priority %}
+                        selected
+                    {% endif %}>
+                    {{ priority }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label for="due_date">Deadline</label>
+
+        <input type="date"
+               id="due_date" name="due_date"
+               value="{{ request.form.get(
+                   'due_date',
+                   (task.due_date or '') if task else ''
+               ) }}">
+
+        <button type="submit">
+            Save Objective
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('tasks.index') }}">
+        Cancel
+    </a>
+{% endblock %}

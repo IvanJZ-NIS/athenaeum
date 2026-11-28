@@ -39,6 +39,7 @@ def admin_required(view):
 
 
 def load_logged_in_user():
+    """Reload account status and role from MySQL on authenticated requests."""
 
     user_id = session.get("user_id")
 
@@ -53,3 +54,17 @@ def load_logged_in_user():
 
         else:
             session.clear()
+
+
+def learner_required(view):
+
+    @wraps(view)
+    @login_required
+    def wrapped_view(*args, **kwargs):
+
+        if not g.user.is_learner:
+            abort(403)
+
+        return view(*args, **kwargs)
+
+    return wrapped_view

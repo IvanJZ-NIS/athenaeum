@@ -1,20 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Curator's Desk</title>
-</head>
-
-<body>
-
+{% extends "workspace.html" %}
+{% block title %}The Curator's Desk{% endblock %}
+{% block content %}
     <h1>Curator's Desk</h1>
 
     <p>Welcome, {{ g.user.display_name }}</p>
 
-    {% for category, message in
-        get_flashed_messages(with_categories=true) %}
-        <p>{{ message }}</p>
-    {% endfor %}
+    {% include "_workspace_messages.html" %}
 
     <form method="POST"
           action="{{ url_for('auth.logout') }}">
@@ -65,7 +56,7 @@
                            name="csrf_token"
                            value="{{ csrf_token() }}">
 
-                    <select name="status">
+                    <select name="status" aria-label="New status">
                         <option value="In Review">
                             In Review
                         </option>
@@ -75,6 +66,7 @@
                     </select>
 
                     <textarea name="response"
+                              aria-label="Response to learner"
                               maxlength="5000"
                               placeholder="Write a response">{{ item.admin_response or '' }}</textarea>
 
@@ -93,6 +85,4 @@
         <p>No learner requests yet.</p>
 
     {% endfor %}
-
-</body>
-</html>
+{% endblock %}

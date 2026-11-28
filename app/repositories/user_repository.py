@@ -55,7 +55,8 @@ class UserRepository:
 
     @staticmethod
     def create(username, display_name, email,
-               password_hash):
+               password_hash, *, role="learner"):
+        """Persist the account and its initial role in one transaction."""
 
         db = get_db()
         cursor = db.cursor()
@@ -68,7 +69,7 @@ class UserRepository:
                 password_hash,
                 role
             )
-            VALUES (%s, %s, %s, %s, 'learner')
+            VALUES (%s, %s, %s, %s, %s)
         """
 
         try:
@@ -78,7 +79,8 @@ class UserRepository:
                     username,
                     display_name,
                     email,
-                    password_hash
+                    password_hash,
+                    role
                 )
             )
 

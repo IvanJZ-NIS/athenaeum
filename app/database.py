@@ -3,6 +3,7 @@ from flask import current_app, g
 
 
 def get_db():
+    """Share one MySQL connection within a Flask application context."""
 
     if "db" not in g:
 
@@ -11,7 +12,8 @@ def get_db():
             port=current_app.config["DB_PORT"],
             user=current_app.config["DB_USER"],
             password=current_app.config["DB_PASSWORD"],
-            database=current_app.config["DB_NAME"]
+            database=current_app.config["DB_NAME"],
+            connection_timeout=5
         )
 
     return g.db

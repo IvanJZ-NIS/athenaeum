@@ -1,0 +1,56 @@
+{% extends "workspace.html" %}
+{% block title %}Learning Subject{% endblock %}
+{% block content %}
+    <h1>
+        {{ 'Edit Subject' if subject
+           else 'Begin a New Inquiry' }}
+    </h1>
+
+    {% include "_workspace_messages.html" %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <label for="name">Subject Name</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               maxlength="100"
+               value="{{ request.form.get(
+                   'name', subject.name if subject else ''
+               ) }}"
+               required>
+
+        <label for="description">Description</label>
+
+        <textarea id="description"
+                  name="description"
+                  maxlength="3000">{{ request.form.get(
+                    'description',
+                    (subject.description or '') if subject else ''
+                  ) }}</textarea>
+
+        <label for="color">Subject Color</label>
+
+        <input type="color"
+               id="color"
+               name="color"
+               value="{{ request.form.get(
+                   'color',
+                   subject.color if subject else '#5C6146'
+               ) }}">
+
+        <button type="submit">
+            Save Subject
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('subjects.index') }}">
+        Cancel
+    </a>
+{% endblock %}

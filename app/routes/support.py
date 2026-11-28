@@ -5,11 +5,10 @@ from flask import (
     redirect,
     url_for,
     flash,
-    g,
-    abort
+    g
 )
 
-from app.utils.decorators import login_required
+from app.utils.decorators import learner_required
 from app.repositories.request_repository import RequestRepository
 
 
@@ -21,11 +20,8 @@ support_bp = Blueprint(
 
 
 @support_bp.route("/", methods=["GET", "POST"])
-@login_required
+@learner_required
 def index():
-
-    if not g.user.is_learner:
-        abort(403)
 
     if request.method == "POST":
 

@@ -5,6 +5,8 @@ __pycache__/
 *.pyc
 
 .env
+.env.*
+!.env.example
 
 .pytest_cache/
 .coverage
@@ -12,5 +14,9 @@ __pycache__/
 instance/
 uploads/
 *.log
+*.dump
+*.sql.gz
+*.sql.bak
+database/exports/
 
 .vscode/

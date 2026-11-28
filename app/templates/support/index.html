@@ -1,22 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Correspondence</title>
-</head>
-
-<body>
-
+{% extends "workspace.html" %}
+{% block title %}Correspondence{% endblock %}
+{% block content %}
     <h1>Correspondence & Support</h1>
 
     <a href="{{ url_for('main.dashboard') }}">
         Return to Sanctuary
     </a>
 
-    {% for category, message in
-        get_flashed_messages(with_categories=true) %}
-        <p>{{ message }}</p>
-    {% endfor %}
+    {% include "_workspace_messages.html" %}
 
     <form method="POST"
           action="{{ url_for('support.index') }}">
@@ -25,19 +16,22 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <select name="category" required>
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
             <option>Technical Issue</option>
             <option>Feature Suggestion</option>
             <option>Account Assistance</option>
             <option>General Support</option>
         </select>
 
-        <input name="subject"
+        <label for="subject">Subject</label>
+        <input id="subject" name="subject"
                placeholder="Subject"
                maxlength="150"
                required>
 
-        <textarea name="description"
+        <label for="description">Description</label>
+        <textarea id="description" name="description"
                   placeholder="Describe your request"
                   maxlength="5000"
                   required></textarea>
@@ -72,6 +66,4 @@
         <p>No requests submitted yet.</p>
 
     {% endfor %}
-
-</body>
-</html>
+{% endblock %}

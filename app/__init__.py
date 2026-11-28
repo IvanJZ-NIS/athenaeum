@@ -1,15 +1,22 @@
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
-
 from config import Config
+
 
 csrf = CSRFProtect()
 
 
-def create_app():
+def create_app(config_overrides=None):
 
     app = Flask(__name__)
-    app.config.from_object(Config)
+    app.config.from_object(Config())
+    if config_overrides:
+        app.config.update(config_overrides)
+
+    required = ("SECRET_KEY", "DB_USER", "DB_PASSWORD")
+    missing = [name for name in required if not app.config.get(name)]
+    if missing:
+        raise RuntimeError(f"Set these values in .env: {', '.join(missing)}")
 
     csrf.init_app(app)
 
@@ -28,11 +35,15 @@ def create_app():
     from app.routes.auth import auth_bp
     from app.routes.admin import admin_bp
     from app.routes.support import support_bp
+    from app.routes.subjects import subjects_bp
+    from app.routes.tasks import tasks_bp
 
     # Register blueprints
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(support_bp)
+    app.register_blueprint(subjects_bp)
+    app.register_blueprint(tasks_bp)
 
     return app

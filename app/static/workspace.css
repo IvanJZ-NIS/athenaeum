@@ -1,0 +1,30 @@
+:root {
+    color: #28211c;
+    background: #faf7f2;
+    font: 1rem/1.6 Literata, Georgia, serif;
+    --terracotta: #7a3e2d;
+    --olive: #5c6146;
+    --rule: #ded5c9;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { width: min(100% - 2rem, 54rem); margin: 2rem auto 4rem; }
+h1, h2, h3, h4 { font-family: "Playfair Display", Georgia, serif; line-height: 1.25; overflow-wrap: anywhere; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); border-bottom: 1px solid var(--rule); padding-bottom: .75rem; }
+a { color: var(--terracotta); text-underline-offset: .18em; }
+article, main > form { background: #fffdfa; border: 1px solid var(--rule); border-radius: .35rem; padding: 1rem; margin-block: 1rem; }
+article { border-inline-start: .2rem solid var(--olive); overflow-wrap: anywhere; }
+article h2, article h3 { margin-top: 0; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+main > form { display: grid; justify-items: start; }
+article form { margin-block: .75rem; }
+label, button, select, nav { font: 600 .875rem/1.4 Inter, Arial, sans-serif; }
+input, select, textarea { max-width: 100%; min-width: 0; padding: .55rem; border: 1px solid #a99d8f; border-radius: .25rem; background: #fffdfa; color: inherit; }
+main > form :is(input, textarea, select):not([type="color"]) { width: min(100%, 32rem); }
+input[type="color"] { height: 2.75rem; width: 5rem; padding: .2rem; }
+textarea { min-height: 5rem; resize: vertical; }
+button { padding: .6rem .8rem; border: 1px solid var(--terracotta); border-radius: .25rem; background: var(--terracotta); color: #fffdfa; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-block: 1rem; }
+nav [aria-current="page"] { color: var(--olive); }

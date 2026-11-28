@@ -1,4 +1,5 @@
 import re
+from secrets import token_hex
 
 from email_validator import (
     validate_email,
@@ -13,12 +14,28 @@ from werkzeug.security import (
 from mysql.connector.errors import IntegrityError
 from app.repositories.user_repository import UserRepository
 
+_UNKNOWN_ACCOUNT_HASH = generate_password_hash(token_hex(32))
+
 
 class AuthService:
 
     @staticmethod
     def register(username, display_name, email,
                  password, confirm_password):
+        """Create a learner through public registration."""
+        return AuthService._create_account(
+            username, display_name, email, password, confirm_password, role="learner"
+        )
+
+    @staticmethod
+    def provision_admin(username, display_name, email, password, confirm_password):
+        """Create an administrator through the local provisioning script."""
+        return AuthService._create_account(
+            username, display_name, email, password, confirm_password, role="admin"
+        )
+
+    @staticmethod
+    def _create_account(username, display_name, email, password, confirm_password, *, role):
 
         username = username.strip().lower()
         display_name = display_name.strip()
@@ -59,7 +76,8 @@ class AuthService:
                 username,
                 display_name,
                 email,
-                password_hash
+                password_hash,
+                role=role
             )
 
         except IntegrityError as error:
@@ -84,13 +102,10 @@ class AuthService:
 
         user = UserRepository.find_by_identifier(identifier)
 
-        if user is None:
-            raise ValueError("Invalid username or password.")
-
-        if not check_password_hash(
-            user.password_hash,
-            password
-        ):
+        # Run the same password check for an unknown account to reduce timing leaks.
+        password_hash = user.password_hash if user else _UNKNOWN_ACCOUNT_HASH
+        matches = check_password_hash(password_hash, password)
+        if user is None or not matches:
             raise ValueError("Invalid username or password.")
 
         if not user.is_active:

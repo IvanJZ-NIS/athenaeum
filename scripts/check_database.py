@@ -1,0 +1,158 @@
+"""Check the actual schema visible to the configured application account."""
+
+import sys
+
+from mysql.connector import Error
+
+from app import create_app
+from app.database import get_db
+
+
+EXPECTED_COLUMNS = {
+    "users": {
+        "user_id": "int unsigned", "username": "varchar(50)", "display_name": "varchar(100)",
+        "email": "varchar(254)", "password_hash": "varchar(255)", "role": "enum('learner','admin')",
+        "is_active": "tinyint(1)", "created_at": "timestamp",
+    },
+    "support_requests": {
+        "request_id": "int unsigned", "user_id": "int unsigned",
+        "category": "enum('Technical Issue','Feature Suggestion','Account Assistance','General Support')",
+        "subject": "varchar(150)", "description": "text", "status": "enum('Pending','In Review','Resolved')",
+        "admin_response": "text", "reviewed_by": "int unsigned", "reviewed_at": "datetime",
+        "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "subjects": {
+        "subject_id": "int unsigned", "user_id": "int unsigned", "name": "varchar(100)",
+        "description": "text", "color": "varchar(7)", "is_archived": "tinyint(1)",
+        "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "tasks": {
+        "task_id": "int unsigned", "user_id": "int unsigned", "subject_id": "int unsigned",
+        "title": "varchar(150)", "description": "text", "priority": "enum('Low','Medium','High')",
+        "status": "enum('Pending','In Progress','Completed')", "due_date": "date",
+        "completed_at": "datetime", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+}
+EXPECTED_INDEXES = {
+    ("users", "username", True), ("users", "email", True),
+    ("support_requests", "status", False), ("support_requests", "user_id", False),
+    ("subjects", "user_id,name", True), ("subjects", "user_id,subject_id", True),
+    ("tasks", "user_id,status", False), ("tasks", "user_id,due_date", False),
+}
+EXPECTED_RELATIONSHIPS = {
+    ("support_requests", "user_id", "users", "user_id", "CASCADE"),
+    ("support_requests", "reviewed_by", "users", "user_id", "SET NULL"),
+    ("subjects", "user_id", "users", "user_id", "CASCADE"),
+    ("tasks", "user_id", "users", "user_id", "CASCADE"),
+    ("tasks", "user_id,subject_id", "subjects", "user_id,subject_id", "CASCADE"),
+}
+PRIMARY_KEYS = {
+    "users": "user_id", "support_requests": "request_id", "subjects": "subject_id", "tasks": "task_id",
+}
+
+
+def inspect_schema(cursor):
+    """Compare live metadata by column and key structure, independent of constraint names."""
+    issues = []
+    cursor.execute("""
+        SELECT TABLE_NAME, ENGINE FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+    """)
+    tables = dict(cursor.fetchall())
+
+    cursor.execute("""
+        SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, EXTRA
+        FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE()
+    """)
+    columns = {
+        (table, column): (column_type, nullable, extra)
+        for table, column, column_type, nullable, extra in cursor.fetchall()
+    }
+    for table, expected in EXPECTED_COLUMNS.items():
+        if table not in tables:
+            issues.append(f"Missing table: {table}")
+            continue
+        if tables[table] != "InnoDB":
+            issues.append(f"{table} must use InnoDB")
+        for column, expected_type in expected.items():
+            actual_type, nullable, extra = columns.get((table, column), (None, None, None))
+            if actual_type is None:
+                issues.append(f"Missing column: {table}.{column}")
+            elif actual_type != expected_type:
+                issues.append(f"{table}.{column} has type {actual_type}; expected {expected_type}")
+            if column == PRIMARY_KEYS[table] and extra is not None and "auto_increment" not in extra:
+                issues.append(f"{table}.{column} must auto-increment")
+            if (table, column) in {
+                ("tasks", "subject_id"), ("tasks", "due_date"), ("tasks", "completed_at"),
+                ("support_requests", "reviewed_by"),
+            } and nullable == "NO":
+                issues.append(f"{table}.{column} must allow NULL")
+
+    cursor.execute("""
+        SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE,
+               GROUP_CONCAT(COLUMN_NAME ORDER BY SEQ_IN_INDEX)
+        FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        GROUP BY TABLE_NAME, INDEX_NAME, NON_UNIQUE
+        HAVING COUNT(SUB_PART) = 0
+    """)
+    indexes = cursor.fetchall()
+    primary = {table: columns for table, name, _, columns in indexes if name == "PRIMARY"}
+    for table, column in PRIMARY_KEYS.items():
+        if table in tables and primary.get(table) != column:
+            issues.append(f"Missing primary key: {table} ({column})")
+    actual_indexes = {(table, columns, not non_unique) for table, _, non_unique, columns in indexes}
+    for table, columns, unique in sorted(EXPECTED_INDEXES - actual_indexes):
+        if table in tables:
+            issues.append(f"Missing {'unique ' if unique else ''}index: {table} ({columns})")
+
+    cursor.execute("""
+        SELECT k.TABLE_NAME, GROUP_CONCAT(k.COLUMN_NAME ORDER BY k.ORDINAL_POSITION),
+               k.REFERENCED_TABLE_NAME,
+               GROUP_CONCAT(k.REFERENCED_COLUMN_NAME ORDER BY k.ORDINAL_POSITION), r.DELETE_RULE
+        FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE k
+        JOIN INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS r
+          ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+          AND r.TABLE_NAME = k.TABLE_NAME AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+        WHERE k.TABLE_SCHEMA = DATABASE() AND k.REFERENCED_TABLE_SCHEMA = DATABASE()
+        GROUP BY k.TABLE_NAME, k.CONSTRAINT_NAME, k.REFERENCED_TABLE_NAME, r.DELETE_RULE
+    """)
+    for table, columns, parent, parent_columns, rule in sorted(EXPECTED_RELATIONSHIPS - set(cursor.fetchall())):
+        if table in tables:
+            issues.append(f"Missing foreign key: {table} ({columns}) to {parent} ({parent_columns}) ON DELETE {rule}")
+
+    return sorted(tables), issues
+
+
+def main():
+    try:
+        app = create_app()
+        print(f"Configured endpoint: {app.config['DB_HOST']}:{app.config['DB_PORT']}")
+        print("Dedicated account:", "no (root)" if app.config["DB_USER"].lower() == "root" else "yes")
+        with app.app_context(), get_db().cursor() as cursor:
+            cursor.execute("SELECT DATABASE(), VERSION(), @@hostname, @@port")
+            database, version, hostname, port = cursor.fetchone()
+            print(f"Connected to {database} on {hostname}:{port} (MySQL {version})")
+            tables, issues = inspect_schema(cursor)
+            print(f"Tables: {', '.join(tables) or '(none)'}")
+            for issue in issues:
+                print(issue)
+            if "users" in tables:
+                cursor.execute("SELECT COUNT(*) FROM users")
+                print(f"Registered accounts: {cursor.fetchone()[0]}")
+                if not issues:
+                    cursor.execute("SELECT role, COUNT(*) FROM users WHERE is_active = TRUE GROUP BY role")
+                    active = dict(cursor.fetchall())
+                    print(f"Active accounts: {active.get('learner', 0)} learner(s), {active.get('admin', 0)} administrator(s)")
+            if not issues:
+                print("Required columns and keys are present.")
+            return int(bool(issues))
+    except Error as error:
+        print(f"MySQL check failed (error {error.errno}). Check the service, configuration and grants.", file=sys.stderr)
+        return 1
+    except (RuntimeError, ValueError):
+        print("Invalid configuration. Check the required values and DB_PORT in .env.", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

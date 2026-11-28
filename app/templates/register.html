@@ -1,18 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Establish Your Sanctuary</title>
-</head>
-
-<body>
-
+{% extends "workspace.html" %}
+{% block title %}Establish Your Sanctuary{% endblock %}
+{% block content %}
     <h1>Establish Your Sanctuary</h1>
 
-    {% for category, message in
-        get_flashed_messages(with_categories=true) %}
-        <p class="{{ category }}">{{ message }}</p>
-    {% endfor %}
+    {% include "_workspace_messages.html" %}
 
     <form method="POST"
           action="{{ url_for('auth.register') }}">
@@ -21,35 +12,35 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <label>Display Name</label>
-        <input name="display_name"
+        <label for="display_name">Display Name</label>
+        <input id="display_name" name="display_name"
                maxlength="100"
                required>
 
-        <label>Username</label>
-        <input name="username"
+        <label for="username">Username</label>
+        <input id="username" name="username"
                autocomplete="username"
                minlength="3"
                maxlength="50"
                required>
 
-        <label>Email Address</label>
+        <label for="email">Email Address</label>
         <input type="email"
-               name="email"
+               id="email" name="email"
                maxlength="254"
                required>
 
-        <label>Archival Passkey</label>
+        <label for="password">Archival Passkey</label>
         <input type="password"
-               name="password"
+               id="password" name="password"
                autocomplete="new-password"
                minlength="15"
                maxlength="128"
                required>
 
-        <label>Confirm Passkey</label>
+        <label for="confirm_password">Confirm Passkey</label>
         <input type="password"
-               name="confirm_password"
+               id="confirm_password" name="confirm_password"
                autocomplete="new-password"
                required>
 
@@ -62,6 +53,4 @@
     <a href="{{ url_for('auth.login') }}">
         Return to Login
     </a>
-
-</body>
-</html>
+{% endblock %}
