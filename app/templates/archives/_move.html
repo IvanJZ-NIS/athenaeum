@@ -1,0 +1,7 @@
+{% set destination = request.form.get('archive_id', archive.archive_id) %}
+<label for="archive_id">Archive</label>
+<select id="archive_id" name="archive_id">
+  {% for folder in folders %}
+    <option value="{{ folder.archive_id }}" {% if folder.archive_id|string == destination|string %}selected{% endif %}>{{ folder.name }}</option>
+  {% endfor %}
+</select>

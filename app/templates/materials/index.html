@@ -1,0 +1,27 @@
+<div class="archive-heading">
+  <h2>Documents &amp; Modules</h2>
+  {% if not archive.is_archived %}<a class="archive-button" href="{{ url_for('materials.edit', archive_id=archive.archive_id) }}">Upload PDF</a>{% endif %}
+</div>
+{% for document in documents %}
+  <article>
+    <h3><a href="{{ url_for('materials.open_document', material_id=document.material_id) }}">{{ document.title }}</a></h3>
+    <p class="archive-meta">{{ document.original_filename }} · PDF · {{ document.size_label }} · Uploaded {{ document.created_at.strftime('%b %d, %Y') }}</p>
+    {% if document.description %}<p>{{ document.description }}</p>{% endif %}
+    <p class="archive-meta">{{ 'Summary available' if document.summary_id else 'No summary yet' }}</p>
+    <div class="archive-links">
+      <a href="{{ url_for('materials.open_document', material_id=document.material_id) }}">Open document</a>
+      <a href="{{ url_for('materials.download', material_id=document.material_id) }}">Download</a>
+      {% if not archive.is_archived or document.summary_id %}<a href="{{ url_for('materials.summary', material_id=document.material_id) }}">{{ 'View summary' if document.summary_id else 'Summarize' }}</a>{% endif %}
+      {% if not archive.is_archived %}<a href="{{ url_for('materials.edit', material_id=document.material_id) }}">Edit or move</a>{% endif %}
+    </div>
+    <p class="archive-meta">Generate flashcards and quizzes · Coming soon</p>
+    {% if not archive.is_archived %}
+      <form method="POST" action="{{ url_for('materials.delete', material_id=document.material_id) }}" onsubmit="return confirm('Remove this PDF and its summary?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Remove document</button>
+      </form>
+    {% endif %}
+  </article>
+{% else %}
+  <p class="archive-empty">This archive has no documents yet.</p>
+{% endfor %}

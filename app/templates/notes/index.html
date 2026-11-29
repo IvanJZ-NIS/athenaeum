@@ -1,0 +1,23 @@
+<div class="archive-heading">
+  <h2>Notes &amp; Folios</h2>
+  {% if not archive.is_archived %}<a class="archive-button" href="{{ url_for('notes.edit', archive_id=archive.archive_id) }}">Create folio</a>{% endif %}
+</div>
+<form class="archive-search" method="GET" role="search">
+  <label for="q">Search folios</label><input id="q" name="q" type="search" maxlength="150" value="{{ search }}">
+  <button type="submit">Search</button>
+</form>
+{% for note in notes %}
+  <article>
+    <h3><a href="{{ url_for('notes.detail', note_id=note.note_id) }}">{{ note.title }}</a></h3>
+    <p class="archive-meta">{% if note.is_pinned %}Pinned · {% endif %}{{ note.word_count }} words · Updated {{ note.updated_at.strftime('%b %d, %Y') }}</p>
+    <p>{{ note.excerpt }}</p>
+    {% if not archive.is_archived %}
+      <form method="POST" action="{{ url_for('notes.pin', note_id=note.note_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">{{ 'Unpin' if note.is_pinned else 'Pin' }} folio</button>
+      </form>
+    {% endif %}
+  </article>
+{% else %}
+  <p class="archive-empty">{{ 'No folios match your search.' if search else 'This archive has no folios yet.' }}</p>
+{% endfor %}

@@ -78,7 +78,9 @@ def test_schema_and_registration_session_workflow(app):
     with app.app_context(), get_db().cursor() as cursor:
         cursor.execute("SELECT DATABASE()")
         assert cursor.fetchone() == ("athenaeum_test",)
-        assert inspect_schema(cursor) == (["subjects", "support_requests", "tasks", "users"], [])
+        assert inspect_schema(cursor) == ([
+            "archives", "document_summaries", "materials", "notes", "subjects", "support_requests", "tasks", "users",
+        ], [])
 
     client = app.test_client()
     account = register(client)
@@ -250,7 +252,7 @@ def test_curator_and_correspondence(app, monkeypatch):
     monkeypatch.setattr(create_admin, "getpass", lambda _prompt: admin_password)
     assert create_admin.create_admin() == 0
     assert login(curator, {"username": admin_name, "password": admin_password}).location == "/admin/dashboard"
-    for path in ("/subjects/", "/tasks/", "/support/"):
+    for path in ("/subjects/", "/tasks/", "/support/", "/archives/", "/notes/", "/materials/"):
         assert curator.get(path).status_code == 403
     assert curator.get("/dashboard").location == "/admin/dashboard"
 

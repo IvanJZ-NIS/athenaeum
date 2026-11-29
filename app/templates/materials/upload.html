@@ -1,0 +1,21 @@
+{% extends "workspace.html" %}
+{% block title %}{{ 'Edit document' if material else 'Upload PDF' }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  <h1>{{ 'Edit document' if material else 'Upload PDF' }}</h1>
+  {% include "_workspace_messages.html" %}
+  <form method="POST" {% if not material %}enctype="multipart/form-data"{% endif %}>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Document title</label>
+    <input id="title" name="title" maxlength="150" required value="{{ request.form.get('title', material.title if material else '') }}">
+    {% if material %}{% include "archives/_move.html" %}{% endif %}
+    <label for="description">Description</label>
+    <textarea id="description" name="description" maxlength="3000">{{ request.form.get('description', (material.description or '') if material else '') }}</textarea>
+    {% if not material %}
+      <label for="document">PDF document (up to {{ config.MAX_FILE_SIZE // (1024 * 1024) }} MB)</label>
+      <input id="document" type="file" name="document" accept=".pdf,application/pdf" required>
+    {% endif %}
+    <button type="submit">{{ 'Save changes' if material else 'Upload document' }}</button>
+  </form>
+  <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>
+{% endblock %}

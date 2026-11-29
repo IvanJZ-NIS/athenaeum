@@ -2,7 +2,6 @@ from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 from config import Config
 
-
 csrf = CSRFProtect()
 
 
@@ -37,6 +36,9 @@ def create_app(config_overrides=None):
     from app.routes.support import support_bp
     from app.routes.subjects import subjects_bp
     from app.routes.tasks import tasks_bp
+    from app.routes.archives import archives_bp
+    from app.routes.notes import notes_bp
+    from app.routes.materials import materials_bp
 
     # Register blueprints
     app.register_blueprint(main_bp)
@@ -45,5 +47,8 @@ def create_app(config_overrides=None):
     app.register_blueprint(support_bp)
     app.register_blueprint(subjects_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(archives_bp)
+    app.register_blueprint(notes_bp)
+    app.register_blueprint(materials_bp)
 
     return app

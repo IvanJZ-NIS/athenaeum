@@ -1,0 +1,19 @@
+{% extends "workspace.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  {% include "_workspace_messages.html" %}
+  <h1>{{ material.title }}</h1>
+  <p class="archive-meta">{{ material.original_filename }} · PDF · {{ material.size_label }}</p>
+  <div class="archive-links">
+    <a href="{{ url_for('materials.download', material_id=material.material_id) }}">Download original PDF</a>
+    {% if not archive.is_archived or material.summary_id %}<a href="{{ url_for('materials.summary', material_id=material.material_id) }}">Document summary</a>{% endif %}
+    <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>
+  </div>
+  {% if problem %}<p class="archive-empty">{{ problem }}</p>{% else %}
+    <h2>Extracted text</h2>
+    {% for page in pages %}
+      <article><h3>Page {{ page.page }}</h3><div class="archive-document-text">{{ page.text }}</div></article>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

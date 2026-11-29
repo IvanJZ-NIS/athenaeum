@@ -1,0 +1,38 @@
+{% extends "workspace.html" %}
+{% from "archives/_actions.html" import management %}
+{% block title %}The Archive{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  <div class="archive-heading">
+    <div><h1>The Archive</h1><p>Organize documents, folios, and summaries in personal folders.</p></div>
+    <a class="archive-button" href="{{ url_for('archives.edit') }}">Create archive</a>
+  </div>
+  {% include "_workspace_messages.html" %}
+  <nav aria-label="Archive views">
+    <a href="{{ url_for('archives.index') }}" {% if not archived %}aria-current="page"{% endif %}>Active</a>
+    <a href="{{ url_for('archives.index', view='archived') }}" {% if archived %}aria-current="page"{% endif %}>Archived</a>
+  </nav>
+  <form class="archive-search" method="GET" role="search">
+    {% if archived %}<input type="hidden" name="view" value="archived">{% endif %}
+    <label for="q">Search folders</label>
+    <input id="q" name="q" value="{{ search }}" maxlength="150" type="search">
+    <button type="submit">Search</button>
+  </form>
+  <div class="archive-grid">
+    {% for folder in archives %}
+      <article class="archive-card" style="--folder-color: {{ folder.color }}">
+        <span class="archive-folder-icon" aria-hidden="true"></span>
+        <h2><a class="archive-card-link" href="{{ url_for('archives.detail', archive_id=folder.archive_id) }}">{{ folder.name }}</a></h2>
+        {% if folder.subject_name %}<p class="archive-meta">{{ folder.subject_name }}</p>{% endif %}
+        {% if folder.description %}<p class="archive-card-description">{{ folder.description }}</p>{% endif %}
+        <div class="archive-card-bottom">
+          <p class="archive-meta">{{ folder.document_count }} documents · {{ folder.note_count }} folios · {{ folder.summary_count }} summaries</p>
+          <p class="archive-meta">Updated <time datetime="{{ folder.updated_at.isoformat() }}">{{ folder.updated_at.strftime('%b %d, %Y') }}</time></p>
+        </div>
+        {{ management(folder) }}
+      </article>
+    {% else %}
+      <p class="archive-empty">{{ 'No folders match your search.' if search else ('No archived folders.' if archived else 'Create an archive to start collecting documents and folios.') }}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

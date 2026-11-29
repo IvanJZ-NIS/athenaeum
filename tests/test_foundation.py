@@ -16,7 +16,7 @@ def test_app_routes_templates_and_cookie_settings(monkeypatch):
     assert app.config["SESSION_COOKIE_HTTPONLY"]
     assert app.config["SESSION_COOKIE_SECURE"]
     assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
-    assert set(app.blueprints) == {"main", "auth", "admin", "subjects", "tasks", "support"}
+    assert set(app.blueprints) == {"main", "auth", "admin", "subjects", "tasks", "archives", "notes", "materials", "support"}
     for template in app.jinja_env.list_templates(extensions=["html"]):
         app.jinja_env.get_template(template)
 
@@ -29,7 +29,7 @@ def test_app_routes_templates_and_cookie_settings(monkeypatch):
     assert b'href="/auth/register"' in login.data
     assert client.get("/auth/register").status_code == 200
     assert client.post("/auth/login", data={"identifier": "unused", "password": "unused"}).status_code == 400
-    for path in ("/dashboard", "/admin/dashboard", "/subjects/", "/tasks/", "/support/"):
+    for path in ("/dashboard", "/admin/dashboard", "/subjects/", "/tasks/", "/archives/", "/notes/", "/materials/", "/support/"):
         assert client.get(path).location == "/auth/login"
 
 

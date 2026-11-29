@@ -1,0 +1,17 @@
+{% extends "workspace.html" %}
+{% block title %}{{ note.title }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  {% include "_workspace_messages.html" %}
+  <h1>{{ note.title }}</h1>
+  <p class="archive-meta">{{ note.word_count }} words · Updated {{ note.updated_at.strftime('%b %d, %Y %H:%M') }}</p>
+  <article class="archive-document-text">{{ note.content }}</article>
+  {% if not archive.is_archived %}
+    <a href="{{ url_for('notes.edit', note_id=note.note_id) }}">Edit or move folio</a>
+    <form method="POST" action="{{ url_for('notes.delete', note_id=note.note_id) }}" onsubmit="return confirm('Delete this folio?')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Delete folio</button>
+    </form>
+  {% endif %}
+  <p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='notes') }}">Back to folios</a></p>
+{% endblock %}

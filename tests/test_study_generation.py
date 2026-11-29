@@ -1,0 +1,51 @@
+import pytest
+
+from app.services.generation.base import StudyGenerationProvider
+from app.services.generation.contracts import validate_candidates, validate_summary
+from app.services.generation.local_provider import LocalExtractiveProvider
+
+
+def test_extractive_summary_uses_source_sentences_and_numbered_pages():
+    provider = LocalExtractiveProvider()
+    text = "Virtue develops through practice. Repeated practice builds habits."
+    draft = provider.summarize({"title": "Ethics", "pages": [{"page": 4, "text": text}]})
+    result = validate_summary(draft, allowed_pages={4})
+    assert result["overview"] == text
+    assert "practice" in result["key_concepts"]
+    assert result["source_references"] == [4]
+    assert result["definitions"] == []
+    with pytest.raises(ValueError, match="source reference"):
+        validate_summary(draft, allowed_pages={1, 2})
+    with pytest.raises(ValueError, match="Overview"):
+        validate_summary(draft | {"overview": ""})
+
+
+def test_provider_contract_explicitly_defers_active_recall_methods():
+    with pytest.raises(TypeError):
+        StudyGenerationProvider()
+    provider = LocalExtractiveProvider()
+    with pytest.raises(NotImplementedError):
+        provider.generate_flashcards({}, 5)
+    with pytest.raises(NotImplementedError):
+        provider.generate_quiz({}, 5)
+
+
+def test_flashcard_contract_rejects_duplicate_questions_and_wrong_counts():
+    candidate = {"question": "What is virtue?", "answer": "A disposition.", "source_reference": 1}
+    assert validate_candidates([candidate], 1, allowed_pages={1})[0]["answer"] == "A disposition."
+    with pytest.raises(ValueError, match="Duplicate"):
+        validate_candidates([candidate, candidate | {"question": " what  is virtue? "}], 2)
+    with pytest.raises(ValueError, match="requested number"):
+        validate_candidates([candidate], 51)
+    with pytest.raises(ValueError, match="Answer"):
+        validate_candidates([candidate | {"answer": 42}], 1)
+
+
+def test_quiz_contract_requires_distinct_choices_and_a_valid_index():
+    candidate = {"question": "Which choice names a virtue?", "choices": ["Fairness", "Velocity"],
+                 "correct_choice_index": 0, "explanation": "Fairness is a virtue."}
+    assert validate_candidates([candidate], 1, quiz=True)[0]["correct_choice_index"] == 0
+    with pytest.raises(ValueError, match="answer index"):
+        validate_candidates([candidate | {"correct_choice_index": True}], 1, quiz=True)
+    with pytest.raises(ValueError, match="distinct"):
+        validate_candidates([candidate | {"choices": ["Fairness", "fairness"]}], 1, quiz=True)

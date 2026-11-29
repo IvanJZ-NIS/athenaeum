@@ -32,12 +32,38 @@ EXPECTED_COLUMNS = {
         "status": "enum('Pending','In Progress','Completed')", "due_date": "date",
         "completed_at": "datetime", "created_at": "timestamp", "updated_at": "timestamp",
     },
+    "archives": {
+        "archive_id": "int unsigned", "user_id": "int unsigned", "subject_id": "int unsigned",
+        "name": "varchar(150)", "description": "text", "color": "varchar(7)",
+        "is_archived": "tinyint(1)", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "notes": {
+        "note_id": "int unsigned", "user_id": "int unsigned", "archive_id": "int unsigned",
+        "subject_id": "int unsigned", "title": "varchar(150)", "content": "mediumtext",
+        "is_pinned": "tinyint(1)", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "materials": {
+        "material_id": "int unsigned", "user_id": "int unsigned", "archive_id": "int unsigned",
+        "subject_id": "int unsigned", "title": "varchar(150)", "original_filename": "varchar(255)",
+        "stored_filename": "varchar(255)", "mime_type": "varchar(100)", "file_size": "bigint unsigned",
+        "description": "text", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "document_summaries": {
+        "summary_id": "int unsigned", "user_id": "int unsigned", "material_id": "int unsigned",
+        "body": "json", "provider": "varchar(40)", "created_at": "timestamp", "updated_at": "timestamp",
+    },
 }
 EXPECTED_INDEXES = {
     ("users", "username", True), ("users", "email", True),
     ("support_requests", "status", False), ("support_requests", "user_id", False),
     ("subjects", "user_id,name", True), ("subjects", "user_id,subject_id", True),
     ("tasks", "user_id,status", False), ("tasks", "user_id,due_date", False),
+    ("archives", "user_id,name", True), ("archives", "user_id,archive_id", True),
+    ("archives", "user_id,is_archived,updated_at", False), ("notes", "user_id,note_id", True),
+    ("notes", "user_id,archive_id,is_pinned,updated_at", False),
+    ("materials", "user_id,material_id", True), ("materials", "stored_filename", True),
+    ("materials", "user_id,archive_id,updated_at", False),
+    ("document_summaries", "user_id,material_id", True), ("document_summaries", "user_id,summary_id", True),
 }
 EXPECTED_RELATIONSHIPS = {
     ("support_requests", "user_id", "users", "user_id", "CASCADE"),
@@ -45,9 +71,17 @@ EXPECTED_RELATIONSHIPS = {
     ("subjects", "user_id", "users", "user_id", "CASCADE"),
     ("tasks", "user_id", "users", "user_id", "CASCADE"),
     ("tasks", "user_id,subject_id", "subjects", "user_id,subject_id", "CASCADE"),
+    ("archives", "user_id", "users", "user_id", "CASCADE"),
+    ("archives", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
+    ("notes", "user_id", "users", "user_id", "CASCADE"),
+    ("notes", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
+    ("materials", "user_id", "users", "user_id", "CASCADE"),
+    ("materials", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
+    ("document_summaries", "user_id,material_id", "materials", "user_id,material_id", "CASCADE"),
 }
 PRIMARY_KEYS = {
     "users": "user_id", "support_requests": "request_id", "subjects": "subject_id", "tasks": "task_id",
+    "archives": "archive_id", "notes": "note_id", "materials": "material_id", "document_summaries": "summary_id",
 }
 
 
@@ -87,6 +121,8 @@ def inspect_schema(cursor):
                 ("support_requests", "reviewed_by"),
             } and nullable == "NO":
                 issues.append(f"{table}.{column} must allow NULL")
+            if column == "archive_id" and table in {"notes", "materials"} and nullable == "YES":
+                issues.append(f"{table}.archive_id must be required after migration 005")
 
     cursor.execute("""
         SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE,

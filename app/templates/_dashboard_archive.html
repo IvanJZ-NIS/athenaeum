@@ -1,0 +1,32 @@
+<section aria-labelledby="archive-heading" class="rounded-lg border border-[#E6E0D5] border-t-2 border-t-[#674A13] bg-surface-container-lowest p-6 shadow-sm">
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <h2 id="archive-heading" class="font-display text-xl font-semibold">The Archive</h2>
+    <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('archives.index') }}">{{ 'Open The Archive' if archive_ready else 'View Archive setup' }}</a>
+  </div>
+  {% if archive_ready %}
+    <dl class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+      {% for key, label in [('active_archives','Active archives'),('total_notes','Folios'),('total_materials','Documents'),('total_summaries','Summaries')] %}
+        <div><dt class="font-sans text-xs text-[#6C5E58]">{{ label }}</dt><dd class="font-display text-2xl font-semibold" data-stat="{{ key }}">{{ statistics[key] }}</dd></div>
+      {% endfor %}
+    </dl>
+    <div class="mt-5 grid gap-5 sm:grid-cols-2">
+      <div>
+        <h3 class="font-display text-base font-semibold">Recently updated archives</h3>
+        <ul class="mt-2 space-y-2 text-sm">
+          {% for folder in recent_archives %}
+            <li><a class="break-words text-primary-container underline" href="{{ url_for('archives.detail', archive_id=folder.archive_id) }}">{{ folder.name }}</a></li>
+          {% else %}<li>No active archives yet.</li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h3 class="font-display text-base font-semibold">Recent archive activity</h3>
+        <ul class="mt-2 space-y-2 text-sm">
+          {% for item in recent %}
+            <li><a class="break-words text-primary-container underline" href="{{ url_for('notes.detail', note_id=item.item_id) if item.kind == 'note' else url_for('materials.summary' if item.kind == 'summary' else 'materials.open_document', material_id=item.item_id) }}">{{ item.title }}</a>
+              <span class="text-xs text-[#6C5E58]">· {{ item.archive_name }}</span></li>
+          {% else %}<li>No recent content.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% else %}<p class="mt-3 text-sm text-[#6C5E58]">Apply database migration 005 to enable archive folders.</p>{% endif %}
+</section>

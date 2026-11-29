@@ -1,0 +1,46 @@
+{% extends "workspace.html" %}
+{% from "archives/_actions.html" import management %}
+{% block title %}{{ archive.name }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  {% include "_workspace_messages.html" %}
+  <header class="archive-hero" style="--folder-color: {{ archive.color }}">
+    <div><p class="archive-meta">{{ archive.subject_name or 'Personal collection' }}{% if archive.is_archived %} · Archived{% endif %}</p>
+    <h1>{{ archive.name }}</h1>{% if archive.description %}<p>{{ archive.description }}</p>{% endif %}</div>
+    {{ management(archive) }}
+  </header>
+  {% if archive.is_archived %}<p class="archive-meta">Restore this archive to add, move, or edit its content.</p>{% endif %}
+  <nav class="archive-sections" aria-label="Archive sections">
+    {% for key, label in sections.items() %}
+      <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=key) }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% if section == 'overview' %}
+    <dl class="archive-counts">
+      <div><dt>Documents</dt><dd>{{ archive.document_count }}</dd></div>
+      <div><dt>Folios</dt><dd>{{ archive.note_count }}</dd></div>
+      <div><dt>Summaries</dt><dd>{{ archive.summary_count }}</dd></div>
+    </dl>
+    <h2>Recent activity</h2>
+    {% include "archives/_recent.html" %}
+  {% elif section == 'documents' %}
+    {% include "materials/index.html" %}
+  {% elif section == 'notes' %}
+    {% include "notes/index.html" %}
+  {% elif section == 'summaries' %}
+    <h2>Document summaries</h2>
+    {% for item in summaries %}
+      <article>
+        <h3><a href="{{ url_for('materials.summary', material_id=item.material_id) }}">{{ item.body.title }}</a></h3>
+        <p>{{ item.source_title }}</p>
+        <p class="archive-meta">Updated {{ item.updated_at.strftime('%b %d, %Y') }} · {{ 'Local extractive' if item.provider == 'local-extractive' else 'Manual' }}</p>
+      </article>
+    {% else %}
+      <p class="archive-empty">No approved summaries yet. Open a document to write one or preview a local extractive draft.</p>
+    {% endfor %}
+  {% elif section == 'flashcards' %}
+    <h2>Flashcards</h2><p>Coming soon. Build decks in this archive and review cards from active archives in Dialectics &amp; Active Recall.</p>
+  {% elif section == 'quizzes' %}
+    <h2>Quizzes</h2><p>Coming soon. Create quizzes from archive sources and review attempt history.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "workspace.html" %}
+{% block title %}{{ 'Edit folio' if note else 'Create folio' }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  <h1>{{ 'Edit folio' if note else 'Create folio' }}</h1>
+  {% include "_workspace_messages.html" %}
+  <form method="POST" enctype="multipart/form-data" class="archive-writing">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Title</label>
+    <input id="title" name="title" maxlength="150" required value="{{ request.form.get('title', note.title if note else '') }}">
+    {% if note %}{% include "archives/_move.html" %}{% endif %}
+    <label for="content">Folio</label>
+    <textarea id="content" name="content" rows="15" maxlength="100000" required>{{ request.form.get('content', note.content if note else '') }}</textarea>
+    <button type="submit">Save folio</button>
+  </form>
+  <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='notes') }}">Back to folios</a>
+{% endblock %}

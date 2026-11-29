@@ -2,14 +2,20 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+
 from dotenv import load_dotenv
 
+BASE_DIR = Path(__file__).resolve().parent
 
 class Config:
 
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
+    UPLOAD_FOLDER = BASE_DIR / "instance" / "uploads"
+    MAX_FILE_SIZE = 10 * 1024 * 1024
+    MAX_CONTENT_LENGTH = 12 * 1024 * 1024
+    EXTERNAL_GENERATION_ENABLED = False
 
     def __init__(self):
         load_dotenv(Path(__file__).with_name(".env"))
@@ -20,3 +26,4 @@ class Config:
         self.DB_PASSWORD = os.getenv("DB_PASSWORD")
         self.DB_NAME = os.getenv("DB_NAME", "athenaeum")
         self.SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+        self.LOCAL_SUMMARIES_ENABLED = os.getenv("LOCAL_SUMMARIES_ENABLED", "true").lower() == "true"

@@ -1,0 +1,11 @@
+<nav class="archive-breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('main.dashboard') }}">Sanctuary Desk</a>
+  <a href="{{ url_for('archives.index') }}" {% if request.endpoint == 'archives.index' %}aria-current="page"{% endif %}>The Archive</a>
+  {% if archive %}
+    <a href="{{ url_for('archives.detail', archive_id=archive.archive_id) }}">{{ archive.name }}</a>
+    {% if request.blueprint in ('notes', 'materials') %}
+      {% set parent = 'notes' if request.blueprint == 'notes' else ('summaries' if request.endpoint == 'materials.summary' else 'documents') %}
+      <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=parent) }}" aria-current="location">{{ {'notes':'Notes & Folios', 'summaries':'Summaries', 'documents':'Documents & Modules'}[parent] }}</a>
+    {% endif %}
+  {% endif %}
+</nav>

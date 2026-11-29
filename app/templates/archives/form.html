@@ -1,0 +1,31 @@
+{% extends "workspace.html" %}
+{% block title %}{{ 'Edit archive' if archive else 'Create archive' }}{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  <h1>{{ 'Edit archive' if archive else 'Create archive' }}</h1>
+  {% include "_workspace_messages.html" %}
+  {% set color = request.form.get('color', archive.color if archive else '#5E2819') %}
+  {% set custom = request.form.get('custom_color', color if color not in presets.values() else '') %}
+  {% set subject_id = request.form.get('subject_id', archive.subject_id if archive and archive.subject_id else '') %}
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Folder name</label>
+    <input id="name" name="name" maxlength="150" required value="{{ request.form.get('name', archive.name if archive else '') }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" maxlength="3000">{{ request.form.get('description', (archive.description or '') if archive else '') }}</textarea>
+    <label for="subject_id">Learning subject (optional)</label>
+    <select id="subject_id" name="subject_id">
+      <option value="">Personal collection</option>
+      {% for subject in subjects %}
+        <option value="{{ subject.subject_id }}" {% if subject_id|string == subject.subject_id|string %}selected{% endif %}>{{ subject.name }}{% if subject.is_archived %} (Archived){% endif %}</option>
+      {% endfor %}
+    </select>
+    <label for="color">Color preset</label>
+    <select id="color" name="color">
+      {% for name, hex in presets.items() %}<option value="{{ hex }}" {% if color == hex %}selected{% endif %}>{{ name }} · {{ hex }}</option>{% endfor %}
+    </select>
+    <label for="custom_color">Custom hex color (optional)</label>
+    <input id="custom_color" name="custom_color" maxlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#5E2819" value="{{ custom }}">
+    <button type="submit">Save archive</button>
+  </form>
+{% endblock %}

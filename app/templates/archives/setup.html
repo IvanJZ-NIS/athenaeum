@@ -1,0 +1,7 @@
+{% extends "workspace.html" %}
+{% block title %}Archive setup{% endblock %}
+{% block content %}
+  <h1>Archive setup</h1>
+  <p>The Archive needs database migration 005. Follow the MySQL Workbench setup in the README.</p>
+  <a href="{{ url_for('main.dashboard') }}">Back to Sanctuary Desk</a>
+{% endblock %}

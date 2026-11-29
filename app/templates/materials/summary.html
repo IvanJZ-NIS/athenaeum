@@ -1,0 +1,46 @@
+{% extends "workspace.html" %}
+{% block title %}Document summary{% endblock %}
+{% block content %}
+  {% include "archives/_breadcrumbs.html" %}
+  <h1>Document summary</h1>
+  <p>Source: <a href="{{ url_for('materials.open_document', material_id=material.material_id) }}">{{ material.title }}</a></p>
+  {% if existing %}
+    <p class="archive-meta">{{ 'Local extractive, learner-approved' if existing.provider == 'local-extractive' else 'Manual' }} · Created {{ existing.created_at.strftime('%b %d, %Y') }} · Updated {{ existing.updated_at.strftime('%b %d, %Y') }}</p>
+  {% endif %}
+  {% include "_workspace_messages.html" %}
+  {% if not archive.is_archived and can_generate %}
+    <form class="archive-inline" method="POST" action="{{ url_for('materials.summary', material_id=material.material_id, preview=True) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Preview local extractive draft</button>
+    </form>
+    <p class="archive-meta">The local draft selects sentences from the PDF. Review and edit it before saving.</p>
+  {% endif %}
+  {% if draft.source_references %}<p class="archive-meta">Source pages: {{ draft.source_references|join(', ') }}</p>{% endif %}
+  {% if archive.is_archived %}
+    {% if existing %}
+      <h2>{{ draft.title }}</h2>
+      <p class="archive-document-text">{{ draft.overview }}</p>
+      {% for field, label in [('key_concepts', 'Key concepts'), ('definitions', 'Definitions'), ('takeaways', 'Main takeaways')] %}
+        {% if draft[field] %}<h3>{{ label }}</h3><ul>{% for value in draft[field] %}<li>{{ value }}</li>{% endfor %}</ul>{% endif %}
+      {% endfor %}
+    {% else %}<p>No summary is available.</p>{% endif %}
+  {% else %}
+    <form class="archive-writing" method="POST" action="{{ url_for('materials.summary', material_id=material.material_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if token %}<input type="hidden" name="draft_token" value="{{ token }}">{% endif %}
+      <label for="title">Title</label><input id="title" name="title" maxlength="150" value="{{ draft.title }}" required>
+      <label for="overview">Overview</label><textarea id="overview" name="overview" maxlength="4000" rows="6" required>{{ draft.overview or '' }}</textarea>
+      {% for field, label in [('key_concepts', 'Key concepts'), ('definitions', 'Definitions'), ('takeaways', 'Main takeaways')] %}
+        <label for="{{ field }}">{{ label }} (one per line)</label>
+        <textarea id="{{ field }}" name="{{ field }}" rows="4">{{ draft.get(field, [])|join('\n') }}</textarea>
+      {% endfor %}
+      <button type="submit">Approve and save summary</button>
+    </form>
+    {% if existing %}
+      <form class="archive-inline" method="POST" action="{{ url_for('materials.delete_summary', material_id=material.material_id) }}" onsubmit="return confirm('Delete this summary?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Delete summary</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  <p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='summaries') }}">Back to summaries</a></p>
+{% endblock %}
