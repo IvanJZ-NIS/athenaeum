@@ -1,5 +1,6 @@
 from app.database import get_db
 from app.models.archive import Archive
+from app.repositories.classification_repository import ClassificationRepository
 
 
 class ArchiveRepository:
@@ -33,13 +34,17 @@ class ArchiveRepository:
             return bool(cursor.fetchone()[0])
 
     @staticmethod
-    def find_all(user_id, *, search="", archived=False, limit=None, include_study=False):
+    def find_all(user_id, *, search="", archived=False, limit=None, include_study=False, label_id=None):
         counts = ArchiveRepository._STUDY_COUNTS if include_study else ""
         sql = ArchiveRepository._ARCHIVES.format(study_counts=counts) + " AND a.is_archived=%s"
         params = [user_id, archived]
         if search:
             sql += " AND LOCATE(%s, a.name) > 0"
             params.append(search)
+        if label_id is not None:
+            sql += """ AND EXISTS (SELECT 1 FROM archive_labels l WHERE l.user_id=a.user_id
+                         AND l.archive_id=a.archive_id AND l.subject_id=%s)"""
+            params.append(label_id)
         sql += " ORDER BY a.updated_at DESC, a.archive_id DESC"
         if limit is not None:
             sql += " LIMIT %s"
@@ -60,25 +65,26 @@ class ArchiveRepository:
     def lock(user_id, archive_id):
         with get_db().cursor(dictionary=True) as cursor:
             cursor.execute("""
-                SELECT archive_id, is_archived FROM archives
+                SELECT archive_id, subject_id, is_archived FROM archives
                 WHERE user_id=%s AND archive_id=%s FOR UPDATE
             """, (user_id, archive_id))
             return cursor.fetchone()
 
     @staticmethod
-    def create(user_id, subject_id, name, description, color):
+    def create(user_id, subject_id, name, description, color, *, labels=None):
         archive_id, _ = ArchiveRepository.write("""
             INSERT INTO archives (user_id, subject_id, name, description, color)
             VALUES (%s, %s, %s, %s, %s)
-        """, (user_id, subject_id, name, description, color))
+        """, (user_id, subject_id, name, description, color), user_id=user_id, labels=labels)
         return archive_id
 
     @staticmethod
-    def update(user_id, archive_id, subject_id, name, description, color):
+    def update(user_id, archive_id, subject_id, name, description, color, *, labels=None):
         ArchiveRepository.write("""
             UPDATE archives SET subject_id=%s, name=%s, description=%s, color=%s
             WHERE user_id=%s AND archive_id=%s
-        """, (subject_id, name, description, color, user_id, archive_id))
+        """, (subject_id, name, description, color, user_id, archive_id), user_id=user_id,
+            label_archive_id=archive_id, labels=labels)
 
     @staticmethod
     def set_archived(user_id, archive_id, archived):
@@ -132,7 +138,7 @@ class ArchiveRepository:
             return cursor.fetchall()
 
     @staticmethod
-    def write(statement, params, *, user_id=None, archive_ids=()):
+    def write(statement, params, *, user_id=None, archive_ids=(), labels=None, label_archive_id=None):
         """Commit a content change and its folder activity timestamps together."""
         db = get_db()
         try:
@@ -144,6 +150,8 @@ class ArchiveRepository:
                         "UPDATE archives SET updated_at=CURRENT_TIMESTAMP WHERE user_id=%s AND archive_id=%s",
                         [(user_id, archive_id) for archive_id in sorted(set(archive_ids))],
                     )
+            if labels is not None:
+                ClassificationRepository.replace_archive(user_id, label_archive_id or result[0], labels)
             db.commit()
             return result
         except Exception:

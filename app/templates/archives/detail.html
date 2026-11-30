@@ -10,6 +10,9 @@
     <h1>{{ archive.name }}</h1>{% if archive.description %}<p>{{ archive.description }}</p>{% endif %}</div>
     {{ management(archive) }}
   </header>
+  {% if tags %}<ul class="archive-labels">
+    {% for item in tags %}<li style="--label-color: {{ item.color }}">{{ item.name }}</li>{% endfor %}
+  </ul>{% endif %}
   {% if archive.is_archived %}<p class="archive-meta">Restore this archive to add, move, or edit its content.</p>{% endif %}
   <nav class="archive-sections" aria-label="Archive sections">
     {% for key, label in sections.items() %}
@@ -88,5 +91,11 @@
         </article>
       {% else %}<p class="archive-empty">This archive has no quizzes yet.</p>{% endfor %}
     {% endif %}
+  {% elif section == 'study' %}
+    {% if tracker_ready %}{% include "archives/_tracker.html" %}
+    {% else %}<p>Apply migration 008 to open archive study.</p>{% endif %}
+  {% elif section == 'planner' %}
+    {% if archive_planner_ready %}{% include "calendar/_workspace.html" %}
+    {% else %}<p>Apply migrations 008 and 009 to open this archive’s Planner.</p>{% endif %}
   {% endif %}
 {% endblock %}

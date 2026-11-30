@@ -1,0 +1,35 @@
+{% extends "planner/base.html" %}
+{% block title %}{{ record.title }}{% endblock %}
+{% block planner_content %}
+<h1>{{ record.title }}</h1>
+<p class="archive-meta">{{ record.status }} · {{ record.entry_type }} · {{ record.subject_name or 'Independent study' }}{% if record.archive_name %} · {{ record.archive_name }}{% endif %}</p>
+<dl class="archive-counts">
+  <div><dt>Active time recorded</dt><dd>{{ record.active_seconds|duration_label }}</dd></div>
+  <div><dt>Started</dt><dd class="planner-date">{{ (record.started_at|local_time(zone)).strftime('%b %d, %Y %H:%M:%S') }}</dd></div>
+  {% if record.ended_at %}<div><dt>Ended</dt><dd class="planner-date">{{ (record.ended_at|local_time(zone)).strftime('%b %d, %Y %H:%M:%S') }}</dd></div>{% endif %}
+</dl>
+<p class="archive-meta">{{ zone.key }}</p>
+{% if session_labels %}<p class="archive-meta">Recorded classifications · {{ session_labels|map(attribute='name')|join(' · ') }}</p>{% endif %}
+{% if record.reflection %}<h2>Reflection</h2><p class="archive-document-text">{{ record.reflection }}</p>{% endif %}
+<h2>Active segments</h2>
+<ul class="archive-activity">
+  {% for item in segments %}
+  <li>{{ (item.started_at|local_time(zone)).strftime('%b %d, %Y %H:%M:%S') }} to
+    {{ (item.ended_at|local_time(zone)).strftime('%b %d, %Y %H:%M:%S') if item.ended_at else 'ongoing' }}</li>
+  {% else %}<li>No active segments recorded.</li>{% endfor %}
+</ul>
+{% if record.status == 'Completed' %}
+  <a href="{{ url_for('study.edit', session_id=record.session_id) }}">Correct this record</a>
+  <details class="study-delete">
+    <summary>Delete record</summary>
+    <form method="POST" action="{{ url_for('study.delete', session_id=record.session_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="revision" value="{{ record.revision }}">
+      <label><input type="checkbox" name="confirm" value="yes" required> Confirm permanent deletion</label>
+      <button type="submit">Delete record</button>
+    </form>
+  </details>
+{% elif record.status in ('Running','Paused') %}
+  <a href="{{ url_for('study.index') }}">Open timer controls</a>
+{% endif %}
+{% endblock %}

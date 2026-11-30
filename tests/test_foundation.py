@@ -19,6 +19,7 @@ def test_app_routes_templates_and_cookie_settings(monkeypatch):
     assert set(app.blueprints) == {
         "main", "auth", "admin", "subjects", "tasks", "archives", "notes", "materials", "support",
         "flashcards", "quizzes", "dialectics", "study_generation",
+        "study", "calendar",
     }
     for template in app.jinja_env.list_templates(extensions=["html"]):
         app.jinja_env.get_template(template)

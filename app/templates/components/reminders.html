@@ -1,0 +1,26 @@
+{% macro reminders_panel(reminders, zone) %}
+<section class="planner-reminders" aria-label="Personal reminders">
+  <h2>Reminders</h2>
+  <p class="archive-meta">Reminders update when you open or refresh Athenaeum.</p>
+  <div class="study-columns">
+    {% for bucket, heading in [('overdue', 'Overdue'), ('due', 'Due today'), ('upcoming', 'Upcoming')] %}
+    <section>
+      <h3>{{ heading }}</h3>
+      {% for item in reminders[bucket] %}
+      <article class="planner-entry" style="--entry-color: {{ item.color }}">
+        <a href="{{ url_for('calendar.detail', event_id=item.event_id) }}">{{ item.title }}</a>
+        <p class="archive-meta">{{ (item.reminder_at|local_time(zone)).strftime('%b %d, %Y %H:%M') }}</p>
+        {% if item.task_title %}<a href="{{ url_for('tasks.edit', task_id=item.task_id) }}">{{ item.task_title }}</a>{% endif %}
+        <form method="POST" action="{{ url_for('calendar.change', event_id=item.event_id, action='dismiss') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="return_to_calendar" value="yes">
+          {% if archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
+          <button type="submit">Dismiss reminder</button>
+        </form>
+      </article>
+      {% else %}<p class="archive-meta">No {{ heading|lower }} reminders.</p>{% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+</section>
+{% endmacro %}

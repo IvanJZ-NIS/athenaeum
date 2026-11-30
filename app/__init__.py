@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, g
 from flask_wtf.csrf import CSRFProtect
 from config import Config
 
@@ -29,6 +29,12 @@ def create_app(config_overrides=None):
 
     app.before_request(load_logged_in_user)
 
+    from app.services.remember_service import RememberService
+
+    @app.after_request
+    def clear_invalid_remember_cookie(response):
+        return RememberService.cookie(response) if g.get("clear_remember") else response
+
     # Import blueprints
     from app.routes.main import main_bp
     from app.routes.auth import auth_bp
@@ -43,6 +49,9 @@ def create_app(config_overrides=None):
     from app.routes.quizzes import quizzes_bp
     from app.routes.dialectics import dialectics_bp
     from app.routes.study_generation import study_generation_bp
+    from app.routes.study import study_bp
+    from app.routes.calendar import calendar_bp
+    from app.services.planner_time import duration_label, local_time
 
     # Register blueprints
     app.register_blueprint(main_bp)
@@ -58,5 +67,11 @@ def create_app(config_overrides=None):
     app.register_blueprint(quizzes_bp)
     app.register_blueprint(dialectics_bp)
     app.register_blueprint(study_generation_bp)
+    app.register_blueprint(study_bp)
+    app.register_blueprint(calendar_bp)
+    from app.routes.calendar import index as planner_index
+    app.add_url_rule("/planner/", "planner", planner_index)
+    app.add_template_filter(local_time)
+    app.add_template_filter(duration_label)
 
     return app

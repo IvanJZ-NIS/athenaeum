@@ -27,6 +27,9 @@ class Config:
         self.DB_PASSWORD = os.getenv("DB_PASSWORD")
         self.DB_NAME = os.getenv("DB_NAME", "athenaeum")
         self.SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+        self.REMEMBER_ME_DAYS = int(os.getenv("REMEMBER_ME_DAYS", "30"))
+        if not 1 <= self.REMEMBER_ME_DAYS <= 90:
+            raise ValueError("REMEMBER_ME_DAYS must be between 1 and 90.")
         self.LOCAL_SUMMARIES_ENABLED = os.getenv("LOCAL_SUMMARIES_ENABLED", "true").lower() == "true"
         self.LOCAL_STUDY_GENERATION_ENABLED = os.getenv("LOCAL_STUDY_GENERATION_ENABLED", "true").lower() == "true"
         self.STUDY_NEW_CARD_LIMIT = int(os.getenv("STUDY_NEW_CARD_LIMIT", "10"))

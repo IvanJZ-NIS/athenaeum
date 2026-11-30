@@ -20,6 +20,9 @@ from app.repositories.subject_repository import (
 )
 
 from app.services.task_service import TaskService
+from app.repositories.archive_repository import ArchiveRepository
+from app.repositories.classification_repository import planner_links_ready
+from app.repositories.study_repositories import planner_ready
 
 
 tasks_bp = Blueprint(
@@ -27,6 +30,12 @@ tasks_bp = Blueprint(
     __name__,
     url_prefix="/tasks"
 )
+
+
+def _planner_return(archive_id=None):
+    if archive_id:
+        return redirect(url_for("archives.detail", archive_id=archive_id, section="planner"))
+    return redirect(url_for("tasks.index"))
 
 
 @tasks_bp.get("/")
@@ -37,6 +46,8 @@ def index():
 
     if status and status not in TaskService.STATUSES:
         abort(400)
+    if planner_links_ready() and planner_ready() and ArchiveRepository.is_ready():
+        return redirect(url_for("calendar.index", type="task", status=status or None))
 
     tasks = TaskRepository.find_all(
         g.user.user_id,
@@ -66,10 +77,24 @@ def render_task_form(task=None):
         )
     ]
 
+    linked = planner_links_ready() and ArchiveRepository.is_ready()
+    archives = ArchiveRepository.find_all(g.user.user_id) if linked else []
+    current_archive = task.archive_id if task else request.args.get("archive_id", type=int)
+    if linked and current_archive and not any(a.archive_id == current_archive for a in archives):
+        archive = ArchiveRepository.find_by_id(g.user.user_id, current_archive)
+        if archive and task and task.archive_id == current_archive:
+            archives.append(archive)
+        else:
+            abort(404)
+    if current_archive and request.method == "GET" and not task:
+        initial_archive = next((a for a in archives if a.archive_id == current_archive), None)
+    else:
+        initial_archive = None
     return render_template(
         "tasks/form.html",
         task=task,
-        subjects=subjects
+        subjects=subjects, archives=archives, current_archive=current_archive, linked=linked,
+        initial_subject=initial_archive.subject_id if initial_archive else None,
     )
 
 
@@ -86,7 +111,8 @@ def create():
                 request.form.get("title", ""),
                 request.form.get("description", ""),
                 request.form.get("priority", "Medium"),
-                request.form.get("due_date", "")
+                request.form.get("due_date", ""),
+                request.form.get("archive_id"),
             )
 
         except ValueError as error:
@@ -98,7 +124,7 @@ def create():
         flash("A new objective has been established.",
               "success")
 
-        return redirect(url_for("tasks.index"))
+        return _planner_return(request.form.get("archive_id", type=int))
 
     return render_task_form()
 
@@ -128,7 +154,8 @@ def edit(task_id):
                 request.form.get("title", ""),
                 request.form.get("description", ""),
                 request.form.get("priority", "Medium"),
-                request.form.get("due_date", "")
+                request.form.get("due_date", ""),
+                request.form.get("archive_id"),
             )
 
         except ValueError as error:
@@ -139,7 +166,8 @@ def edit(task_id):
 
         flash("Objective updated.", "success")
 
-        return redirect(url_for("tasks.index"))
+        return _planner_return(request.form.get("archive_id", type=int)
+                               if "archive_id" in request.form else task.archive_id)
 
     return render_task_form(task)
 
@@ -170,7 +198,7 @@ def update_status(task_id):
     else:
         flash("Task progress updated.", "success")
 
-    return redirect(url_for("tasks.index"))
+    return _planner_return(task.archive_id if request.form.get("return_archive") == "yes" else None)
 
 
 @tasks_bp.post("/<int:task_id>/delete")
@@ -192,4 +220,4 @@ def delete(task_id):
 
     flash("Task removed.", "success")
 
-    return redirect(url_for("tasks.index"))
+    return _planner_return(task.archive_id if request.form.get("return_archive") == "yes" else None)

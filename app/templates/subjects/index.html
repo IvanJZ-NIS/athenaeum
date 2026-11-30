@@ -1,19 +1,25 @@
 {% extends "workspace.html" %}
-{% block title %}The Academy{% endblock %}
+{% block title %}Archive classifications{% endblock %}
 {% block content %}
-    <a href="{{ url_for('main.dashboard') }}">
-        Return to Sanctuary
+    <a href="{{ url_for('archives.index') }}">
+        Return to The Archive
     </a>
 
-    <h1>Fields of Inquiry</h1>
+    <h1>Archive classifications</h1>
 
-    <p>Your personal collection of learning pursuits.</p>
+    <p>Create labels to organize your archives and study.</p>
 
     {% include "_workspace_messages.html" %}
 
     <a href="{{ url_for('subjects.create') }}">
-        Create New Subject
+        Create label
     </a>
+
+    <form method="GET" action="{{ url_for('archives.labels') }}" role="search">
+        <label for="label-query">Search classifications</label>
+        <input id="label-query" name="q" type="search" maxlength="150" value="{{ search }}">
+        <button type="submit">Search</button>
+    </form>
 
     {% for subject in subjects %}
 
@@ -27,7 +33,7 @@
 
             <p>
                 Status:
-                {{ 'Archived' if subject.is_archived
+                {{ 'Inactive' if subject.is_archived
                    else 'Active' }}
             </p>
 
@@ -35,7 +41,7 @@
                 'subjects.edit',
                 subject_id=subject.subject_id
             ) }}">
-                Edit Subject
+                Edit label
             </a>
 
             {% if subject.is_archived %}
@@ -69,7 +75,7 @@
                            value="{{ csrf_token() }}">
 
                     <button type="submit">
-                        Archive
+                        Deactivate
                     </button>
 
                 </form>
@@ -80,7 +86,7 @@
 
     {% else %}
 
-        <p>Your library of learning is waiting to begin.</p>
+        <p>No matching classifications.</p>
 
     {% endfor %}
 {% endblock %}

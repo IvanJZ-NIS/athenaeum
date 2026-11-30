@@ -1,4 +1,7 @@
 from datetime import date
+from app.repositories.archive_repository import ArchiveRepository
+from app.repositories.classification_repository import planner_links_ready
+from app.services.planner_time import optional_id
 
 from app.repositories.task_repository import (
     TaskRepository
@@ -91,8 +94,10 @@ class TaskService:
 
     @staticmethod
     def create(user_id, subject_id, title,
-               description, priority, due_date):
+               description, priority, due_date, archive_id=None):
 
+        linked = planner_links_ready()
+        archive_id = optional_id(archive_id)
         values = TaskService.validate(
             user_id,
             subject_id,
@@ -102,14 +107,12 @@ class TaskService:
             due_date
         )
 
-        return TaskRepository.create(
-            user_id,
-            *values
-        )
+        TaskService.validate_archive(user_id, archive_id, linked)
+        return TaskRepository.create(user_id, *values, archive_id=archive_id, linked=linked)
 
     @staticmethod
     def update(user_id, task_id, subject_id,
-               title, description, priority, due_date):
+               title, description, priority, due_date, archive_id=None):
 
         task = TaskRepository.find_by_id(
             user_id,
@@ -130,11 +133,17 @@ class TaskService:
             existing_subject_id=task.subject_id
         )
 
-        TaskRepository.update(
-            user_id,
-            task_id,
-            *values
-        )
+        linked = planner_links_ready()
+        archive_id = task.archive_id if archive_id is None else optional_id(archive_id)
+        TaskService.validate_archive(user_id, archive_id, linked, task.archive_id)
+        TaskRepository.update(user_id, task_id, *values, archive_id=archive_id, linked=linked)
+
+    @staticmethod
+    def validate_archive(user_id, archive_id, linked, original=None):
+        if archive_id is not None and archive_id != original:
+            archive = ArchiveRepository.lock(user_id, archive_id) if linked else None
+            if not archive or archive["is_archived"]:
+                raise ValueError("Choose one of your active archives.")
 
     @staticmethod
     def update_status(user_id, task_id, status):

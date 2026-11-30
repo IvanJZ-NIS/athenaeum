@@ -9,6 +9,12 @@
 </head>
 <body>
     <main>
+        {% if g.user and g.user.is_learner and request.blueprint not in ('study','calendar') and request.endpoint != 'planner' %}
+        <nav class="workspace-quick-links" aria-label="Quick access">
+            <a href="{{ url_for('study.index') }}">Contemplation timer</a>
+            <a href="{{ url_for('calendar.index') }}">The Planner</a>
+        </nav>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 </body>

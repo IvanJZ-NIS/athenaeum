@@ -13,13 +13,25 @@
     <input id="name" name="name" maxlength="150" required value="{{ request.form.get('name', archive.name if archive else '') }}">
     <label for="description">Description</label>
     <textarea id="description" name="description" maxlength="3000">{{ request.form.get('description', (archive.description or '') if archive else '') }}</textarea>
-    <label for="subject_id">Learning subject (optional)</label>
+    <label for="subject_id">Primary classification (optional)</label>
     <select id="subject_id" name="subject_id">
       <option value="">Personal collection</option>
       {% for subject in subjects %}
         <option value="{{ subject.subject_id }}" {% if subject_id|string == subject.subject_id|string %}selected{% endif %}>{{ subject.name }}{% if subject.is_archived %} (Archived){% endif %}</option>
       {% endfor %}
     </select>
+    {% if labels_ready %}
+      <input type="hidden" name="edit_labels" value="yes">
+      <fieldset class="planner-fieldset"><legend>Archive classifications</legend>
+        {% for item in subjects %}
+          <label><input type="checkbox" name="label_id" value="{{ item.subject_id }}"
+            {% if (request.method == 'POST' and item.subject_id|string in request.form.getlist('label_id')) or
+                   (request.method != 'POST' and item.subject_id in current_labels) %}checked{% endif %}>
+            {{ item.name }}{% if item.is_archived %} (inactive){% endif %}
+          </label>
+        {% else %}<a href="{{ url_for('archives.labels') }}">Create a classification</a>{% endfor %}
+      </fieldset>
+    {% endif %}
     <label for="color">Color preset</label>
     <select id="color" name="color">
       {% for name, hex in presets.items() %}<option value="{{ hex }}" {% if color == hex %}selected{% endif %}>{{ name }} · {{ hex }}</option>{% endfor %}

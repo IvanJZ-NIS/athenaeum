@@ -26,7 +26,13 @@ subjects_bp = Blueprint(
 @subjects_bp.get("/")
 @learner_required
 def index():
+    return redirect(url_for("archives.labels", q=request.args.get("q")))
 
+
+def labels_page():
+    search = request.args.get("q", "").strip()
+    if len(search) > 150:
+        abort(400)
     subjects = SubjectRepository.find_all(
         g.user.user_id,
         include_archived=True
@@ -34,7 +40,7 @@ def index():
 
     return render_template(
         "subjects/index.html",
-        subjects=subjects
+        subjects=[item for item in subjects if search.casefold() in item.name.casefold()], search=search,
     )
 
 

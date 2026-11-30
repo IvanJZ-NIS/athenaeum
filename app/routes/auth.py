@@ -5,10 +5,13 @@ from flask import (
     redirect,
     url_for,
     session,
-    flash
+    flash,
+    g,
 )
 
 from app.services.auth_service import AuthService
+from app.services.remember_service import COOKIE_NAME, RememberService
+from app.utils.decorators import learner_required
 
 
 auth_bp = Blueprint(
@@ -65,15 +68,14 @@ def login():
 
         session.clear()
         session["user_id"] = user.user_id
-
-        if user.is_admin:
-            return redirect(
-                url_for("admin.dashboard")
-            )
-
-        return redirect(
-            url_for("main.dashboard")
-        )
+        previous = request.cookies.get(COOKIE_NAME)
+        enabled = user.is_learner and request.form.get("remember") == "yes"
+        token = RememberService.replace(user, previous, enabled=enabled)
+        if enabled and not token:
+            flash("This device could not be remembered. Check the database setup.", "error")
+        g.clear_remember = False
+        response = redirect(url_for("admin.dashboard" if user.is_admin else "main.dashboard"))
+        return RememberService.cookie(response, token) if token or previous else response
 
     return render_template("login.html")
 
@@ -81,6 +83,8 @@ def login():
 @auth_bp.post("/logout")
 def logout():
 
+    token = request.cookies.get(COOKIE_NAME)
+    RememberService.revoke(token)
     session.clear()
 
     flash(
@@ -88,4 +92,22 @@ def logout():
         "success"
     )
 
-    return redirect(url_for("auth.login"))
+    return RememberService.cookie(redirect(url_for("auth.login"))) if token else redirect(url_for("auth.login"))
+
+
+@auth_bp.get("/settings")
+@learner_required
+def settings():
+    return render_template("settings.html"), {"Cache-Control": "private, no-store"}
+
+
+@auth_bp.post("/forget-devices")
+@learner_required
+def forget_devices():
+    RememberService.revoke_all(g.user.user_id)
+    endpoint = "auth.settings"
+    if session.get("remembered"):
+        session.clear()
+        endpoint = "auth.login"
+    flash("Remembered device access revoked.", "success")
+    return RememberService.cookie(redirect(url_for(endpoint)))

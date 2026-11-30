@@ -1,0 +1,25 @@
+{% extends "planner/base.html" %}
+{% from "planner/_fields.html" import study_fields %}
+{% block title %}{{ 'Correct study record' if record else 'Log past study' }}{% endblock %}
+{% block planner_content %}
+<h1>{{ 'Correct study record' if record else 'Log past study' }}</h1>
+<p class="archive-meta">Times use {{ zone.key }}.</p>
+<form method="POST" class="study-fields">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="timezone" value="{{ zone.key }}">
+  {% if record %}<input type="hidden" name="revision" value="{{ record.revision }}">
+  {% else %}<input type="hidden" name="submission" value="{{ submission }}">{% endif %}
+  {{ study_fields(draft, subjects, archives) }}
+  {% if not record or record.entry_type == 'Manual' %}
+    <label for="started_at">Started</label>
+    <input type="datetime-local" id="started_at" name="started_at" step="1" value="{{ draft.started_at or '' }}" required>
+    <label for="ended_at">Finished</label>
+    <input type="datetime-local" id="ended_at" name="ended_at" step="1" value="{{ draft.ended_at or '' }}" required>
+  {% else %}
+    <label for="trim_at">Shorten final active segment (optional)</label>
+    <input type="datetime-local" name="trim_at" id="trim_at" step="1" value="{{ draft.trim_at or '' }}">
+    <p class="archive-meta">Choose an earlier finish within the final active segment. Previous segments stay recorded.</p>
+  {% endif %}
+  <button type="submit">Save study record</button>
+</form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "planner/base.html" %}
+{% block title %}Planner setup{% endblock %}
+{% block planner_content %}
+<h1>Planner setup</h1>
+{% if not archive_ready %}<p>Migration 005 must complete the Archive links and summaries.</p>{% endif %}
+{% if not tracker_ready %}<p>Apply migrations 007 and 008 to complete the planner tables, timer locks, and timezone preference.</p>{% endif %}
+<p>Check the database and follow the migration order in the README before opening the planner.</p>
+{% endblock %}

@@ -2,15 +2,16 @@
 
 Athenaeum is a philosophy-inspired workspace for independent learners. It brings learning subjects, personal tasks, deadlines, and correspondence into one Flask application.
 
-## Day 1–5 features
+## Day 1–6.5 features
 
 - **Sanctuary Desk** shows the learner's active work, deadlines, recall counts, recent reviews, and quiz scores.
-- **The Academy** lets learners create, edit, archive, and restore their own subjects.
-- **The Archive** brings private PDF documents, searchable folios, and approved document summaries into customizable folders. It supports protected PDF downloads and local extractive summary previews.
-- **Dialectics & Active Recall** brings together archive-owned decks, due cards, review history, and quizzes. Create and edit material manually, or approve editable local drafts made from PDFs, folios, and saved summaries.
-- **Discipline Ledger** supports standalone and subject-linked tasks, priorities, deadlines, status filters, completion, reopening, and deletion with confirmation.
+- **The Archive** organizes private PDFs, folios, summaries, flashcards, and quizzes in customizable folders with reusable classifications. Each folder has Study and Planner sections.
+- **Daily Recollection** brings due cards, decks, review history, and quizzes together across active archives. Learners can author material manually or approve local extractive drafts.
+- **Contemplation** records active intervals, reflections, and manual sessions. The persisted timer can also start inside an archive.
+- **The Planner** combines tasks and assignments, personal events, scheduled study, reminders, and completed study in the learner’s timezone. Undated tasks stay in the task list.
 - **Correspondence & Support** gives learners a private request history. Administrators use **The Curator's Desk** to review and respond.
 - Registration creates learners. A local provisioning script creates administrators. Both roles use the same login.
+- Learners can opt in to Remember Me on trusted devices and revoke remembered access in Settings. Credentials can be autofilled by the browser’s password manager.
 
 The application uses Python 3.11+, Flask, Jinja2, Flask-WTF, MySQL 8.0, mysql-connector-python, python-dotenv, and pytest. The interface uses the original Stitch styling with Tailwind and shared CSS for module pages.
 
@@ -37,6 +38,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 | `DB_NAME` | `athenaeum` |
 | `DB_USER`, `DB_PASSWORD` | Dedicated app account and its password |
 | `COOKIE_SECURE` | `false` for local HTTP. Use `true` behind HTTPS. |
+| `REMEMBER_ME_DAYS` | Learner device token lifetime. Defaults to 30 days. |
 | `FLASK_DEBUG` | `0` by default. Set it to `1` only when debugging locally. |
 | `LOCAL_SUMMARIES_ENABLED`, `LOCAL_STUDY_GENERATION_ENABLED` | Enable local draft previews by default. Manual entry works with either disabled. |
 | `STUDY_NEW_CARD_LIMIT` | Maximum new cards introduced per review session, 10 by default. Use 0 for due cards only. |
@@ -47,7 +49,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 ### Fresh installation
 
 1. Open **Local instance MySQL80** in Workbench and sign in as a MySQL administrator.
-2. Use **File → Open SQL Script** to open `database/schema.sql`. Execute the whole script with the lightning-bolt toolbar button. It creates `athenaeum` and all 15 tables.
+2. Use **File → Open SQL Script** to open `database/schema.sql`. Execute the whole script with the lightning-bolt toolbar button. It creates `athenaeum` and all 21 tables.
 3. In a separate Workbench SQL tab, create the application account if it does not already exist. Replace the placeholder locally with a strong password. Save the same password as `DB_PASSWORD` in the local `.env`, and avoid putting it in a tracked SQL file.
 
    ```sql
@@ -65,7 +67,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 
 Run the schema checker first. If it reports missing Archive components, complete the earlier migrations before applying 006. Follow the [Day 5 Workbench steps](docs/ACTIVE_RECALL.md#upgrade-an-existing-database). Earlier installations may first require migrations 002–004. [Archive migration guide](docs/ARCHIVE.md#install-or-migrate)
 
-The fresh schema uses `CREATE TABLE IF NOT EXISTS`. Use the incremental scripts to upgrade existing tables. Migration 005 completes the Archive relationships and migration 006 upgrades the starter flashcard tables and adds quizzes.
+The fresh schema uses `CREATE TABLE IF NOT EXISTS`. Use the incremental scripts for upgrades. Complete 005 and 006 for the Archive and active recall, 007 and 008 for the timer and calendar, and 009 for classifications, unified Planner associations, and Remember Me. [Day 6.5 recovery and verification](docs/WORKSPACE_CONSOLIDATION.md#workbench-recovery-and-verification)
 
 To compare Workbench with Flask, run the following in Workbench and compare the host name and port with the checker output. `USE athenaeum` also selects the database for subsequent unqualified queries in that tab.
 
@@ -104,4 +106,4 @@ See the [Day 5 test guide](docs/ACTIVE_RECALL.md#testing) for coverage, a writab
 
 ## Limits and planned work
 
-This is a local Day 1–5 demonstration. A public deployment needs an HTTPS reverse proxy, a production WSGI server, secure cookies, rate limiting, monitored logs, backups, and a locally built or pinned frontend asset bundle. Tailwind, fonts, and Stitch artwork currently depend on external resources. Calendar, study timer, and external generation remain out of scope. [Archive guide](docs/ARCHIVE.md)
+This is a local Day 1–6.5 demonstration. A public deployment needs an HTTPS reverse proxy, a production WSGI server, secure cookies, rate limiting, monitored logs, backups, and a locally built or pinned frontend asset bundle. Tailwind, fonts, and Stitch artwork currently depend on external resources. Planner reminders appear on open or refresh. The full Sanctuary Desk redesign, Agora, and Philosophy of the Day are planned for the next milestone. [Workspace and authentication architecture](docs/WORKSPACE_CONSOLIDATION.md)

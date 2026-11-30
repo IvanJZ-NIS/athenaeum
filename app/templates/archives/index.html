@@ -5,7 +5,8 @@
   {% include "archives/_breadcrumbs.html" %}
   <div class="archive-heading">
     <div><h1>The Archive</h1><p>Organize documents, folios, and summaries in personal folders.</p></div>
-    <a class="archive-button" href="{{ url_for('archives.edit') }}">Create archive</a>
+    <div class="archive-links"><a href="{{ url_for('archives.labels') }}">Manage classifications</a>
+      <a class="archive-button" href="{{ url_for('archives.edit') }}">Create archive</a></div>
   </div>
   {% include "_workspace_messages.html" %}
   <nav aria-label="Archive views">
@@ -16,6 +17,13 @@
     {% if archived %}<input type="hidden" name="view" value="archived">{% endif %}
     <label for="q">Search folders</label>
     <input id="q" name="q" value="{{ search }}" maxlength="150" type="search">
+    {% if classifications %}
+      <label for="label_id">Classification</label>
+      <select id="label_id" name="label_id">
+        <option value="">All classifications</option>
+        {% for item in classifications %}<option value="{{ item.subject_id }}" {% if item.subject_id == label_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+      </select>
+    {% endif %}
     <button type="submit">Search</button>
   </form>
   <div class="archive-grid">
@@ -23,11 +31,16 @@
       <article class="archive-card" style="--folder-color: {{ folder.color }}">
         <span class="archive-folder-icon" aria-hidden="true"></span>
         <h2><a class="archive-card-link" href="{{ url_for('archives.detail', archive_id=folder.archive_id) }}">{{ folder.name }}</a></h2>
-        {% if folder.subject_name %}<p class="archive-meta">{{ folder.subject_name }}</p>{% endif %}
+        {% if tags.get(folder.archive_id) %}
+          <ul class="archive-labels">
+            {% for item in tags[folder.archive_id] %}<li style="--label-color: {{ item.color }}">{{ item.name }}</li>{% endfor %}
+          </ul>
+        {% elif folder.subject_name %}<p class="archive-meta">{{ folder.subject_name }}</p>{% endif %}
         {% if folder.description %}<p class="archive-card-description">{{ folder.description }}</p>{% endif %}
         <div class="archive-card-bottom">
           <p class="archive-meta">{{ folder.document_count }} documents · {{ folder.note_count }} folios · {{ folder.summary_count }} summaries</p>
           {% if folder.card_count is not none %}<p class="archive-meta">{{ folder.card_count }} flashcards · {{ folder.quiz_count }} quizzes</p>{% endif %}
+          {% if study_seconds.get(folder.archive_id) %}<p class="archive-meta">{{ study_seconds[folder.archive_id]|duration_label }} completed study</p>{% endif %}
           <p class="archive-meta">Updated <time datetime="{{ folder.updated_at.isoformat() }}">{{ folder.updated_at.strftime('%b %d, %Y') }}</time></p>
         </div>
         {{ management(folder) }}

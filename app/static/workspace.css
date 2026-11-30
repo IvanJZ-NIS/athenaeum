@@ -87,3 +87,26 @@ main > form input[type="checkbox"], main > form input[type="radio"] { width: aut
 .study-choice { display: flex; gap: .5rem; align-items: baseline; padding: .45rem 0; overflow-wrap: anywhere; }
 .study-choice input { flex: 0 0 auto; accent-color: var(--terracotta); }
 .study-candidate { display: grid; justify-items: start; gap: .6rem; }
+
+.planner-timer { max-width: 42rem; margin: 1.5rem auto; padding: clamp(1rem, 4vw, 2rem); background: #fffdfa; border: 1px solid var(--rule); border-top: .25rem solid var(--olive); border-radius: .35rem; }
+.planner-clock { margin: .5rem 0 1.25rem; color: var(--terracotta); font: 600 clamp(2rem, 10vw, 4.75rem)/1.25 "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.planner-timer-form, .planner-fieldset { display: grid; gap: .55rem; justify-items: start; }
+.planner-timer-form textarea { width: 100%; font: inherit; }
+.planner-fieldset { width: 100%; min-width: 0; border: 1px solid var(--rule); padding: .75rem; }
+.archive-counts .planner-date { font: 600 .95rem/1.4 Inter, sans-serif; overflow-wrap: anywhere; }
+.planner-calendar { margin-block: 1.5rem; }
+.planner-month { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .2rem; }
+.planner-weekday { min-width: 0; text-align: center; font: 600 clamp(.65rem, 2.5vw, .9rem)/1.5 Inter,sans-serif; }
+.planner-day { min-width: 0; min-height: clamp(2.75rem, 8vw, 5.5rem); padding: clamp(.15rem, 1vw, .55rem); display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--rule); border-radius: .25rem; background: #fffdfa; text-decoration: none; font: 600 .875rem/1.4 Inter,sans-serif; }
+.planner-day[aria-current="page"] { background: #e7e9db; border-color: var(--olive); color: #313324; }
+.planner-adjacent { background: #f1eae1; color: #66584e; }
+.planner-dots, .planner-key { display: flex; gap: .2rem; flex-wrap: wrap; align-items: center; }
+.planner-dots i, .planner-key i { display: inline-block; width: .4rem; height: .4rem; border-radius: 50%; background: var(--entry-color); }
+.planner-key { gap: .25rem 1rem; margin-top: .7rem; }
+.planner-entry { border-inline-start-color: var(--entry-color); }
+.planner-task-done { background: #f2eee8; }
+.planner-task-done h3 a { text-decoration: line-through; }
+.planner-filters { gap: .5rem .75rem; margin-block: 1rem; }
+.archive-labels { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; }
+.archive-labels li { border-inline-start: .2rem solid var(--label-color); padding: .1rem .45rem; background: #eee8de; font: .8rem/1.5 Inter, sans-serif; overflow-wrap: anywhere; }
+.archive-card .archive-labels { margin-block: .5rem; }

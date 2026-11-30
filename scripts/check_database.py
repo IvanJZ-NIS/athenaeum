@@ -12,7 +12,7 @@ EXPECTED_COLUMNS = {
     "users": {
         "user_id": "int unsigned", "username": "varchar(50)", "display_name": "varchar(100)",
         "email": "varchar(254)", "password_hash": "varchar(255)", "role": "enum('learner','admin')",
-        "is_active": "tinyint(1)", "created_at": "timestamp",
+        "is_active": "tinyint(1)", "created_at": "timestamp", "study_timezone": "varchar(64)",
     },
     "support_requests": {
         "request_id": "int unsigned", "user_id": "int unsigned",
@@ -27,6 +27,7 @@ EXPECTED_COLUMNS = {
         "created_at": "timestamp", "updated_at": "timestamp",
     },
     "tasks": {
+        "archive_id": "int unsigned",
         "task_id": "int unsigned", "user_id": "int unsigned", "subject_id": "int unsigned",
         "title": "varchar(150)", "description": "text", "priority": "enum('Low','Medium','High')",
         "status": "enum('Pending','In Progress','Completed')", "due_date": "date",
@@ -87,6 +88,30 @@ EXPECTED_COLUMNS = {
         "user_id": "int unsigned", "attempt_id": "bigint unsigned", "position": "smallint unsigned",
         "question_snapshot": "json", "selected_choice_index": "tinyint unsigned", "is_correct": "tinyint(1)",
     },
+    "study_sessions": {
+        "classifications_recorded": "tinyint(1)",
+        "session_id": "bigint unsigned", "user_id": "int unsigned", "subject_id": "int unsigned",
+        "archive_id": "int unsigned", "title": "varchar(150)", "reflection": "text",
+        "status": "enum('Running','Paused','Completed','Cancelled')", "started_at": "datetime(6)",
+        "ended_at": "datetime(6)", "active_seconds": "int unsigned", "entry_type": "enum('Timer','Manual')",
+        "revision": "bigint unsigned", "submission_key": "char(32)", "active_slot": "int unsigned",
+        "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "study_session_segments": {
+        "segment_id": "bigint unsigned", "session_id": "bigint unsigned", "started_at": "datetime(6)",
+        "ended_at": "datetime(6)", "open_slot": "bigint unsigned",
+    },
+    "calendar_events": {
+        "archive_id": "int unsigned",
+        "event_id": "bigint unsigned", "user_id": "int unsigned", "subject_id": "int unsigned", "task_id": "int unsigned",
+        "title": "varchar(150)", "description": "text", "event_type": "enum('Personal','Reminder','Examination','Appointment','Other','Scheduled Study')",
+        "start_at": "datetime", "end_at": "datetime", "is_all_day": "tinyint(1)", "reminder_at": "datetime",
+        "is_completed": "tinyint(1)", "color": "varchar(7)", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "archive_labels": {"user_id": "int unsigned", "archive_id": "int unsigned", "subject_id": "int unsigned"},
+    "study_session_labels": {"user_id": "int unsigned", "session_id": "bigint unsigned", "subject_id": "int unsigned"},
+    "remember_tokens": {"token_hash": "binary(32)", "user_id": "int unsigned",
+                        "credential_version": "binary(32)", "expires_at": "datetime"},
 }
 EXPECTED_INDEXES = {
     ("users", "username", True), ("users", "email", True),
@@ -107,6 +132,15 @@ EXPECTED_INDEXES = {
     ("quiz_questions", "user_id,quiz_id,question_id", False),
     ("quiz_attempts", "user_id,attempt_id", True), ("quiz_attempts", "user_id,submission_key", True),
     ("quiz_attempts", "user_id,quiz_id,attempted_at", False), ("quiz_attempts", "user_id,attempted_at", False),
+    ("study_sessions", "user_id,session_id", True), ("study_sessions", "user_id,submission_key", True),
+    ("study_sessions", "active_slot", True), ("study_sessions", "user_id,started_at", False),
+    ("study_sessions", "user_id,status,ended_at,started_at", False),
+    ("study_session_segments", "open_slot", True), ("study_session_segments", "session_id,started_at", False),
+    ("calendar_events", "user_id,start_at", False), ("calendar_events", "user_id,reminder_at", False),
+    ("tasks", "user_id,archive_id", False), ("calendar_events", "user_id,archive_id", False),
+    ("archive_labels", "user_id,subject_id,archive_id", False),
+    ("study_session_labels", "user_id,subject_id,session_id", False),
+    ("remember_tokens", "user_id,expires_at", False),
 }
 EXPECTED_RELATIONSHIPS = {
     ("support_requests", "user_id", "users", "user_id", "CASCADE"),
@@ -128,6 +162,20 @@ EXPECTED_RELATIONSHIPS = {
     ("quiz_questions", "user_id,quiz_id", "quizzes", "user_id,quiz_id", "CASCADE"),
     ("quiz_attempts", "user_id,quiz_id", "quizzes", "user_id,quiz_id", "CASCADE"),
     ("quiz_attempt_answers", "user_id,attempt_id", "quiz_attempts", "user_id,attempt_id", "CASCADE"),
+    ("study_sessions", "user_id", "users", "user_id", "NO ACTION"),
+    ("study_sessions", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
+    ("study_sessions", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
+    ("study_session_segments", "session_id", "study_sessions", "session_id", "CASCADE"),
+    ("calendar_events", "user_id", "users", "user_id", "CASCADE"),
+    ("calendar_events", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
+    ("calendar_events", "task_id", "tasks", "task_id", "SET NULL"),
+    ("calendar_events", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
+    ("tasks", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
+    ("archive_labels", "user_id,archive_id", "archives", "user_id,archive_id", "CASCADE"),
+    ("archive_labels", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
+    ("study_session_labels", "user_id,session_id", "study_sessions", "user_id,session_id", "CASCADE"),
+    ("study_session_labels", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
+    ("remember_tokens", "user_id", "users", "user_id", "CASCADE"),
 }
 PRIMARY_KEYS = {
     "users": "user_id", "support_requests": "request_id", "subjects": "subject_id", "tasks": "task_id",
@@ -135,6 +183,9 @@ PRIMARY_KEYS = {
     "flashcard_decks": "deck_id", "flashcards": "card_id", "flashcard_review_logs": "review_id",
     "quizzes": "quiz_id", "quiz_questions": "question_id", "quiz_attempts": "attempt_id",
     "quiz_attempt_answers": "user_id,attempt_id,position",
+    "study_sessions": "session_id", "study_session_segments": "segment_id", "calendar_events": "event_id",
+    "archive_labels": "user_id,archive_id,subject_id", "study_session_labels": "user_id,session_id,subject_id",
+    "remember_tokens": "token_hash",
 }
 
 
@@ -167,10 +218,11 @@ def inspect_schema(cursor):
                 issues.append(f"Missing column: {table}.{column}")
             elif actual_type != expected_type:
                 issues.append(f"{table}.{column} has type {actual_type}; expected {expected_type}")
-            if column == PRIMARY_KEYS[table] and extra is not None and "auto_increment" not in extra:
+            if table != "remember_tokens" and column == PRIMARY_KEYS[table] and extra is not None and "auto_increment" not in extra:
                 issues.append(f"{table}.{column} must auto-increment")
             if (table, column) in {
                 ("tasks", "subject_id"), ("tasks", "due_date"), ("tasks", "completed_at"),
+                ("tasks", "archive_id"), ("calendar_events", "archive_id"),
                 ("support_requests", "reviewed_by"),
             } and nullable == "NO":
                 issues.append(f"{table}.{column} must allow NULL")

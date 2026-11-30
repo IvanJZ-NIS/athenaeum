@@ -195,6 +195,14 @@
 </button>
 </div>
 </div>
+<div class="font-sans text-sm">
+  <label class="flex items-center gap-2 font-semibold" for="remember">
+    <input id="remember" name="remember" type="checkbox" value="yes" aria-describedby="remember-help"
+      {% if request.form.get('remember') == 'yes' %}checked{% endif %}>
+    Remember me on this device
+  </label>
+  <p id="remember-help" class="mt-1 text-xs text-[#6C5E58]">For trusted personal devices.</p>
+</div>
 <button class="w-full group relative flex items-center justify-center space-x-2 py-3 px-6 rounded bg-primary-container hover:bg-primary text-on-primary font-sans text-xs tracking-[0.12em] uppercase shadow-sm hover:shadow transition-all duration-200 active:scale-[0.99] font-semibold" type="submit">
 <span>Enter Sanctuary</span>
 <span class="material-symbols-outlined text-lg transition-transform duration-200 group-hover:translate-x-1">arrow_forward</span>

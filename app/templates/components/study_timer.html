@@ -1,0 +1,30 @@
+{% macro timer(current, elapsed, in_archive=false) %}
+<section class="planner-timer" aria-labelledby="timer-title">
+  <p class="archive-meta" id="timer-title">{{ current.status }} · {{ current.subject_name or 'Independent study' }}{% if current.archive_name %} · {{ current.archive_name }}{% endif %}</p>
+  <h2>{{ current.title }}</h2>
+  <p class="planner-clock" data-study-seconds="{{ elapsed }}" data-running="{{ 'yes' if current.status == 'Running' else 'no' }}" role="timer" aria-label="Active study time in hours, minutes and seconds">{{ elapsed|duration_label }}</p>
+  <form method="POST" class="planner-timer-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="revision" value="{{ current.revision }}">
+    {% if in_archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
+    <label for="reflection">Reflection (optional)</label>
+    <textarea id="reflection" name="reflection" maxlength="4000">{{ current.reflection or '' }}</textarea>
+    <div class="study-actions">
+      {% set action = 'pause' if current.status == 'Running' else 'resume' %}
+      <button type="submit" formaction="{{ url_for('study.transition', session_id=current.session_id, action=action) }}">{{ action|capitalize }}</button>
+      <button type="submit" formaction="{{ url_for('study.transition', session_id=current.session_id, action='finish') }}">Finish session</button>
+    </div>
+  </form>
+  <details class="study-delete">
+    <summary>Cancel session</summary>
+    <p>Cancelled sessions appear in your history and are excluded from completed study totals.</p>
+    <form method="POST" action="{{ url_for('study.transition', session_id=current.session_id, action='cancel') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="revision" value="{{ current.revision }}">
+      {% if in_archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
+      <label><input type="checkbox" name="confirm" value="yes" required> Confirm cancellation</label>
+      <button type="submit">Cancel session</button>
+    </form>
+  </details>
+</section>
+{% endmacro %}

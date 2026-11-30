@@ -1,10 +1,11 @@
--- Athenaeum Day 1–4 snapshot. Run as a MySQL administrator.
+-- Athenaeum Day 6.5 snapshot. Run as a MySQL administrator.
 -- Existing tables and records are left intact. This file does not alter tables.
 CREATE DATABASE IF NOT EXISTS athenaeum
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE athenaeum;
 
 CREATE TABLE IF NOT EXISTS users (
+    study_timezone VARCHAR(64) NULL,
     user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     display_name VARCHAR(100) NOT NULL,
@@ -100,6 +101,23 @@ CREATE TABLE IF NOT EXISTS subjects (
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS archives (
+    archive_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    subject_id INT UNSIGNED NULL,
+    name VARCHAR(150) NOT NULL,
+    description TEXT,
+    color VARCHAR(7) NOT NULL DEFAULT '#5E2819',
+    is_archived BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_archive_name (user_id, name),
+    UNIQUE KEY uq_archive_owner (user_id, archive_id),
+    INDEX idx_archive_recent (user_id, is_archived, updated_at),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id, subject_id) REFERENCES subjects(user_id, subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS tasks (
 
     task_id INT UNSIGNED
@@ -108,6 +126,7 @@ CREATE TABLE IF NOT EXISTS tasks (
     user_id INT UNSIGNED NOT NULL,
 
     subject_id INT UNSIGNED NULL,
+    archive_id INT UNSIGNED NULL,
 
     title VARCHAR(150) NOT NULL,
 
@@ -148,26 +167,11 @@ CREATE TABLE IF NOT EXISTS tasks (
 
     INDEX idx_task_status (user_id, status),
 
-    INDEX idx_task_due_date (user_id, due_date)
-
+    INDEX idx_task_due_date (user_id, due_date),
+    INDEX idx_tasks_archive (user_id, archive_id),
+    CONSTRAINT fk_tasks_archive FOREIGN KEY (user_id, archive_id) REFERENCES archives(user_id, archive_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS archives (
-    archive_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    subject_id INT UNSIGNED NULL,
-    name VARCHAR(150) NOT NULL,
-    description TEXT,
-    color VARCHAR(7) NOT NULL DEFAULT '#5E2819',
-    is_archived BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_archive_name (user_id, name),
-    UNIQUE KEY uq_archive_owner (user_id, archive_id),
-    INDEX idx_archive_recent (user_id, is_archived, updated_at),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id, subject_id) REFERENCES subjects(user_id, subject_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS notes (
     note_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -332,3 +336,206 @@ CREATE TABLE IF NOT EXISTS quiz_attempt_answers (
     CONSTRAINT ck_attempt_answer CHECK (position BETWEEN 1 AND 50 AND selected_choice_index < 6
                                         AND is_correct IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS study_sessions (
+    classifications_recorded BOOLEAN NOT NULL DEFAULT FALSE,
+
+    session_id BIGINT UNSIGNED
+        AUTO_INCREMENT PRIMARY KEY,
+
+    user_id INT UNSIGNED NOT NULL,
+
+    subject_id INT UNSIGNED NULL,
+
+    archive_id INT UNSIGNED NULL,
+
+    title VARCHAR(150) NOT NULL,
+
+    status ENUM(
+        'Running',
+        'Paused',
+        'Completed',
+        'Cancelled'
+    ) NOT NULL DEFAULT 'Running',
+
+    started_at DATETIME(6) NOT NULL,
+
+    ended_at DATETIME(6) NULL,
+
+    active_seconds INT UNSIGNED
+        NOT NULL DEFAULT 0,
+
+    reflection TEXT,
+
+    created_at TIMESTAMP
+        DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    UNIQUE KEY uq_session_owner (
+        user_id, session_id
+    ),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id),
+
+    FOREIGN KEY (user_id, subject_id)
+        REFERENCES subjects(user_id, subject_id),
+
+    FOREIGN KEY (user_id, archive_id)
+        REFERENCES archives(user_id, archive_id),
+
+    entry_type ENUM('Timer','Manual') NOT NULL DEFAULT 'Timer',
+    revision BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    submission_key CHAR(32) CHARACTER SET ascii NULL,
+    active_slot INT UNSIGNED GENERATED ALWAYS AS (
+        CASE WHEN status IN ('Running','Paused') THEN user_id END
+    ) STORED,
+    UNIQUE KEY uq_planner_submission (user_id, submission_key),
+    UNIQUE KEY uq_planner_active (active_slot),
+    CONSTRAINT ck_planner_session_status CHECK (
+        (status IN ('Running','Paused') AND ended_at IS NULL)
+        OR (status IN ('Completed','Cancelled') AND ended_at IS NOT NULL AND ended_at >= started_at)
+    ),
+    INDEX idx_planner_completed (user_id, status, ended_at, started_at),
+    INDEX idx_study_history (
+        user_id, started_at
+    )
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS study_session_segments (
+
+    segment_id BIGINT UNSIGNED
+        AUTO_INCREMENT PRIMARY KEY,
+
+    session_id BIGINT UNSIGNED NOT NULL,
+
+    started_at DATETIME(6) NOT NULL,
+
+    ended_at DATETIME(6) NULL,
+
+    FOREIGN KEY (session_id)
+        REFERENCES study_sessions(session_id)
+        ON DELETE CASCADE,
+
+    open_slot BIGINT UNSIGNED GENERATED ALWAYS AS (
+        CASE WHEN ended_at IS NULL THEN session_id END
+    ) VIRTUAL,
+    UNIQUE KEY uq_planner_open (open_slot),
+    INDEX idx_session_segments (
+        session_id, started_at
+    ),
+
+    CHECK (
+        ended_at IS NULL
+        OR ended_at >= started_at
+    )
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS calendar_events (
+
+    event_id BIGINT UNSIGNED
+        AUTO_INCREMENT PRIMARY KEY,
+
+    user_id INT UNSIGNED NOT NULL,
+
+    subject_id INT UNSIGNED NULL,
+    archive_id INT UNSIGNED NULL,
+
+    title VARCHAR(150) NOT NULL,
+
+    description TEXT,
+
+    event_type ENUM(
+        'Personal',
+        'Reminder',
+        'Examination',
+        'Appointment',
+        'Other',
+        'Scheduled Study'
+    ) NOT NULL DEFAULT 'Personal',
+
+    start_at DATETIME NOT NULL,
+
+    end_at DATETIME NULL,
+
+    is_all_day BOOLEAN
+        NOT NULL DEFAULT FALSE,
+
+    reminder_at DATETIME NULL,
+
+    is_completed BOOLEAN
+        NOT NULL DEFAULT FALSE,
+
+    color VARCHAR(7)
+        NOT NULL DEFAULT '#5C6146',
+
+    created_at TIMESTAMP
+        DEFAULT CURRENT_TIMESTAMP,
+
+    updated_at TIMESTAMP
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (user_id, subject_id)
+        REFERENCES subjects(user_id, subject_id),
+
+    task_id INT UNSIGNED NULL,
+    CONSTRAINT fk_planner_event_task FOREIGN KEY (task_id) REFERENCES tasks(task_id) ON DELETE SET NULL,
+    INDEX idx_calendar_date (
+        user_id, start_at
+    ),
+
+    INDEX idx_calendar_reminders (
+        user_id, reminder_at
+    ),
+
+    CHECK (
+        end_at IS NULL
+        OR end_at >= start_at
+    ),
+    INDEX idx_calendar_events_archive (user_id, archive_id),
+    CONSTRAINT fk_calendar_events_archive FOREIGN KEY (user_id, archive_id) REFERENCES archives(user_id, archive_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS archive_labels (
+    user_id INT UNSIGNED NOT NULL,
+    archive_id INT UNSIGNED NOT NULL,
+    subject_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id, archive_id, subject_id),
+    INDEX idx_label_archives (user_id, subject_id, archive_id),
+    FOREIGN KEY (user_id, archive_id) REFERENCES archives(user_id, archive_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id, subject_id) REFERENCES subjects(user_id, subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS study_session_labels (
+    user_id INT UNSIGNED NOT NULL,
+    session_id BIGINT UNSIGNED NOT NULL,
+    subject_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (user_id, session_id, subject_id),
+    INDEX idx_label_sessions (user_id, subject_id, session_id),
+    FOREIGN KEY (user_id, session_id) REFERENCES study_sessions(user_id, session_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id, subject_id) REFERENCES subjects(user_id, subject_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    token_hash BINARY(32) PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    credential_version BINARY(32) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    INDEX idx_remember_owner_expiry (user_id, expires_at),
+    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TRIGGER IF NOT EXISTS revoke_remember_on_account_change
+AFTER UPDATE ON users FOR EACH ROW
+DELETE FROM remember_tokens WHERE user_id=OLD.user_id
+AND (OLD.password_hash<>NEW.password_hash OR OLD.is_active<>NEW.is_active OR OLD.role<>NEW.role);

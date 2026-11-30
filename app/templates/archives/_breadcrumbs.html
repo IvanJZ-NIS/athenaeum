@@ -1,7 +1,7 @@
 <nav class="archive-breadcrumbs" aria-label="Breadcrumb">
   <a href="{{ url_for('main.dashboard') }}">Sanctuary Desk</a>
   <a href="{{ url_for('archives.index') }}" {% if request.endpoint == 'archives.index' %}aria-current="page"{% endif %}>The Archive</a>
-  <a href="{{ url_for('dialectics.index') }}" {% if request.endpoint == 'dialectics.index' %}aria-current="page"{% endif %}>Dialectics &amp; Active Recall</a>
+  <a href="{{ url_for('dialectics.index') }}" {% if request.endpoint == 'dialectics.index' %}aria-current="page"{% endif %}>Daily Recollection</a>
   {% if archive %}
     <a href="{{ url_for('archives.detail', archive_id=archive.archive_id) }}">{{ archive.name }}</a>
     {% if request.blueprint in ('notes', 'materials') %}

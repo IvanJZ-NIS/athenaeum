@@ -1,0 +1,32 @@
+{% extends "planner/base.html" %}
+{% from "study/_controls.html" import delete_control with context %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block planner_content %}
+<header class="archive-hero" style="--folder-color: {{ event.color }}">
+  <div><p class="archive-meta">{{ event.event_type }}{% if event.is_completed %} · Completed{% endif %}{% if event.subject_name %} · {{ event.subject_name }}{% endif %}</p>
+  <h1>{{ event.title }}</h1></div>
+  <a class="archive-button" href="{{ url_for('calendar.edit', event_id=event.event_id) }}">Edit event</a>
+</header>
+{% if event.is_all_day %}
+  <p>All day · {{ event.start_at.strftime('%b %d, %Y') }}{% if event.end_at and event.end_at.date() != event.start_at.date() %} to {{ event.end_at.strftime('%b %d, %Y') }}{% endif %}</p>
+{% else %}
+  <p>{{ (event.start_at|local_time(zone)).strftime('%b %d, %Y %H:%M') }}{% if event.end_at %} to {{ (event.end_at|local_time(zone)).strftime('%b %d, %Y %H:%M') }}{% endif %} · {{ zone.key }}</p>
+{% endif %}
+{% if event.task_title %}<p>Related task · <a href="{{ url_for('tasks.edit', task_id=event.task_id) }}">{{ event.task_title }}</a></p>{% endif %}
+{% if event_archive %}<p><a href="{{ url_for('archives.detail', archive_id=event_archive.archive_id, section='planner') }}">{{ event_archive.name }} Planner</a></p>{% endif %}
+{% if event.description %}<p class="archive-document-text">{{ event.description }}</p>{% endif %}
+{% if event.reminder_at %}<p>Reminder · {{ (event.reminder_at|local_time(zone)).strftime('%b %d, %Y %H:%M') }} · {{ zone.key }}</p>{% endif %}
+<div class="study-actions">
+  <form method="POST" action="{{ url_for('calendar.change', event_id=event.event_id, action='reopen' if event.is_completed else 'complete') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">{{ 'Reopen event' if event.is_completed else 'Mark completed' }}</button>
+  </form>
+  {% if event.reminder_at and not event.is_completed %}
+  <form method="POST" action="{{ url_for('calendar.change', event_id=event.event_id, action='dismiss') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Dismiss reminder</button>
+  </form>
+  {% endif %}
+</div>
+{{ delete_control(url_for('calendar.change', event_id=event.event_id, action='delete'), 'Delete event') }}
+{% endblock %}

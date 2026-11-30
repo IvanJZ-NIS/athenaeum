@@ -18,6 +18,7 @@ class Task:
     updated_at: datetime
 
     subject_name: str | None = None
+    archive_id: int | None = None
 
     @property
     def is_completed(self) -> bool:

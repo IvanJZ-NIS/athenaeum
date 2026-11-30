@@ -1,0 +1,11 @@
+{% extends "workspace.html" %}
+{% block content %}
+<nav class="archive-breadcrumbs" aria-label="Planner navigation">
+  <a href="{{ url_for('main.dashboard') }}">Sanctuary Desk</a>
+  <a href="{{ url_for('study.index') }}" {% if request.endpoint == 'study.index' %}aria-current="page"{% endif %}>Study Tracker</a>
+  <a href="{{ url_for('study.history') }}" {% if request.endpoint == 'study.history' %}aria-current="page"{% endif %}>Study History</a>
+  <a href="{{ url_for('calendar.index') }}" {% if request.endpoint in ('calendar.index','planner') %}aria-current="page"{% endif %}>The Planner</a>
+</nav>
+{% include "_workspace_messages.html" %}
+{% block planner_content %}{% endblock %}
+{% endblock %}

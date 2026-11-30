@@ -1,0 +1,12 @@
+{% extends "planner/base.html" %}
+{% block title %}New planner entry{% endblock %}
+{% block planner_content %}
+<h1>New planner entry</h1>
+{% if archive %}<p class="archive-meta">{{ archive.name }}</p>{% endif %}
+<div class="archive-grid">
+  <article><h2><a href="{{ url_for('tasks.create', archive_id=archive.archive_id if archive else none, date=date, label_id=label_id) }}">Task or assignment</a></h2><p>Track progress, priority, and an optional deadline.</p></article>
+  {% for category in event_types %}
+    <article><h2><a href="{{ url_for('calendar.edit', archive_id=archive.archive_id if archive else none, date=date, label_id=label_id, type=category) }}">{{ 'Personal event' if category == 'Personal' else category }}</a></h2></article>
+  {% endfor %}
+</div>
+{% endblock %}

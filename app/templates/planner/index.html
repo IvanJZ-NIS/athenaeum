@@ -1,0 +1,50 @@
+{% extends "planner/base.html" %}
+{% from "planner/_fields.html" import study_fields, history_list %}
+{% from "components/study_timer.html" import timer with context %}
+{% block title %}Study Contemplation Tracker{% endblock %}
+{% block planner_content %}
+<header class="archive-hero study-banner">
+  <div><h1>Study Contemplation Tracker</h1><p>A running timer continues when you leave the page. Pause it whenever you take a break.</p></div>
+  <a href="{{ url_for('study.edit') }}" class="archive-button">Log past study</a>
+</header>
+{% if current %}
+  {{ timer(current, elapsed) }}
+  <script defer src="{{ url_for('static', filename='study_timer.js') }}"></script>
+{% else %}
+  <h2>Start a study session</h2>
+  <form method="POST" action="{{ url_for('study.start') }}" class="study-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="submission" value="{{ submission }}">
+    {{ study_fields(draft, subjects, archives) }}
+    <button type="submit">Start timer</button>
+  </form>
+{% endif %}
+<div class="study-columns">
+  <section>
+    <h2>Completed study today</h2>
+    <dl class="archive-counts">
+      <div><dt>Active study time</dt><dd>{{ today.active_seconds|duration_label }}</dd></div>
+      <div><dt>Sessions finished</dt><dd>{{ today.completed_count }}</dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>Study by subject</h2>
+    <p class="archive-meta">Last seven days</p>
+    <ul class="archive-activity">
+      {% for item in weekly.subjects.values()|sort(attribute='seconds', reverse=true) %}
+      <li>{{ item.name or 'Independent study' }} · {{ item.seconds|duration_label }}</li>
+      {% else %}<li>No completed study in this date range.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+<section><h2>Recent sessions</h2>{{ history_list(recent, zone) }}<a href="{{ url_for('study.history') }}">View study history</a></section>
+<details class="study-delete" id="timezone">
+  <summary>Planner timezone · {{ zone.key }}</summary>
+  <form method="POST" action="{{ url_for('study.timezone') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="timezone">IANA timezone</label>
+    <input id="timezone" name="timezone" value="{{ zone.key }}" maxlength="64" required>
+    <button type="submit">Save timezone</button>
+  </form>
+</details>
+{% endblock %}

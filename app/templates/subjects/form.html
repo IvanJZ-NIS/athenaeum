@@ -1,9 +1,9 @@
 {% extends "workspace.html" %}
-{% block title %}Learning Subject{% endblock %}
+{% block title %}Archive classification{% endblock %}
 {% block content %}
     <h1>
-        {{ 'Edit Subject' if subject
-           else 'Begin a New Inquiry' }}
+        {{ 'Edit label' if subject
+           else 'Create label' }}
     </h1>
 
     {% include "_workspace_messages.html" %}
@@ -14,7 +14,7 @@
                name="csrf_token"
                value="{{ csrf_token() }}">
 
-        <label for="name">Subject Name</label>
+        <label for="name">Label name</label>
 
         <input type="text"
                id="name"
@@ -50,7 +50,7 @@
 
     </form>
 
-    <a href="{{ url_for('subjects.index') }}">
+    <a href="{{ url_for('archives.labels') }}">
         Cancel
     </a>
 {% endblock %}

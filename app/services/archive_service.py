@@ -5,6 +5,8 @@ from mysql.connector import IntegrityError
 
 from app.database import get_db
 from app.repositories.archive_repository import ArchiveRepository
+from app.repositories.classification_repository import ClassificationRepository, classifications_ready
+from app.repositories.study_repositories import lock_learner
 from app.repositories.subject_repository import SubjectRepository
 
 
@@ -26,7 +28,7 @@ class ArchiveService:
         return number
 
     @staticmethod
-    def save(user_id, *, name, description, color, subject_id, archive=None):
+    def save(user_id, *, name, description, color, subject_id, archive=None, label_ids=None):
         name, description, color = name.strip(), description.strip(), color.strip().upper()
         if not 1 <= len(name) <= 150:
             raise ValueError("Folder name must contain 1–150 characters.")
@@ -34,23 +36,39 @@ class ArchiveService:
             raise ValueError("Description must contain at most 3,000 characters.")
         if not re.fullmatch(r"#[0-9A-F]{6}", color):
             raise ValueError("Enter a six-digit hexadecimal color such as #5E2819.")
-        if subject_id:
-            subject_id = ArchiveService.parse_id(subject_id)
-            subject = SubjectRepository.find_by_id(user_id, subject_id, for_update=True)
-            if subject is None or (subject.is_archived and (archive is None or subject_id != archive.subject_id)):
-                get_db().rollback()
-                raise ValueError("That learning subject is unavailable.")
-        else:
-            subject_id = None
-
+        subject_id = ArchiveService.parse_id(subject_id) if subject_id else None
         try:
+            labels = None
+            if classifications_ready():
+                get_db().rollback()
+                lock_learner(user_id)
+                current = ClassificationRepository.archives(user_id, [archive.archive_id]) if archive else {}
+                recorded = {item["subject_id"] for item in current.get(archive.archive_id, [])} if archive else set()
+                if label_ids is not None and len(label_ids) > 50:
+                    raise ValueError("An archive can have up to 50 classifications.")
+                labels = recorded if label_ids is None else {ArchiveService.parse_id(item) for item in label_ids}
+                if subject_id is not None:
+                    labels.add(subject_id)
+                if len(labels) > 50:
+                    raise ValueError("An archive can have up to 50 classifications.")
+                for label_id in sorted(labels):
+                    label = SubjectRepository.find_by_id(user_id, label_id, for_update=True)
+                    if label is None or (label.is_archived and label_id not in recorded):
+                        raise ValueError("Select one of your active classifications.")
+            elif subject_id is not None:
+                subject = SubjectRepository.find_by_id(user_id, subject_id, for_update=True)
+                if subject is None or (subject.is_archived and (archive is None or subject_id != archive.subject_id)):
+                    raise ValueError("That classification is unavailable.")
             if archive is None:
-                return ArchiveRepository.create(user_id, subject_id, name, description, color)
-            ArchiveRepository.update(user_id, archive.archive_id, subject_id, name, description, color)
+                return ArchiveRepository.create(user_id, subject_id, name, description, color, labels=labels)
+            ArchiveRepository.update(user_id, archive.archive_id, subject_id, name, description, color, labels=labels)
             return archive.archive_id
         except IntegrityError as error:
             if error.errno == 1062:
                 raise ValueError("You already have an archive with this name.") from error
+            raise
+        except ValueError:
+            get_db().rollback()
             raise
 
     @staticmethod

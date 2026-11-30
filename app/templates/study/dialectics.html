@@ -1,9 +1,9 @@
 {% extends "study/base.html" %}
 {% from "study/_controls.html" import review_button, counts_panel, review_list, attempt_list with context %}
-{% block title %}Dialectics &amp; Active Recall{% endblock %}
+{% block title %}Daily Recollection{% endblock %}
 {% block study_content %}
 <header class="archive-hero study-banner">
-  <div><h1>Dialectics &amp; Active Recall</h1><p>Review flashcards and take quizzes from your active archives.</p></div>
+  <div><h1>Daily Recollection</h1><p>Review flashcards and take quizzes from your active archives.</p></div>
   {{ review_button('Start review') }}
 </header>
 {{ counts_panel(counts) }}

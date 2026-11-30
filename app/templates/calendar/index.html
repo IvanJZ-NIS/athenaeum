@@ -1,0 +1,8 @@
+{% extends "planner/base.html" %}
+{% block title %}The Planner{% endblock %}
+{% block planner_content %}
+<header class="archive-hero study-banner">
+  <div><h1>The Planner</h1><p class="archive-meta">{{ zone.key }} · Tasks, scheduled activities, and study</p></div>
+</header>
+{% include "calendar/_workspace.html" %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% macro daily_agenda(day, entries) %}
+<section aria-label="Selected date agenda">
+  <h2>{{ day.strftime('%A, %B %d, %Y') }}</h2>
+  {% for item in entries %}
+  <article class="planner-entry{% if item.source == 'task' and item.completed %} planner-task-done{% endif %}" style="--entry-color: {{ item.color }}" data-calendar-key="{{ item.key }}">
+    <h3><a href="{{ url_for(item.endpoint, **item.link) }}">{{ item.title }}</a></h3>
+    <p class="archive-meta">
+      {{ {'task': 'Task deadline', 'study': 'Study session', 'event': 'Personal event'}[item.source] }}
+      {% if item.status %} · {{ item.status }}{% endif %}
+      {% if item.completed and item.source == 'event' %} · Completed{% endif %}
+      {% if item.subject %} · {{ item.subject }}{% endif %}{% if item.archive %} · {{ item.archive }}{% endif %}
+    </p>
+    {% if item.source == 'study' %}
+    <p>{{ item.start.strftime('%b %d, %H:%M') }} to {{ item.end.strftime('%b %d, %H:%M') }} · {{ item.active_seconds|duration_label }} active · {{ item.seconds_today|duration_label }} on this date</p>
+    {% if item.detail %}<p class="archive-document-text">{{ item.detail }}</p>{% endif %}
+    {% elif item.all_day %}
+    <p>All day{% if item.end and item.start.date() != item.end.date() %} · {{ item.start.strftime('%b %d') }} to {{ item.end.strftime('%b %d') }}{% endif %}</p>
+    {% elif item.start %}
+    <p>{{ item.start.strftime('%b %d, %H:%M') }}{% if item.end %} to {{ item.end.strftime('%b %d, %H:%M') }}{% endif %}</p>
+    {% endif %}
+  </article>
+  {% else %}<p class="archive-empty">Nothing scheduled for this date.</p>{% endfor %}
+</section>
+{% endmacro %}

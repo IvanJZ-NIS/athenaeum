@@ -1,0 +1,38 @@
+{% from "components/study_timer.html" import timer with context %}
+{% from "planner/_fields.html" import history_list %}
+<h2>Study</h2>
+{% if current and current.archive_id == archive.archive_id %}
+  {{ timer(current, elapsed, true) }}
+  <script defer src="{{ url_for('static', filename='study_timer.js') }}"></script>
+{% elif current %}
+  <p>A study session is {{ current.status|lower }}. <a href="{{ url_for('study.index') }}">Open active timer</a></p>
+{% elif not archive.is_archived %}
+  <form method="POST" action="{{ url_for('study.archive_start', archive_id=archive.archive_id) }}" class="study-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="submission" value="{{ submission }}">
+    <label for="archive-objective">Study objective</label>
+    <input id="archive-objective" name="title" maxlength="150" required>
+    {% if active_labels %}
+      <input type="hidden" name="choose_labels" value="yes">
+      <fieldset class="planner-fieldset">
+        <legend>Record classifications</legend>
+        {% for label in active_labels %}
+          <label><input type="checkbox" name="label_id" value="{{ label.subject_id }}" checked
+            {% if label.subject_id == archive.subject_id %}disabled{% endif %}> {{ label.name }}{% if label.subject_id == archive.subject_id %} · Primary{% endif %}</label>
+        {% endfor %}
+      </fieldset>
+    {% endif %}
+    <label for="archive-reflection">Reflection (optional)</label>
+    <textarea id="archive-reflection" name="reflection" maxlength="4000"></textarea>
+    <button type="submit">Start archive timer</button>
+  </form>
+{% endif %}
+<h3>Last seven days</h3>
+<p>{{ archive_study.active_seconds|duration_label }} active · {{ archive_study.completed_count }} completed</p>
+<ul class="archive-activity">
+  {% for item in archive_study.labels.values()|sort(attribute='seconds', reverse=true) %}
+    <li>{{ item.name }} · {{ item.seconds|duration_label }}</li>
+  {% endfor %}
+</ul>
+<h3>Recent study</h3>
+{{ history_list(recent, zone) }}

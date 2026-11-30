@@ -1,0 +1,57 @@
+{% from "components/calendar_grid.html" import calendar_grid %}
+{% from "components/daily_agenda.html" import daily_agenda %}
+{% from "components/reminders.html" import reminders_panel with context %}
+{% from "components/task_list.html" import task_list with context %}
+<div class="study-actions">
+  {% if can_create %}
+    <a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat(), archive_id=filters.archive_id, label_id=filters.label_id) }}">New entry</a>
+  {% endif %}
+  {% if not archive %}<a href="{{ url_for('study.history') }}">Completed study history</a>{% endif %}
+</div>
+<form method="GET" action="{{ url_for(planner_endpoint, archive_id=archive.archive_id, section='planner') if archive else url_for(planner_endpoint) }}" class="planner-filters">
+  <input type="hidden" name="date" value="{{ calendar.selected.isoformat() }}">
+  {% if planner_archives %}
+    <label for="filter_archive">Archive</label>
+    <select id="filter_archive" name="archive_id">
+      <option value="">All archives</option>
+      {% for item in planner_archives %}<option value="{{ item.archive_id }}" {% if filters.archive_id == item.archive_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  <label for="filter_label">Classification</label>
+  <select id="filter_label" name="label_id">
+    <option value="">All classifications</option>
+    {% for item in planner_labels %}<option value="{{ item.subject_id }}" {% if filters.label_id == item.subject_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+  </select>
+  <label for="filter_type">Entry type</label>
+  <select id="filter_type" name="type">
+    <option value="">All entries</option>
+    {% for value, label in types %}<option value="{{ value }}" {% if filters.entry_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <button type="submit">Apply filters</button>
+</form>
+{{ calendar_grid(calendar, today, previous, following, planner_endpoint, params) }}
+{{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected]) }}
+<section aria-labelledby="upcoming-obligations">
+  <h2 id="upcoming-obligations">Upcoming obligations</h2>
+  <ul class="archive-activity">
+  {% for day, item in upcoming %}
+    <li><a href="{{ url_for(item.endpoint, **item.link) }}">{{ item.title }}</a> <span class="archive-meta">{{ day.strftime('%b %d') }} · {{ item.status or 'Scheduled' }}</span></li>
+  {% else %}<li>No upcoming obligations in the next two weeks.</li>{% endfor %}
+  </ul>
+</section>
+{% if filters.entry_type in ('', 'task') %}
+<section aria-labelledby="planner-tasks">
+  <h2 id="planner-tasks">Tasks and assignments</h2>
+  <nav aria-label="Filter tasks by status">
+    {% for value, label in [('', 'All tasks'), ('Pending','Pending'), ('In Progress','In Progress'), ('Completed','Completed')] %}
+    <a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), **dict(params, status=value or none)) }}" {% if task_status == value %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {{ task_list(tasks, today, archive is defined and archive) }}
+  <nav aria-label="Task pages">
+    {% if page > 1 %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), page=page-1, **params) }}">Previous page</a>{% endif %}
+    {% if has_next %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), page=page+1, **params) }}">Next page</a>{% endif %}
+  </nav>
+</section>
+{% endif %}
+{% if filters.entry_type not in ('task','study') %}{{ reminders_panel(reminders, zone) }}{% endif %}

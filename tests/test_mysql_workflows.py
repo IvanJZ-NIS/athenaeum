@@ -41,7 +41,7 @@ def rows(app, statement, params=()):
 
 
 def csrf(client, path):
-    response = client.get(path)
+    response = client.get(path, follow_redirects=True)
     assert response.status_code == 200
     match = re.search(rb'name="csrf_token"\s+value="([^"]+)"', response.data)
     assert match is not None, f"No form token on {path}"
@@ -79,9 +79,9 @@ def test_schema_and_registration_session_workflow(app):
         cursor.execute("SELECT DATABASE()")
         assert cursor.fetchone() == ("athenaeum_test",)
         assert inspect_schema(cursor) == ([
-            "archives", "document_summaries", "flashcard_decks", "flashcard_review_logs", "flashcards",
+            "archive_labels", "archives", "calendar_events", "document_summaries", "flashcard_decks", "flashcard_review_logs", "flashcards",
             "materials", "notes", "quiz_attempt_answers", "quiz_attempts", "quiz_questions", "quizzes",
-            "subjects", "support_requests", "tasks", "users",
+            "remember_tokens", "study_session_labels", "study_session_segments", "study_sessions", "subjects", "support_requests", "tasks", "users",
         ], [])
 
     client = app.test_client()
@@ -137,7 +137,7 @@ def test_learning_workspace(app):
     assert b"Welcome back, Test Learner" in dashboard.data
     assert b'data-stat="completion_rate">0%' in dashboard.data
     assert b"No upcoming deadlines" in dashboard.data
-    for href in (b'"/subjects/"', b'"/tasks/"', b'"/support/"', b'"/auth/logout"'):
+    for href in (b'"/archives/labels"', b'"/calendar/"', b'"/support/"', b'"/auth/logout"'):
         assert href in dashboard.data
 
     subject = {"name": "MySQL engineering", "description": "SQL and Flask", "color": "#5C6146"}
@@ -148,8 +148,8 @@ def test_learning_workspace(app):
     record, = rows(app, "SELECT * FROM subjects WHERE user_id = %s", (user_id,))
     subject_id = record["subject_id"]
     assert record["description"] == subject["description"]
-    assert b"MySQL engineering" in client.get("/subjects/").data
-    assert b"MySQL engineering" not in other.get("/subjects/").data
+    assert b"MySQL engineering" in client.get("/subjects/", follow_redirects=True).data
+    assert b"MySQL engineering" not in other.get("/subjects/", follow_redirects=True).data
     subject_path = f"/subjects/{subject_id}"
     assert other.get(f"{subject_path}/edit").status_code == 404
     assert submit(other, f"{subject_path}/archive", form="/subjects/create").status_code == 404
@@ -166,13 +166,13 @@ def test_learning_workspace(app):
     item, = rows(app, "SELECT * FROM tasks WHERE user_id = %s", (user_id,))
     assert item["subject_id"] == subject_id and item["due_date"] < today
     task_path = f"/tasks/{item['task_id']}"
-    assert b"Overdue" in client.get("/tasks/").data
-    pending = client.get("/tasks/?status=Pending").data
+    assert b"Overdue" in client.get("/tasks/", follow_redirects=True).data
+    pending = client.get("/tasks/?status=Pending", follow_redirects=True).data
     assert b"Review MySQL constraints" in pending
-    assert re.search(rb'href="/tasks/\?status=Pending"\s+aria-current="page">Pending', pending)
-    assert b"Review MySQL constraints" not in client.get("/tasks/?status=In+Progress").data
+    assert re.search(rb'href="/calendar/\?[^"]*status=Pending"\s+aria-current="page">Pending', pending)
+    assert b"Review MySQL constraints" not in client.get("/tasks/?status=In+Progress", follow_redirects=True).data
     assert client.get("/tasks/?status=unknown").status_code == 400
-    assert b"Review MySQL constraints" not in other.get("/tasks/").data
+    assert b"Review MySQL constraints" not in other.get("/tasks/", follow_redirects=True).data
     assert other.get(f"{task_path}/edit").status_code == 404
     assert submit(other, f"{task_path}/delete", form="/tasks/create").status_code == 404
     assert submit(other, f"{task_path}/status", {"status": "Completed"}, form="/tasks/create").status_code == 404
@@ -187,9 +187,9 @@ def test_learning_workspace(app):
         get_db().rollback()
 
     assert submit(client, f"{subject_path}/archive", form="/subjects/").status_code == 302
-    assert b"Archived" in client.get("/subjects/").data
+    assert b"Inactive" in client.get("/subjects/", follow_redirects=True).data
     assert submit(client, "/tasks/create", task | {"title": "Archived assignment"}).status_code == 400
-    assert b"Review MySQL constraints" in client.get("/tasks/").data
+    assert b"Review MySQL constraints" in client.get("/tasks/", follow_redirects=True).data
     updated = task | {"priority": "Low", "due_date": today.isoformat()}
     assert submit(client, f"{task_path}/edit", updated).status_code == 302
     edited, = rows(app, "SELECT priority, due_date, subject_id FROM tasks WHERE task_id = %s", (item["task_id"],))
@@ -215,7 +215,7 @@ def test_learning_workspace(app):
     assert completed_at is not None
     assert set_status("Completed") == completed_at
     assert set_status("In Progress") is None
-    assert b"Review MySQL constraints" in client.get("/tasks/?status=In+Progress").data
+    assert b"Review MySQL constraints" in client.get("/tasks/?status=In+Progress", follow_redirects=True).data
 
     dashboard = client.get("/dashboard").data
     for attribute, value in (

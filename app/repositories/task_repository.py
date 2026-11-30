@@ -14,6 +14,14 @@ class TaskRepository:
     """
 
     @staticmethod
+    def find_deadlines(user_id, first, last):
+        with get_db().cursor(dictionary=True) as cursor:
+            cursor.execute(TaskRepository._TASKS_WITH_SUBJECT + """
+                AND t.due_date BETWEEN %s AND %s ORDER BY t.due_date,t.task_id
+            """, (user_id, first, last))
+            return [Task(**row) for row in cursor.fetchall()]
+
+    @staticmethod
     def find_all(user_id, status=None):
 
         db = get_db()
@@ -84,29 +92,31 @@ class TaskRepository:
 
     @staticmethod
     def create(user_id, subject_id, title,
-               description, priority, due_date):
+               description, priority, due_date, *, archive_id=None, linked=False):
 
         db = get_db()
         cursor = db.cursor()
 
         try:
-            cursor.execute("""
+            column = ", archive_id" if linked else ""
+            value = ", %s" if linked else ""
+            cursor.execute(f"""
                 INSERT INTO tasks (
                     user_id,
                     subject_id,
                     title,
                     description,
                     priority,
-                    due_date
+                    due_date{column}
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s{value})
             """, (
                 user_id,
                 subject_id,
                 title,
                 description,
                 priority,
-                due_date
+                due_date, *((archive_id,) if linked else ())
             ))
 
             task_id = cursor.lastrowid
@@ -124,19 +134,20 @@ class TaskRepository:
 
     @staticmethod
     def update(user_id, task_id, subject_id,
-               title, description, priority, due_date):
+               title, description, priority, due_date, *, archive_id=None, linked=False):
 
         db = get_db()
         cursor = db.cursor()
 
         try:
-            cursor.execute("""
+            assignment = ", archive_id = %s" if linked else ""
+            cursor.execute(f"""
                 UPDATE tasks
                 SET subject_id = %s,
                     title = %s,
                     description = %s,
                     priority = %s,
-                    due_date = %s
+                    due_date = %s{assignment}
                 WHERE user_id = %s
                   AND task_id = %s
             """, (
@@ -144,7 +155,7 @@ class TaskRepository:
                 title,
                 description,
                 priority,
-                due_date,
+                due_date, *((archive_id,) if linked else ()),
                 user_id,
                 task_id
             ))

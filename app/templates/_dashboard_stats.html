@@ -1,16 +1,21 @@
 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
   <section class="rounded-lg border border-[#E6E0D5] border-t-2 border-t-secondary bg-surface-container-lowest p-6 shadow-sm" aria-labelledby="academy-heading">
-    <h2 id="academy-heading" class="font-display text-xl font-semibold">The Academy</h2>
+    <h2 id="academy-heading" class="font-display text-xl font-semibold">Archive classifications</h2>
     <p class="my-3 flex items-baseline gap-2">
       <span class="font-display text-3xl font-bold" data-stat="active-subjects">{{ statistics.total_subjects }}</span>
-      <span class="font-sans text-xs text-[#6C5E58]">Active subjects</span>
+      <span class="font-sans text-xs text-[#6C5E58]">Active labels</span>
     </p>
-    <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('subjects.index') }}">View Fields of Inquiry</a>
+    <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('archives.labels') }}">Manage classifications</a>
   </section>
   <section class="rounded-lg border border-[#E6E0D5] border-t-2 border-t-primary-container bg-surface-container-lowest p-6 shadow-sm sm:col-span-2" aria-labelledby="ledger-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="ledger-heading" class="font-display text-xl font-semibold">Discipline Ledger</h2>
+      <h2 id="ledger-heading" class="font-display text-xl font-semibold">The Planner</h2>
+      {% if planner_available %}
+      <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('calendar.index') }}">Open Planner</a>
+      {% else %}
+      <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('calendar.index') }}">Planner setup</a>
       <a class="font-sans text-sm font-semibold text-primary-container underline" href="{{ url_for('tasks.index') }}">Manage tasks</a>
+      {% endif %}
     </div>
     <dl class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
       {% for key, label in [

@@ -24,11 +24,18 @@
                ) }}"
                required>
 
-        <label for="subject_id">Learning Subject</label>
+        {% if linked %}
+          <label for="archive_id">Archive (optional)</label>
+          <select id="archive_id" name="archive_id">
+            <option value="">No archive</option>
+            {% for item in archives %}<option value="{{ item.archive_id }}" {% if request.form.get('archive_id', current_archive)|string == item.archive_id|string %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
+          </select>
+        {% endif %}
+        <label for="subject_id">Classification</label>
 
         {% set current_subject = request.form.get(
             'subject_id',
-            task.subject_id if task else ''
+            task.subject_id if task else (request.args.get('label_id') or initial_subject)
         ) %}
 
         <select id="subject_id" name="subject_id">
@@ -93,7 +100,7 @@
                id="due_date" name="due_date"
                value="{{ request.form.get(
                    'due_date',
-                   (task.due_date or '') if task else ''
+                   (task.due_date or '') if task else request.args.get('date','')
                ) }}">
 
         <button type="submit">
@@ -102,7 +109,7 @@
 
     </form>
 
-    <a href="{{ url_for('tasks.index') }}">
+    <a href="{{ url_for('calendar.index', archive_id=current_archive) if linked else url_for('tasks.index') }}">
         Cancel
     </a>
 {% endblock %}
