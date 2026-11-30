@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 from dotenv import load_dotenv
+from app.services.scheduling.interval_scheduler import IntervalScheduler
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -27,3 +28,13 @@ class Config:
         self.DB_NAME = os.getenv("DB_NAME", "athenaeum")
         self.SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").lower() == "true"
         self.LOCAL_SUMMARIES_ENABLED = os.getenv("LOCAL_SUMMARIES_ENABLED", "true").lower() == "true"
+        self.LOCAL_STUDY_GENERATION_ENABLED = os.getenv("LOCAL_STUDY_GENERATION_ENABLED", "true").lower() == "true"
+        self.STUDY_NEW_CARD_LIMIT = int(os.getenv("STUDY_NEW_CARD_LIMIT", "10"))
+        if not 0 <= self.STUDY_NEW_CARD_LIMIT <= 100:
+            raise ValueError("STUDY_NEW_CARD_LIMIT must be between 0 and 100.")
+        self.STUDY_SCHEDULER = IntervalScheduler(
+            again_minutes=int(os.getenv("STUDY_AGAIN_MINUTES", "10")),
+            good_days=int(os.getenv("STUDY_GOOD_DAYS", "3")),
+            easy_days=int(os.getenv("STUDY_EASY_DAYS", "7")),
+            max_interval=int(os.getenv("STUDY_MAX_INTERVAL_DAYS", "365")),
+        )

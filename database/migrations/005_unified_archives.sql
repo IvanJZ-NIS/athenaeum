@@ -122,3 +122,4 @@ CREATE TABLE IF NOT EXISTS document_summaries (
 SELECT 'after' AS phase, (SELECT COUNT(*) FROM notes) AS notes, (SELECT COUNT(*) FROM materials) AS documents,
        (SELECT COUNT(*) FROM notes WHERE archive_id IS NULL) AS unassigned_notes,
        (SELECT COUNT(*) FROM materials WHERE archive_id IS NULL) AS unassigned_documents;
+

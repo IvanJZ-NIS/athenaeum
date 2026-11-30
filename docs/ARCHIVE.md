@@ -35,20 +35,9 @@ Opening a document runs the PDF parser in a separate process with file, page, st
 
 For summaries, the local provider ranks and copies sentences from the source PDF and supplies terms and page numbers drawn from extracted text. It leaves definitions blank for the learner to add. The preview is editable and only **Approve and save summary** persists it. A time-limited signed token binds page references to the learner and source document. A manual summary can also be saved without a preview. The approved structured body is stored in MySQL as JSON with source, provider, and dates. Set `LOCAL_SUMMARIES_ENABLED=false` to disable preview generation while keeping manual summaries.
 
-## Future providers and Day 5
+## Flashcards and quizzes
 
-The Python `StudyGenerationProvider` interface separates summarization, flashcard, and quiz generation from the archive routes. The local provider implements extraction-based summaries. The flashcard and quiz methods are placeholders and the application has no external provider adapter.
-
-An external adapter would read server-side environment variables for provider settings. It would authenticate HTTPS requests with a server-held API credential, accept only the expected structured JSON response, and validate types, bounds, page references, question counts, duplicate questions, and multiple-choice answer indexes. Its output would go to a learner-editable preview for approval before save. Keep credentials out of templates, client JavaScript, logs, and Git. Before implementing an external adapter, verify age and account eligibility, regional availability, privacy/data-handling terms, model availability, usage limits, and whether learner consent is required for document transmission.
-
-Stable composite owner keys on archives, notes, materials, and summaries are available for future foreign keys. The Day 5 design is:
-
-- `flashcard_decks` and `quizzes` belong to `(user_id, archive_id)`. Optional source references use composite owner keys back to the original note, material, or summary. Source references remain nullable so learners can author cards and quizzes manually.
-- `flashcards` belong to decks with `due_at`, `interval_days`, `ease_factor` or equivalent, `repetitions`, `lapse_count`, `learning_state`, and `last_reviewed_at`. `flashcard_review_logs` retain learner, card, timestamp, rating, and previous/new scheduling state.
-- The global queue will read due cards across active folders, excluding archived folders until restoration. Each card has one record irrespective of where learners open it. Again, Hard, Good, and Easy will feed a deterministic interval scheduler independent of the generation provider.
-- `quiz_questions` and `quiz_attempts` belong to a quiz. `quiz_attempt_answers` link attempts and questions within the same learner and quiz. Attempts retain scoring and explanation history.
-
-Flashcard and quiz screens currently show availability information only. The scheduler, review and attempt tables, automatic scoring, and question generation are Day 5 work.
+Each archive contains its own flashcard decks and quizzes. Dialectics & Active Recall reads the same records across active archives. Restoring a folder retains its original review schedule and assessment history. The Day 5 guide covers migration 006, manual study workflows, local study drafts, and attempt snapshots. [Active Recall guide](ACTIVE_RECALL.md)
 
 ## Production limits and testing
 

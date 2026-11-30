@@ -52,6 +52,41 @@ EXPECTED_COLUMNS = {
         "summary_id": "int unsigned", "user_id": "int unsigned", "material_id": "int unsigned",
         "body": "json", "provider": "varchar(40)", "created_at": "timestamp", "updated_at": "timestamp",
     },
+    "flashcard_decks": {
+        "deck_id": "int unsigned", "user_id": "int unsigned", "archive_id": "int unsigned",
+        "name": "varchar(150)", "description": "text", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "flashcards": {
+        "card_id": "int unsigned", "user_id": "int unsigned", "deck_id": "int unsigned",
+        "question": "text", "answer": "text", "explanation": "text", "source_snapshot": "json",
+        "learning_state": "enum('New','Learning','Review','Relearning')", "due_at": "datetime",
+        "interval_days": "int unsigned", "ease_factor": "decimal(4,2)", "repetitions": "int unsigned",
+        "lapse_count": "int unsigned", "last_reviewed_at": "datetime", "revision": "bigint unsigned",
+        "created_at": "timestamp",
+    },
+    "flashcard_review_logs": {
+        "review_id": "bigint unsigned", "user_id": "int unsigned", "card_id": "int unsigned",
+        "rating": "enum('Again','Hard','Good','Easy')", "previous_state": "json", "updated_state": "json",
+        "reviewed_at": "datetime", "session_key": "char(32)",
+    },
+    "quizzes": {
+        "quiz_id": "int unsigned", "user_id": "int unsigned", "archive_id": "int unsigned",
+        "title": "varchar(150)", "description": "text", "created_at": "timestamp", "updated_at": "timestamp",
+    },
+    "quiz_questions": {
+        "question_id": "int unsigned", "user_id": "int unsigned", "quiz_id": "int unsigned",
+        "question": "text", "choices": "json", "correct_choice_index": "tinyint unsigned",
+        "explanation": "text", "source_snapshot": "json",
+    },
+    "quiz_attempts": {
+        "attempt_id": "bigint unsigned", "user_id": "int unsigned", "quiz_id": "int unsigned",
+        "submission_key": "char(32)", "quiz_title": "varchar(150)", "total_questions": "smallint unsigned",
+        "correct_answers": "smallint unsigned", "score": "decimal(5,2)", "attempted_at": "datetime",
+    },
+    "quiz_attempt_answers": {
+        "user_id": "int unsigned", "attempt_id": "bigint unsigned", "position": "smallint unsigned",
+        "question_snapshot": "json", "selected_choice_index": "tinyint unsigned", "is_correct": "tinyint(1)",
+    },
 }
 EXPECTED_INDEXES = {
     ("users", "username", True), ("users", "email", True),
@@ -64,6 +99,14 @@ EXPECTED_INDEXES = {
     ("materials", "user_id,material_id", True), ("materials", "stored_filename", True),
     ("materials", "user_id,archive_id,updated_at", False),
     ("document_summaries", "user_id,material_id", True), ("document_summaries", "user_id,summary_id", True),
+    ("flashcard_decks", "user_id,deck_id", True), ("flashcard_decks", "user_id,archive_id", False),
+    ("flashcards", "user_id,card_id", True), ("flashcards", "user_id,due_at", False),
+    ("flashcard_review_logs", "user_id,session_key,card_id", True),
+    ("flashcard_review_logs", "user_id,reviewed_at", False),
+    ("quizzes", "user_id,quiz_id", True), ("quizzes", "user_id,archive_id", False),
+    ("quiz_questions", "user_id,quiz_id,question_id", False),
+    ("quiz_attempts", "user_id,attempt_id", True), ("quiz_attempts", "user_id,submission_key", True),
+    ("quiz_attempts", "user_id,quiz_id,attempted_at", False), ("quiz_attempts", "user_id,attempted_at", False),
 }
 EXPECTED_RELATIONSHIPS = {
     ("support_requests", "user_id", "users", "user_id", "CASCADE"),
@@ -78,10 +121,20 @@ EXPECTED_RELATIONSHIPS = {
     ("materials", "user_id", "users", "user_id", "CASCADE"),
     ("materials", "user_id,archive_id", "archives", "user_id,archive_id", "NO ACTION"),
     ("document_summaries", "user_id,material_id", "materials", "user_id,material_id", "CASCADE"),
+    ("flashcard_decks", "user_id,archive_id", "archives", "user_id,archive_id", "CASCADE"),
+    ("flashcards", "user_id,deck_id", "flashcard_decks", "user_id,deck_id", "CASCADE"),
+    ("flashcard_review_logs", "user_id,card_id", "flashcards", "user_id,card_id", "CASCADE"),
+    ("quizzes", "user_id,archive_id", "archives", "user_id,archive_id", "CASCADE"),
+    ("quiz_questions", "user_id,quiz_id", "quizzes", "user_id,quiz_id", "CASCADE"),
+    ("quiz_attempts", "user_id,quiz_id", "quizzes", "user_id,quiz_id", "CASCADE"),
+    ("quiz_attempt_answers", "user_id,attempt_id", "quiz_attempts", "user_id,attempt_id", "CASCADE"),
 }
 PRIMARY_KEYS = {
     "users": "user_id", "support_requests": "request_id", "subjects": "subject_id", "tasks": "task_id",
     "archives": "archive_id", "notes": "note_id", "materials": "material_id", "document_summaries": "summary_id",
+    "flashcard_decks": "deck_id", "flashcards": "card_id", "flashcard_review_logs": "review_id",
+    "quizzes": "quiz_id", "quiz_questions": "question_id", "quiz_attempts": "attempt_id",
+    "quiz_attempt_answers": "user_id,attempt_id,position",
 }
 
 

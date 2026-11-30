@@ -1,5 +1,6 @@
 {% extends "workspace.html" %}
 {% from "archives/_actions.html" import management %}
+{% from "study/_controls.html" import generation_links, review_button with context %}
 {% block title %}{{ archive.name }}{% endblock %}
 {% block content %}
   {% include "archives/_breadcrumbs.html" %}
@@ -21,6 +22,12 @@
       <div><dt>Folios</dt><dd>{{ archive.note_count }}</dd></div>
       <div><dt>Summaries</dt><dd>{{ archive.summary_count }}</dd></div>
     </dl>
+    {% if study_counts is defined %}
+      <h2>Active Recall</h2>
+      <p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='flashcards') }}">{{ study_counts.due }} due reviews</a> ·
+        <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='quizzes') }}">{{ available_quizzes }} available quizzes</a></p>
+      {{ review_button('Review this archive', archive_id=archive.archive_id) }}
+    {% endif %}
     <h2>Recent activity</h2>
     {% include "archives/_recent.html" %}
   {% elif section == 'documents' %}
@@ -34,13 +41,52 @@
         <h3><a href="{{ url_for('materials.summary', material_id=item.material_id) }}">{{ item.body.title }}</a></h3>
         <p>{{ item.source_title }}</p>
         <p class="archive-meta">Updated {{ item.updated_at.strftime('%b %d, %Y') }} · {{ 'Local extractive' if item.provider == 'local-extractive' else 'Manual' }}</p>
+        {% if recall_ready and not archive.is_archived %}
+          <div class="archive-links">{{ generation_links(archive.archive_id, 'summary:' ~ item.summary_id) }}</div>
+        {% endif %}
       </article>
     {% else %}
       <p class="archive-empty">No approved summaries yet. Open a document to write one or preview a local extractive draft.</p>
     {% endfor %}
   {% elif section == 'flashcards' %}
-    <h2>Flashcards</h2><p>Coming soon. Build decks in this archive and review cards from active archives in Dialectics &amp; Active Recall.</p>
+    <h2>Flashcard decks</h2>
+    {% if not recall_ready %}
+      <p>Apply migration 006 to manage flashcards.</p>
+    {% else %}
+      {% if not archive.is_archived %}
+        <div class="study-actions">
+          <a class="archive-button" href="{{ url_for('flashcards.edit_deck', archive_id=archive.archive_id) }}">Create deck</a>
+          <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='flashcards') }}">Generate flashcards</a>
+          {{ review_button('Review this archive', archive_id=archive.archive_id) }}
+        </div>
+      {% endif %}
+      {% for deck in decks %}
+        <article><h3><a href="{{ url_for('flashcards.deck', deck_id=deck.deck_id) }}">{{ deck.name }}</a></h3>
+          {% if deck.description %}<p>{{ deck.description }}</p>{% endif %}
+          {% if not archive.is_archived %}{{ review_button('Review deck', deck_id=deck.deck_id) }}{% endif %}
+        </article>
+      {% else %}<p class="archive-empty">This archive has no decks yet.</p>{% endfor %}
+    {% endif %}
   {% elif section == 'quizzes' %}
-    <h2>Quizzes</h2><p>Coming soon. Create quizzes from archive sources and review attempt history.</p>
+    <h2>Quizzes</h2>
+    {% if not recall_ready %}
+      <p>Apply migration 006 to manage quizzes.</p>
+    {% else %}
+      {% if not archive.is_archived %}
+        <div class="study-actions">
+          <a class="archive-button" href="{{ url_for('quizzes.edit_quiz', archive_id=archive.archive_id) }}">Create quiz</a>
+          <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='quizzes') }}">Generate quiz questions</a>
+        </div>
+      {% endif %}
+      {% for quiz in quizzes %}
+        <article><h3><a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">{{ quiz.title }}</a></h3>
+          <p class="archive-meta">{{ quiz.question_count }} questions{% if quiz.best_score is not none %} · Best {{ quiz.best_score }}%{% endif %}</p>
+          <div class="study-actions">
+            {% if quiz.question_count and not archive.is_archived %}<a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>{% endif %}
+            <a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id) }}">View quiz history</a>
+          </div>
+        </article>
+      {% else %}<p class="archive-empty">This archive has no quizzes yet.</p>{% endfor %}
+    {% endif %}
   {% endif %}
 {% endblock %}

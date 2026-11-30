@@ -1,0 +1,24 @@
+{% extends "study/base.html" %}
+{% block title %}Quiz results{% endblock %}
+{% block study_content %}
+<header class="archive-hero" style="--folder-color: {{ archive.color }}">
+  <div><p class="archive-meta">Quiz results · {{ attempt.attempted_at.strftime('%b %d, %Y %H:%M') }} UTC</p>
+    <h1>{{ attempt.quiz_title }}</h1><p>{{ attempt.correct_answers }} of {{ attempt.total_questions }} correct · <strong>{{ attempt.score }}%</strong></p>
+  </div>
+</header>
+<nav aria-label="Quiz results actions">
+  {% if not archive.is_archived %}<a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Retake quiz</a>{% endif %}
+  <a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id) }}">View quiz history</a>
+  <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='quizzes') }}">Return to Archive</a>
+</nav>
+{% for answer in answers %}
+  {% set snapshot = answer.question_snapshot %}
+  <article>
+    <h2>{{ loop.index }}. {{ snapshot.question }}</h2>
+    <p class="archive-meta">{{ 'Correct' if answer.is_correct else 'Incorrect' }}</p>
+    <dl><dt>Your answer</dt><dd>{{ snapshot.choices[answer.selected_choice_index] }}</dd>
+    <dt>Correct answer</dt><dd>{{ snapshot.choices[snapshot.correct_choice_index] }}</dd></dl>
+    {% if snapshot.explanation %}<p class="archive-document-text">{{ snapshot.explanation }}</p>{% endif %}
+  </article>
+{% endfor %}
+{% endblock %}

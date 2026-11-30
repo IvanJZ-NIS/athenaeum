@@ -1,0 +1,17 @@
+{% extends "study/base.html" %}
+{% from "study/_controls.html" import item_fields %}
+{% set label = 'question' if quiz else 'flashcard' %}
+{% block title %}{{ 'Edit' if editing else 'Create' }} {{ label }}{% endblock %}
+{% block study_content %}
+<h1>{{ 'Edit' if editing else 'Create' }} {{ label }}</h1>
+<p class="archive-meta">{{ parent }}</p>
+<form method="POST" class="study-fields">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ item_fields(card, quiz) }}
+  {% if editing and not quiz %}
+    <label class="study-check"><input type="checkbox" name="reset" value="yes"> Reset the schedule if this edit changes the meaning.</label>
+    <p class="archive-meta">By default, edits keep the current schedule. A reset makes the card new and keeps earlier review history.</p>
+  {% endif %}
+  <button type="submit">Save {{ label }}</button>
+</form>
+{% endblock %}

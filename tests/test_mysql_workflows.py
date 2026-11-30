@@ -79,7 +79,9 @@ def test_schema_and_registration_session_workflow(app):
         cursor.execute("SELECT DATABASE()")
         assert cursor.fetchone() == ("athenaeum_test",)
         assert inspect_schema(cursor) == ([
-            "archives", "document_summaries", "materials", "notes", "subjects", "support_requests", "tasks", "users",
+            "archives", "document_summaries", "flashcard_decks", "flashcard_review_logs", "flashcards",
+            "materials", "notes", "quiz_attempt_answers", "quiz_attempts", "quiz_questions", "quizzes",
+            "subjects", "support_requests", "tasks", "users",
         ], [])
 
     client = app.test_client()

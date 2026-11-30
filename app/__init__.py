@@ -39,6 +39,10 @@ def create_app(config_overrides=None):
     from app.routes.archives import archives_bp
     from app.routes.notes import notes_bp
     from app.routes.materials import materials_bp
+    from app.routes.flashcards import flashcards_bp
+    from app.routes.quizzes import quizzes_bp
+    from app.routes.dialectics import dialectics_bp
+    from app.routes.study_generation import study_generation_bp
 
     # Register blueprints
     app.register_blueprint(main_bp)
@@ -50,5 +54,9 @@ def create_app(config_overrides=None):
     app.register_blueprint(archives_bp)
     app.register_blueprint(notes_bp)
     app.register_blueprint(materials_bp)
+    app.register_blueprint(flashcards_bp)
+    app.register_blueprint(quizzes_bp)
+    app.register_blueprint(dialectics_bp)
+    app.register_blueprint(study_generation_bp)
 
     return app

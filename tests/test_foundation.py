@@ -16,7 +16,10 @@ def test_app_routes_templates_and_cookie_settings(monkeypatch):
     assert app.config["SESSION_COOKIE_HTTPONLY"]
     assert app.config["SESSION_COOKIE_SECURE"]
     assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
-    assert set(app.blueprints) == {"main", "auth", "admin", "subjects", "tasks", "archives", "notes", "materials", "support"}
+    assert set(app.blueprints) == {
+        "main", "auth", "admin", "subjects", "tasks", "archives", "notes", "materials", "support",
+        "flashcards", "quizzes", "dialectics", "study_generation",
+    }
     for template in app.jinja_env.list_templates(extensions=["html"]):
         app.jinja_env.get_template(template)
 

@@ -26,6 +26,16 @@ class SummaryRepository:
             return SummaryRepository._decode(row) if row else None
 
     @staticmethod
+    def find_by_id(user_id, archive_id, summary_id):
+        with get_db().cursor(dictionary=True) as cursor:
+            cursor.execute("""
+                SELECT d.* FROM document_summaries d JOIN materials m USING (user_id, material_id)
+                WHERE d.user_id=%s AND m.archive_id=%s AND d.summary_id=%s
+            """, (user_id, archive_id, summary_id))
+            row = cursor.fetchone()
+            return SummaryRepository._decode(row) if row else None
+
+    @staticmethod
     def _decode(row):
         row["body"] = json.loads(row["body"])
         return row

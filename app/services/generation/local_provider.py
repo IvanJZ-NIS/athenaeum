@@ -10,6 +10,7 @@ STOPWORDS = set("""
     them then there these they this those through under using very what when where
     which while will with would your
 """.split())
+SENTENCE_BREAK = re.compile(r"(?<=[.!?。！？])\s+")
 
 
 def _terms(text):
@@ -21,7 +22,7 @@ class LocalExtractiveProvider(StudyGenerationProvider):
         sentences = []
         for page in source_content["pages"]:
             text = " ".join(page["text"].split())
-            for sentence in re.split(r"(?<=[.!?。！？])\s+", text):
+            for sentence in SENTENCE_BREAK.split(text):
                 if 10 <= len(sentence) <= 500:
                     sentences.append((page["page"], sentence))
         if not sentences:
@@ -50,7 +51,46 @@ class LocalExtractiveProvider(StudyGenerationProvider):
         }
 
     def generate_flashcards(self, source_content, count):
-        raise NotImplementedError("Flashcard generation is planned for Day 5.")
+        return self._cloze(source_content, count, quiz=False)
 
     def generate_quiz(self, source_content, count):
-        raise NotImplementedError("Quiz generation is planned for Day 5.")
+        return self._cloze(source_content, count, quiz=True)
+
+    @staticmethod
+    def _cloze(source_content, count, *, quiz):
+        pages = source_content.get("pages", [])
+        terms = Counter(term for page in pages for term in _terms(page["text"]))
+        candidates = []
+        seen = set()
+        for page in pages:
+            for sentence in SENTENCE_BREAK.split(" ".join(page["text"].split())):
+                if not 24 <= len(sentence) <= 450:
+                    continue
+                matches = [match for match in re.finditer(r"[^\W\d_]{4,}", sentence)
+                           if match.group().casefold() in terms]
+                if not matches:
+                    continue
+                match = max(matches, key=lambda item: (terms[item.group().casefold()], len(item.group())))
+                answer = match.group()
+                blanked = re.sub(r"(?<!\w)" + re.escape(answer) + r"(?!\w)", "____", sentence,
+                                 flags=re.IGNORECASE)
+                question = f"Fill in the missing word: {blanked}"
+                if question.casefold() in seen:
+                    continue
+                candidate = {"question": question, "explanation": sentence}
+                if page["page"] is not None:
+                    candidate["source_reference"] = page["page"]
+                if quiz:
+                    present = set(_terms(sentence))
+                    other = [term for term in terms if term not in present][:3]
+                    if not other:
+                        continue
+                    choices = sorted([answer, *other], key=str.casefold)
+                    candidate.update(choices=choices, correct_choice_index=choices.index(answer))
+                else:
+                    candidate["answer"] = answer
+                seen.add(question.casefold())
+                candidates.append(candidate)
+                if len(candidates) == count:
+                    return candidates
+        raise ValueError("This source has too few usable excerpts for that count. Try fewer questions or create them manually.")

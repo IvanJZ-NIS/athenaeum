@@ -20,14 +20,22 @@ def test_extractive_summary_uses_source_sentences_and_numbered_pages():
         validate_summary(draft | {"overview": ""})
 
 
-def test_provider_contract_explicitly_defers_active_recall_methods():
+def test_local_provider_returns_only_source_words_and_real_page_references():
     with pytest.raises(TypeError):
         StudyGenerationProvider()
     provider = LocalExtractiveProvider()
-    with pytest.raises(NotImplementedError):
-        provider.generate_flashcards({}, 5)
-    with pytest.raises(NotImplementedError):
-        provider.generate_quiz({}, 5)
+    source = {"title": "Ethics", "pages": [
+        {"page": 2, "text": "Virtue develops through practice."},
+        {"page": 4, "text": "Reflection helps learners remember their lessons."},
+    ]}
+    cards = validate_candidates(provider.generate_flashcards(source, 2), 2, allowed_pages={2, 4})
+    quizzes = validate_candidates(provider.generate_quiz(source, 2), 2, quiz=True, allowed_pages={2, 4})
+    for card, quiz, page in zip(cards, quizzes, source["pages"]):
+        assert card["source_reference"] == quiz["source_reference"] == page["page"]
+        assert card["answer"] in page["text"]
+        assert quiz["choices"][quiz["correct_choice_index"]] == card["answer"]
+    with pytest.raises(ValueError, match="too few"):
+        provider.generate_flashcards(source, 3)
 
 
 def test_flashcard_contract_rejects_duplicate_questions_and_wrong_counts():

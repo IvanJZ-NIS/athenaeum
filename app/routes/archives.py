@@ -1,6 +1,9 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from app.repositories.archive_repository import ArchiveRepository
+from app.repositories.flashcard_repository import FlashcardRepository as Cards
+from app.repositories.quiz_repository import QuizRepository as Quizzes
+from app.repositories.study_repository import study_ready, utc_now
 from app.repositories.material_repository import MaterialRepository
 from app.repositories.note_repository import NoteRepository
 from app.repositories.subject_repository import SubjectRepository
@@ -23,7 +26,7 @@ def index():
     search = request.args.get("q", "").strip()
     if len(search) > 150:
         abort(400)
-    folders = ArchiveRepository.find_all(g.user.user_id, archived=archived, search=search)
+    folders = ArchiveRepository.find_all(g.user.user_id, archived=archived, search=search, include_study=study_ready())
     return render_template("archives/index.html", archives=folders, archived=archived, search=search)
 
 
@@ -35,9 +38,16 @@ def detail(archive_id, section):
         abort(404)
     archive = owned_archive(archive_id)
     user_id = g.user.user_id
-    context = {}
+    context = {"recall_ready": study_ready()}
     if section == "overview":
         context["recent"] = ArchiveRepository.recent_content(user_id, archive_id=archive_id)
+        if context["recall_ready"] and not archive.is_archived:
+            context["study_counts"] = Cards.counts(user_id, utc_now(), archive_id=archive_id)
+            context["available_quizzes"] = Quizzes.available_count(user_id, archive_id)
+    elif section == "flashcards" and context["recall_ready"]:
+        context["decks"] = Cards.decks(user_id, archive_id)
+    elif section == "quizzes" and context["recall_ready"]:
+        context["quizzes"] = Quizzes.quizzes(user_id, archive_id)
     elif section == "documents":
         context["documents"] = MaterialRepository.find_all(user_id, archive_id)
     elif section == "notes":

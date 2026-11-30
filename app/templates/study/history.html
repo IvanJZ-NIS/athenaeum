@@ -1,0 +1,13 @@
+{% extends "study/base.html" %}
+{% from "study/_controls.html" import attempt_list %}
+{% block title %}Quiz history{% endblock %}
+{% block study_content %}
+<p><a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">Back to quiz</a></p>
+<h1>{{ quiz.title }} · History</h1>
+{% if best is not none %}<p>Best score · {{ best }}%</p>{% endif %}
+{{ attempt_list(attempts) }}
+<nav aria-label="Attempt history pages">
+  {% if page > 1 %}<a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id, page=page-1) }}">Previous page</a>{% endif %}
+  {% if has_next %}<a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id, page=page+1) }}">Next page</a>{% endif %}
+</nav>
+{% endblock %}

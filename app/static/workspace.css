@@ -65,3 +65,25 @@ main > .archive-search input { width: min(100%, 19rem); }
 .archive-document-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .archive-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 main > .archive-writing textarea { width: 100%; font: inherit; }
+
+.study-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-block: 1rem; }
+.study-actions form, .study-actions details { margin: 0; }
+.study-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: 1rem 1.5rem; }
+.study-collection, .study-review-card { border-inline-start-color: var(--folder-color); }
+.study-banner { --folder-color: #96754a; }
+.study-fields, .study-assessment { width: min(100%, 44rem); }
+.study-fields textarea { font: inherit; }
+.study-fields label { margin-top: .3rem; }
+main > form input[type="checkbox"], main > form input[type="radio"] { width: auto; }
+.study-delete { margin-block: .75rem; }
+.study-delete summary, .study-review-card summary { cursor: pointer; color: var(--terracotta); }
+.study-review-heading, .study-review-card { width: min(100%, 42rem); margin-inline: auto; }
+.study-review-heading progress { width: 100%; accent-color: var(--olive); }
+.study-review-card { padding: clamp(1rem, 5vw, 2.5rem); }
+.study-ratings { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.study-ratings span { display: block; margin-top: .2rem; font-weight: 400; }
+.study-assessment fieldset, .study-candidate { width: 100%; min-width: 0; padding: 1rem; border: 1px solid var(--rule); }
+.study-assessment legend { overflow-wrap: anywhere; font-family: "Playfair Display", Georgia, serif; }
+.study-choice { display: flex; gap: .5rem; align-items: baseline; padding: .45rem 0; overflow-wrap: anywhere; }
+.study-choice input { flex: 0 0 auto; accent-color: var(--terracotta); }
+.study-candidate { display: grid; justify-items: start; gap: .6rem; }

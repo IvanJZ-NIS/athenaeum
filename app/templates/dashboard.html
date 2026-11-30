@@ -114,7 +114,7 @@
         </div>
         <span class="font-display font-semibold text-xs tracking-wide text-[#231E1B]">Sanctuary Desk</span>
       </a>
-      {% for endpoint, label in [('subjects.index', 'The Academy'), ('archives.index', 'The Archive'), ('tasks.index', 'Discipline Ledger'), ('support.index', 'Correspondence & Support')] %}
+      {% for endpoint, label in [('subjects.index', 'The Academy'), ('archives.index', 'The Archive'), ('dialectics.index', 'Dialectics & Active Recall'), ('tasks.index', 'Discipline Ledger'), ('support.index', 'Correspondence & Support')] %}
         <a class="rounded px-3 py-2 font-sans text-xs font-semibold hover:bg-surface-container-lowest/80" href="{{ url_for(endpoint) }}">{{ label }}</a>
       {% endfor %}
       <form method="POST" action="{{ url_for('auth.logout') }}">

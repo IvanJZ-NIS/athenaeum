@@ -1,0 +1,73 @@
+{% macro review_button(label, archive_id=none, deck_id=none) %}
+<form method="POST" action="{{ url_for('dialectics.start', archive_id=archive_id, deck_id=deck_id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+
+{% macro generation_links(archive_id, source) %}
+  <a href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='flashcards', source=source) }}">Generate flashcards</a>
+  <a href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='quizzes', source=source) }}">Generate quiz questions</a>
+{% endmacro %}
+
+{% macro delete_control(action, label, consequence='') %}
+<details class="study-delete">
+  <summary>{{ label }}</summary>
+  {% if consequence %}<p>{{ consequence }}</p>{% endif %}
+  <form method="POST" action="{{ action }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label><input type="checkbox" name="confirm" value="yes" required> Confirm deletion</label>
+    <button type="submit">{{ label }}</button>
+  </form>
+</details>
+{% endmacro %}
+
+{% macro item_fields(card, quiz, prefix='') %}
+  <label for="{{ prefix }}question">Question</label>
+  <textarea name="{{ prefix }}question" id="{{ prefix }}question" maxlength="500" required>{{ card.question or '' }}</textarea>
+  {% if quiz %}
+    <label for="{{ prefix }}choices">Answer choices (2–6, one per line)</label>
+    <textarea name="{{ prefix }}choices" id="{{ prefix }}choices" rows="4" maxlength="1805" required>{{ card.choices | default([]) | join('\n') }}</textarea>
+    <label for="{{ prefix }}correct_choice_index">Correct choice</label>
+    <select name="{{ prefix }}correct_choice_index" id="{{ prefix }}correct_choice_index" required>
+      <option value="">Select the matching line</option>
+      {% for index in range(6) %}<option value="{{ index }}" {% if card.correct_choice_index == index %}selected{% endif %}>Choice {{ index + 1 }}</option>{% endfor %}
+    </select>
+  {% else %}
+    <label for="{{ prefix }}answer">Answer</label>
+    <textarea name="{{ prefix }}answer" id="{{ prefix }}answer" maxlength="1500" required>{{ card.answer or '' }}</textarea>
+  {% endif %}
+  <label for="{{ prefix }}explanation">Explanation (optional)</label>
+  <textarea name="{{ prefix }}explanation" id="{{ prefix }}explanation" maxlength="2000">{{ card.explanation or '' }}</textarea>
+{% endmacro %}
+
+{% macro source_label(source) %}
+  {% if source %}<p class="archive-meta">Draft source · {{ source.title }}{% if source.page %} · PDF page {{ source.page }}{% endif %}</p>{% endif %}
+{% endmacro %}
+
+{% macro counts_panel(counts) %}
+<dl class="archive-counts">
+  <div><dt>Due</dt><dd>{{ counts.due }}</dd></div>
+  <div><dt>New</dt><dd>{{ counts.new }}</dd></div>
+  <div><dt>Learning or relearning</dt><dd>{{ counts.learning }}</dd></div>
+  <div><dt>Total cards</dt><dd>{{ counts.total }}</dd></div>
+</dl>
+{% endmacro %}
+
+{% macro review_list(reviews) %}
+<ul class="archive-activity">
+  {% for review in reviews %}
+    <li><a href="{{ url_for('flashcards.deck', deck_id=review.deck_id) }}">{{ review.question }}</a>
+      <span class="archive-meta">{{ review.archive_name }} · {{ review.rating }} · {{ review.reviewed_at.strftime('%b %d, %H:%M') }} UTC</span></li>
+  {% else %}<li>No reviews yet.</li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro attempt_list(attempts) %}
+<ul class="archive-activity">
+  {% for item in attempts %}
+    <li><a href="{{ url_for('quizzes.result', quiz_id=item.quiz_id, attempt_id=item.attempt_id) }}">{{ item.quiz_title }} · {{ item.score }}%</a>
+      <span class="archive-meta">{{ item.attempted_at.strftime('%b %d, %Y %H:%M') }} UTC</span></li>
+  {% else %}<li>No attempts yet.</li>{% endfor %}
+</ul>
+{% endmacro %}

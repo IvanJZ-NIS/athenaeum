@@ -37,7 +37,7 @@ def validate_summary(data, *, allowed_pages=None):
 
 
 def validate_candidates(data, count, *, quiz=False, allowed_pages=None):
-    """Validate future flashcard or quiz drafts before presenting them for approval."""
+    """Validate manual questions and provider drafts before they can be saved."""
     if type(count) is not int or not 1 <= count <= 50 or type(data) is not list or len(data) != count:
         raise ValueError("Provide the requested number of questions (1–50).")
     questions = set()
@@ -52,7 +52,7 @@ def validate_candidates(data, count, *, quiz=False, allowed_pages=None):
         questions.add(normalized)
         candidate = {
             "question": question,
-            "explanation": _text(item.get("explanation", ""), "Explanation", 2000, optional=not quiz),
+            "explanation": _text(item.get("explanation", ""), "Explanation", 2000, optional=True),
         }
         ref = item.get("source_reference")
         if ref is not None:
@@ -69,3 +69,7 @@ def validate_candidates(data, count, *, quiz=False, allowed_pages=None):
             candidate["answer"] = _text(item.get("answer"), "Answer", 1500)
         validated.append(candidate)
     return validated
+
+
+def validate_study_metadata(title, description):
+    return _text(title, "Name", 150), _text(description, "Description", 4000, optional=True)

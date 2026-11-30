@@ -4,7 +4,7 @@ from app.models.archive import Archive
 
 class ArchiveRepository:
     _ARCHIVES = """
-        SELECT a.*, s.name AS subject_name,
+        SELECT a.*, s.name AS subject_name, {study_counts}
             (SELECT COUNT(*) FROM notes n WHERE n.user_id=a.user_id AND n.archive_id=a.archive_id) AS note_count,
             (SELECT COUNT(*) FROM materials m WHERE m.user_id=a.user_id AND m.archive_id=a.archive_id) AS document_count,
             (SELECT COUNT(*) FROM document_summaries d JOIN materials m
@@ -12,6 +12,11 @@ class ArchiveRepository:
              WHERE m.user_id=a.user_id AND m.archive_id=a.archive_id) AS summary_count
         FROM archives a LEFT JOIN subjects s ON s.user_id=a.user_id AND s.subject_id=a.subject_id
         WHERE a.user_id=%s
+    """
+    _STUDY_COUNTS = """
+        (SELECT COUNT(*) FROM flashcards c JOIN flashcard_decks d USING (user_id, deck_id)
+         WHERE d.user_id=a.user_id AND d.archive_id=a.archive_id) AS card_count,
+        (SELECT COUNT(*) FROM quizzes q WHERE q.user_id=a.user_id AND q.archive_id=a.archive_id) AS quiz_count,
     """
 
     @staticmethod
@@ -28,8 +33,9 @@ class ArchiveRepository:
             return bool(cursor.fetchone()[0])
 
     @staticmethod
-    def find_all(user_id, *, search="", archived=False, limit=None):
-        sql = ArchiveRepository._ARCHIVES + " AND a.is_archived=%s"
+    def find_all(user_id, *, search="", archived=False, limit=None, include_study=False):
+        counts = ArchiveRepository._STUDY_COUNTS if include_study else ""
+        sql = ArchiveRepository._ARCHIVES.format(study_counts=counts) + " AND a.is_archived=%s"
         params = [user_id, archived]
         if search:
             sql += " AND LOCATE(%s, a.name) > 0"
@@ -45,7 +51,8 @@ class ArchiveRepository:
     @staticmethod
     def find_by_id(user_id, archive_id):
         with get_db().cursor(dictionary=True) as cursor:
-            cursor.execute(ArchiveRepository._ARCHIVES + " AND a.archive_id=%s", (user_id, archive_id))
+            cursor.execute(ArchiveRepository._ARCHIVES.format(study_counts="") + " AND a.archive_id=%s",
+                           (user_id, archive_id))
             row = cursor.fetchone()
             return Archive(**row) if row else None
 

@@ -13,6 +13,7 @@ def get_db():
             user=current_app.config["DB_USER"],
             password=current_app.config["DB_PASSWORD"],
             database=current_app.config["DB_NAME"],
+            time_zone="+00:00",
             connection_timeout=5
         )
 

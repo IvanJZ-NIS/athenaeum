@@ -1,0 +1,13 @@
+{% extends "study/base.html" %}
+{% block title %}{{ 'Edit' if editing else 'Create' }} {{ label | lower }}{% endblock %}
+{% block study_content %}
+<h1>{{ 'Edit' if editing else 'Create' }} {{ label | lower }}</h1>
+<form method="POST" class="study-fields">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="{{ name_field }}">{{ name_field | capitalize }}</label>
+  <input id="{{ name_field }}" name="{{ name_field }}" value="{{ draft.get(name_field) or '' }}" required maxlength="150">
+  <label for="description">Description (optional)</label>
+  <textarea id="description" name="description" maxlength="4000">{{ draft.description or '' }}</textarea>
+  <button type="submit">Save {{ label | lower }}</button>
+</form>
+{% endblock %}

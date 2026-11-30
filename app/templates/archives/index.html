@@ -27,6 +27,7 @@
         {% if folder.description %}<p class="archive-card-description">{{ folder.description }}</p>{% endif %}
         <div class="archive-card-bottom">
           <p class="archive-meta">{{ folder.document_count }} documents · {{ folder.note_count }} folios · {{ folder.summary_count }} summaries</p>
+          {% if folder.card_count is not none %}<p class="archive-meta">{{ folder.card_count }} flashcards · {{ folder.quiz_count }} quizzes</p>{% endif %}
           <p class="archive-meta">Updated <time datetime="{{ folder.updated_at.isoformat() }}">{{ folder.updated_at.strftime('%b %d, %Y') }}</time></p>
         </div>
         {{ management(folder) }}

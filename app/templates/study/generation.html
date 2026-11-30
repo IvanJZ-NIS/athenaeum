@@ -1,0 +1,53 @@
+{% extends "study/base.html" %}
+{% from "study/_controls.html" import item_fields %}
+{% block title %}Generate {{ 'quiz questions' if quiz else 'flashcards' }}{% endblock %}
+{% block study_content %}
+<h1>Generate {{ 'quiz questions' if quiz else 'flashcards' }}</h1>
+<p>Local extractive drafts turn sentences from your source into fill-in-the-blank questions. Review each draft before saving.</p>
+{% if not enabled %}
+  <p class="archive-empty">Local study generation is disabled.</p>
+{% elif candidates %}
+  <form method="POST" class="study-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="draft_token" value="{{ token }}">
+    <label for="target_id">Target {{ 'quiz' if quiz else 'deck' }}</label>
+    <select id="target_id" name="target_id" required>
+      <option value="">Choose from your active archives</option>
+      {% for target in targets %}
+        {% set id = target.quiz_id if quiz else target.deck_id %}
+        <option value="{{ id }}" {% if id == target_id %}selected{% endif %}>{{ target.archive_name }} · {{ target.title if quiz else target.name }}</option>
+      {% endfor %}
+    </select>
+    {% for candidate in candidates %}
+      {% set prefix = 'item' ~ loop.index0 ~ '_' %}
+      <fieldset class="study-candidate">
+        <legend>Draft {{ loop.index }}{% if pages[loop.index0] %} · PDF page {{ pages[loop.index0] }}{% endif %}</legend>
+        {{ item_fields(candidate, quiz, prefix) }}
+        <label><input type="checkbox" name="{{ prefix }}remove" value="yes" {% if candidate.removed %}checked{% endif %}> Remove from approved questions</label>
+      </fieldset>
+    {% endfor %}
+    {% if targets %}<button type="submit" name="action" value="approve" formnovalidate>Save approved questions</button>
+    {% else %}<p>Create a {{ 'quiz' if quiz else 'deck' }} to save drafts.</p>{% endif %}
+  </form>
+  <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode=mode) }}">Discard preview</a>
+{% elif sources.values() | select | list %}
+  <form method="POST" class="study-fields">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="source">Source</label>
+    <select id="source" name="source" required>
+      <option value="">Choose a source from {{ archive.name }}</option>
+      {% for group, entries in sources.items() if entries %}
+        <optgroup label="{{ group }}">
+          {% for value, title in entries %}<option value="{{ value }}" {% if source == value %}selected{% endif %}>{{ title }}</option>{% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+    <label for="count">Questions (1–{{ max_count }})</label>
+    <input type="number" id="count" name="count" value="{{ count }}" min="1" max="{{ max_count }}" required>
+    <button type="submit" name="action" value="preview">Preview drafts</button>
+  </form>
+{% else %}
+  <p class="archive-empty">Add a PDF, folio, or summary to this archive to use local generation.</p>
+{% endif %}
+<p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=mode) }}">Return to {{ 'quizzes' if quiz else 'flashcard decks' }} for manual creation</a></p>
+{% endblock %}

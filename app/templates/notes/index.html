@@ -1,3 +1,4 @@
+{% from "study/_controls.html" import generation_links %}
 <div class="archive-heading">
   <h2>Notes &amp; Folios</h2>
   {% if not archive.is_archived %}<a class="archive-button" href="{{ url_for('notes.edit', archive_id=archive.archive_id) }}">Create folio</a>{% endif %}
@@ -12,6 +13,7 @@
     <p class="archive-meta">{% if note.is_pinned %}Pinned · {% endif %}{{ note.word_count }} words · Updated {{ note.updated_at.strftime('%b %d, %Y') }}</p>
     <p>{{ note.excerpt }}</p>
     {% if not archive.is_archived %}
+      {% if recall_ready %}<div class="archive-links">{{ generation_links(archive.archive_id, 'note:' ~ note.note_id) }}</div>{% endif %}
       <form method="POST" action="{{ url_for('notes.pin', note_id=note.note_id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">{{ 'Unpin' if note.is_pinned else 'Pin' }} folio</button>

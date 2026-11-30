@@ -1,0 +1,32 @@
+{% extends "study/base.html" %}
+{% block title %}Flashcard review{% endblock %}
+{% block study_content %}
+<nav aria-label="Review navigation"><a href="{{ url_for('dialectics.index') }}">Dialectics &amp; Active Recall</a></nav>
+{% if card %}
+  <header class="study-review-heading">
+    <h1>Flashcard review</h1>
+    <p class="archive-meta">{{ reviewed }} of {{ total }} reviewed</p>
+    <progress value="{{ reviewed }}" max="{{ total }}" aria-label="Cards reviewed">{{ reviewed }} of {{ total }}</progress>
+  </header>
+  <article class="study-review-card" style="--folder-color: {{ card.color }}">
+    <p class="archive-meta">{{ card.archive_name }} · {{ card.deck_name }} · {{ card.learning_state }}</p>
+    <h2>{{ card.question }}</h2>
+    <details>
+      <summary>Reveal answer</summary>
+      <p class="archive-document-text">{{ card.answer }}</p>
+      {% if card.explanation %}<p class="archive-document-text">{{ card.explanation }}</p>{% endif %}
+      <form method="POST" class="study-ratings">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="card_token" value="{{ card_token }}">
+        {% for rating, interval in previews.items() %}
+          <button type="submit" name="rating" value="{{ rating }}">{{ rating }} <span>{{ interval }}</span></button>
+        {% endfor %}
+      </form>
+    </details>
+  </article>
+{% else %}
+  <h1>Review session complete</h1>
+  <p>{{ reviewed }} {{ 'card' if reviewed == 1 else 'cards' }} reviewed in this session.</p>
+  <p>Eligible cards will appear in a future session when they are due.</p>
+{% endif %}
+{% endblock %}

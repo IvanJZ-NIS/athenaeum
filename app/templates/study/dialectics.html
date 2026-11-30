@@ -1,0 +1,42 @@
+{% extends "study/base.html" %}
+{% from "study/_controls.html" import review_button, counts_panel, review_list, attempt_list with context %}
+{% block title %}Dialectics &amp; Active Recall{% endblock %}
+{% block study_content %}
+<header class="archive-hero study-banner">
+  <div><h1>Dialectics &amp; Active Recall</h1><p>Review flashcards and take quizzes from your active archives.</p></div>
+  {{ review_button('Start review') }}
+</header>
+{{ counts_panel(counts) }}
+<div class="study-columns">
+  <section>
+    <h2>Decks</h2>
+    {% for deck in decks %}
+      <article class="study-collection" style="--folder-color: {{ deck.color }}">
+        <h3><a href="{{ url_for('flashcards.deck', deck_id=deck.deck_id) }}">{{ deck.name }}</a></h3>
+        <a class="archive-meta" href="{{ url_for('archives.detail', archive_id=deck.archive_id, section='flashcards') }}">{{ deck.archive_name }}</a>
+        {{ review_button('Review deck', deck_id=deck.deck_id) }}
+      </article>
+    {% else %}<p class="archive-empty">Create a deck in an archive to start reviewing.</p>{% endfor %}
+  </section>
+  <section>
+    <h2>Quizzes</h2>
+    {% for quiz in quizzes %}
+      <article class="study-collection" style="--folder-color: {{ quiz.color }}">
+        <h3><a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">{{ quiz.title }}</a></h3>
+        <p class="archive-meta">{{ quiz.archive_name }} · {{ quiz.question_count }} questions{% if quiz.best_score is not none %} · Best {{ quiz.best_score }}%{% endif %}</p>
+        <a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>
+      </article>
+    {% else %}<p class="archive-empty">No active quizzes with questions yet.</p>{% endfor %}
+  </section>
+  <section><h2>Recent reviews</h2>{{ review_list(recent_reviews) }}</section>
+  <section><h2>Upcoming reviews</h2>
+    <ul class="archive-activity">
+      {% for item in upcoming %}
+        <li><a href="{{ url_for('flashcards.deck', deck_id=item.deck_id) }}">{{ item.question }}</a>
+          <span class="archive-meta">{{ item.archive_name }} · {{ item.due_at.strftime('%b %d, %H:%M') }} UTC</span></li>
+      {% else %}<li>No upcoming reviews.</li>{% endfor %}
+    </ul>
+  </section>
+  <section><h2>Recent quiz results</h2>{{ attempt_list(attempts) }}</section>
+</div>
+{% endblock %}

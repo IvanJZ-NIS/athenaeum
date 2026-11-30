@@ -71,3 +71,14 @@ class ArchiveService:
         except Exception:
             db.rollback()
             raise
+
+    @staticmethod
+    @contextmanager
+    def atomic_edit(user_id, *archive_ids):
+        """Commit all writes together under the owned-archive locks."""
+        db = get_db()
+        # Discard any read snapshot opened by authentication or route lookups.
+        db.rollback()
+        with ArchiveService.editing(user_id, *archive_ids):
+            yield
+            db.commit()

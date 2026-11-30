@@ -1,0 +1,34 @@
+{% extends "study/base.html" %}
+{% from "study/_controls.html" import review_button, delete_control, counts_panel, source_label with context %}
+{% block title %}{{ deck.name }}{% endblock %}
+{% block study_content %}
+<header class="archive-hero" style="--folder-color: {{ archive.color }}">
+  <div><p class="archive-meta">{{ archive.name }} · Flashcard deck</p><h1>{{ deck.name }}</h1><p>{{ deck.description or '' }}</p></div>
+</header>
+{{ counts_panel(counts) }}
+{% if not archive.is_archived %}
+  <div class="study-actions">
+    {{ review_button('Review deck', deck_id=deck.deck_id) }}
+    <a href="{{ url_for('flashcards.edit_card', deck_id=deck.deck_id) }}">Create flashcard</a>
+    <a href="{{ url_for('flashcards.edit_deck', deck_id=deck.deck_id) }}">Edit deck</a>
+  </div>
+  {{ delete_control(url_for('flashcards.delete_deck', deck_id=deck.deck_id), 'Delete deck', 'This permanently removes its flashcards and review history.') }}
+{% endif %}
+<h2>Flashcards</h2>
+{% for card in cards %}
+  <article>
+    <h3>{{ card.question }}</h3>
+    <p class="archive-meta">{{ card.learning_state }}{% if card.learning_state != 'New' %} · Due {{ card.due_at.strftime('%b %d, %Y %H:%M') }} UTC{% endif %}</p>
+    <details><summary>Preview answer</summary><p class="archive-document-text">{{ card.answer }}</p>
+      {% if card.explanation %}<p class="archive-document-text">{{ card.explanation }}</p>{% endif %}
+    </details>
+    {{ source_label(card.source_snapshot) }}
+    {% if not archive.is_archived %}
+      <div class="study-actions">
+        <a href="{{ url_for('flashcards.edit_card', deck_id=deck.deck_id, card_id=card.card_id) }}">Edit flashcard</a>
+        {{ delete_control(url_for('flashcards.delete_card', deck_id=deck.deck_id, card_id=card.card_id), 'Delete flashcard', 'This also removes the card’s review history.') }}
+      </div>
+    {% endif %}
+  </article>
+{% else %}<p class="archive-empty">This deck has no flashcards yet.</p>{% endfor %}
+{% endblock %}

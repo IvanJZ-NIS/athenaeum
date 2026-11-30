@@ -17,3 +17,5 @@ class Archive:
     note_count: int
     document_count: int
     summary_count: int
+    card_count: int | None = None
+    quiz_count: int | None = None
