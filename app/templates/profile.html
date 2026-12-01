@@ -1,0 +1,55 @@
+{% extends "standalone_layout.html" %}
+{% block title %}Scholar Profile{% endblock %}
+{% block content %}
+<header class="archive-heading"><div><h1>Scholar Profile</h1><p>Manage your account and Sanctuary preferences.</p></div></header>
+{% include "_workspace_messages.html" %}
+<div class="profile-sections">
+  <section class="archive-panel">
+    <h2>Personal information</h2>
+    <form class="archive-form" method="post" action="{{ url_for('auth.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="full_name">Full name</label>
+      <input id="full_name" name="full_name" maxlength="150" autocomplete="name" value="{{ full_name or '' }}" {% if not full_name_ready %}disabled{% endif %}>
+      {% if not full_name_ready %}<p class="archive-meta">Full name becomes available after the profile database migration.</p>{% endif %}
+      <label for="display_name">Display name</label>
+      <input id="display_name" name="display_name" maxlength="100" autocomplete="nickname" value="{{ g.user.display_name }}" required>
+      <label for="username">Username</label>
+      <input id="username" name="username" minlength="3" maxlength="50" autocomplete="username" value="{{ g.user.username }}" required>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" maxlength="254" autocomplete="email" value="{{ g.user.email }}" required>
+      <label for="profile_current_password">Current password</label>
+      <input id="profile_current_password" name="current_password" type="password" maxlength="128" autocomplete="current-password" aria-describedby="profile-reauth">
+      <p id="profile-reauth" class="archive-meta">Required to change your username or email. You’ll sign in again after either change.</p>
+      <button type="submit">Save profile</button>
+    </form>
+  </section>
+  <section class="archive-panel">
+    <h2>Change password</h2>
+    <form class="archive-form" method="post" action="{{ url_for('auth.password') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="password_current">Current password</label>
+      <input id="password_current" name="current_password" type="password" required maxlength="128" autocomplete="current-password">
+      <label for="new_password">New password</label>
+      <input id="new_password" name="new_password" type="password" required minlength="15" maxlength="128" autocomplete="new-password" aria-describedby="password-requirements">
+      <p id="password-requirements" class="archive-meta">Use 15 to 128 characters. Changing your password signs you out across devices.</p>
+      <label for="confirm_password">Confirm new password</label>
+      <input id="confirm_password" name="confirm_password" type="password" required minlength="15" maxlength="128" autocomplete="new-password">
+      <button type="submit">Change password</button>
+    </form>
+  </section>
+  <section id="preferences" class="archive-panel">
+    <h2>Preferences</h2>
+    <ul>
+      <li><a href="{{ url_for('study.index', _anchor='timezone') }}">Planner timezone</a></li>
+      <li><a href="{{ url_for('archives.labels') }}">Archive classifications</a></li>
+      <li><a href="{{ url_for('news.sources') }}">Agora sources and bookmarks</a></li>
+      <li><a href="{{ url_for('support.index') }}">Correspondence</a></li>
+    </ul>
+    <h3>Remembered devices</h3>
+    <form method="post" action="{{ url_for('auth.forget_devices') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Revoke remembered devices</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% if g.user and g.user.is_learner %}
+<details class="sanctuary-account">
+  <summary aria-label="Account menu for {{ g.user.display_name }}">
+    <span>{{ g.user.display_name }}</span>
+    <span class="profile-initial" aria-hidden="true">{{ g.user.display_name[0]|upper }}</span>
+  </summary>
+  <div class="profile-dropdown">
+    <a href="{{ url_for('auth.profile') }}">My Profile</a>
+    <a href="{{ url_for('auth.profile') }}#preferences">Preferences</a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Log out</button>
+    </form>
+  </div>
+</details>
+{% endif %}

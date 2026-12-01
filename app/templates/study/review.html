@@ -1,7 +1,13 @@
 {% extends "study/base.html" %}
 {% block title %}Flashcard review{% endblock %}
 {% block study_content %}
-<nav aria-label="Review navigation"><a href="{{ url_for('dialectics.index') }}">Daily Recollection</a></nav>
+<nav aria-label="Review navigation">
+  {% if review_archive_id %}
+    <a href="{{ url_for('archives.detail', archive_id=review_archive_id, section='flashcards') }}">Archive flashcards</a>
+  {% else %}
+    <a href="{{ url_for('archives.index', _anchor='daily-recollection') }}">Daily Recollection</a>
+  {% endif %}
+</nav>
 {% if card %}
   <header class="study-review-heading">
     <h1>Flashcard review</h1>

@@ -1,0 +1,23 @@
+{% set group = request.blueprint %}
+<aside class="sanctuary-bookmark" aria-label="Athenaeum navigation">
+  <div class="bookmark-ribbon">
+    <span class="bookmark-eyelet" aria-hidden="true"></span>
+    {% include "components/athenaeum_logo.html" %}
+    <nav aria-label="Learner workspace">
+      {% set archive_area = group in ('archives','notes','materials','subjects','flashcards','quizzes','dialectics','study_generation') %}
+      {% for endpoint, label, mark, active in [
+        ('main.dashboard','Sanctuary Desk','▦',group == 'main'),
+        ('archives.index','The Archive','▰',archive_area),
+        ('study.index','Study Contemplation Tracker','◷',group in ('study','calendar','tasks'))] %}
+        <a href="{{ url_for(endpoint) }}"{% if active %} aria-current="{{ 'page' if request.endpoint == endpoint else 'location' }}"{% endif %}>
+          <span class="bookmark-mark" aria-hidden="true">{{ mark }}</span>{{ label }}
+        </a>
+      {% endfor %}
+    </nav>
+    <figure class="bookmark-slate">
+      <img src="{{ url_for('static', filename='portraits/marcus-aurelius.jpg') }}" alt="" loading="lazy">
+      <figcaption><em>Reflection &amp; Reason</em><a href="https://commons.wikimedia.org/wiki/File:Antoninus_Marcus_Aurelius.jpg">Marcus Aurelius · CC0</a></figcaption>
+    </figure>
+    <div class="bookmark-footer" aria-hidden="true"><span>Autonomous Scholar</span><span>❧</span></div>
+  </div>
+</aside>

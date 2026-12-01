@@ -1,0 +1,13 @@
+{% set reflection = panel_quote(reflection_theme) %}
+{% if reflection %}
+<aside class="philosophical-panel" aria-labelledby="reflection-heading">
+  <p class="sanctuary-kicker">Reflection</p>
+  <h2 id="reflection-heading">{{ 'The pursuit of knowledge' if reflection_theme == 'archive' else 'Time and attention' }}</h2>
+  <figure>
+    <img src="{{ url_for('static', filename=reflection.portrait_path) }}" alt="Engraving of {{ reflection.philosopher_name }}" loading="lazy">
+    <figcaption><a href="{{ reflection.image_url }}">{{ reflection.image_attribution }}</a> <a href="{{ reflection.image_license_url }}">{{ reflection.image_license }}</a></figcaption>
+  </figure>
+  <blockquote>“{{ reflection.quote_text }}”</blockquote>
+  <p>{{ reflection.philosopher_name }} · <a href="{{ reflection.source_url }}">{{ reflection.source_work }}, {{ reflection.source_reference }}</a><br>Translated by {{ reflection.translator }}</p>
+</aside>
+{% endif %}

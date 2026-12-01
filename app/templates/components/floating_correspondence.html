@@ -1,0 +1,5 @@
+{% if g.user and g.user.is_learner %}
+<a class="floating-correspondence" href="{{ url_for('support.index') }}" aria-label="Correspondence and support" title="Correspondence">
+  <span aria-hidden="true">✉</span>
+</a>
+{% endif %}

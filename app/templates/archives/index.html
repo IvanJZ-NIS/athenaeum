@@ -49,4 +49,12 @@
       <p class="archive-empty">{{ 'No folders match your search.' if search else ('No archived folders.' if archived else 'Create an archive to start collecting documents and folios.') }}</p>
     {% endfor %}
   </div>
+  {% if recall_ready %}
+    {% with counts=recollection.counts, decks=recollection.decks, quizzes=recollection.quizzes,
+            recent_reviews=recollection.recent_reviews, upcoming=recollection.upcoming, attempts=recollection.attempts %}
+      {% include "components/archive_recollection.html" %}
+    {% endwith %}
+  {% else %}
+    <section id="daily-recollection"><h2>Daily Recollection</h2><p>Apply the Active Recall migrations to enable review.</p></section>
+  {% endif %}
 {% endblock %}

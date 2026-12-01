@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body_class %}sanctuary{% endblock %}
+{% block shell %}
+<a class="sanctuary-skip" href="#workspace-content">Skip to workspace</a>
+{% include "components/bookmark_banner.html" %}
+<div class="sanctuary-page">
+  <header class="sanctuary-header">
+    <span class="sanctuary-kicker">Athenaeum · Personal Sanctuary</span>
+    {% include "components/profile_menu.html" %}
+  </header>
+  {% set reflection_theme = 'archive' if request.endpoint in ('archives.index','archives.detail') else 'study' if request.endpoint == 'study.index' else '' %}
+  <main id="workspace-content" class="sanctuary-main {% block main_class %}{% endblock %}" tabindex="-1">
+    {% if reflection_theme %}<div class="sanctuary-split"><div class="sanctuary-primary">{% endif %}
+    {% block content %}{% endblock %}
+    {% if reflection_theme %}</div>{% include "components/philosophical_panel.html" %}</div>{% endif %}
+  </main>
+</div>
+{% include "components/floating_correspondence.html" %}
+{% endblock %}

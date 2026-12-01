@@ -1,4 +1,4 @@
-{% extends "workspace.html" %}
+{% extends "standalone_layout.html" if request.endpoint in ("dialectics.review","quizzes.take","quizzes.preview") else "workspace.html" %}
 {% block content %}
   {% include "archives/_breadcrumbs.html" %}
   {% include "_workspace_messages.html" %}
