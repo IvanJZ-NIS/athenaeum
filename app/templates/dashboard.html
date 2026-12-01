@@ -1,6 +1,7 @@
 {% extends "sanctuary_layout.html" %}
 {% block title %}Sanctuary Desk{% endblock %}
 {% block head %}
+  {{ super() }}
   <link rel="stylesheet" href="{{ url_for('static', filename='desk.css') }}">
   <script src="{{ url_for('static', filename='desk.js') }}" defer></script>
 {% endblock %}

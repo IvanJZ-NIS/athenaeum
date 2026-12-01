@@ -1,14 +1,20 @@
 {% extends "base.html" %}
 {% block body_class %}sanctuary{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bookmark_animations.css') }}">
+{% endblock %}
 {% block shell %}
 <a class="sanctuary-skip" href="#workspace-content">Skip to workspace</a>
 {% include "components/bookmark_banner.html" %}
 <div class="sanctuary-page">
   <header class="sanctuary-header">
     <span class="sanctuary-kicker">Athenaeum · Personal Sanctuary</span>
-    {% include "components/profile_menu.html" %}
+    <div class="theme-header-actions">
+      {% include "components/theme_candle.html" %}
+      {% include "components/profile_menu.html" %}
+    </div>
   </header>
-  {% set reflection_theme = 'archive' if request.endpoint in ('archives.index','archives.detail') else 'study' if request.endpoint == 'study.index' else '' %}
+  {% set reflection_theme = 'archive' if request.endpoint in ('archives.index','archives.detail') else 'study' if request.endpoint in ('study.index','study.start') else '' %}
   <main id="workspace-content" class="sanctuary-main {% block main_class %}{% endblock %}" tabindex="-1">
     {% if reflection_theme %}<div class="sanctuary-split"><div class="sanctuary-primary">{% endif %}
     {% block content %}{% endblock %}

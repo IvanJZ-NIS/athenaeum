@@ -16,3 +16,4 @@ class PhilosophicalQuote:
     image_license: str
     image_license_url: str
     is_active: bool = True
+    theme: str = "wisdom"

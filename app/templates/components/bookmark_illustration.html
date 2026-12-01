@@ -1,0 +1,29 @@
+<svg class="bookmark-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  {% if illustration == 'temple' %}
+    <g class="temple-sun" stroke="var(--icon-gold)" stroke-width="1.7" stroke-linecap="round">
+      <circle cx="32" cy="22" r="9" fill="var(--icon-gold)"/>
+      <path d="M32 8V4m13 9 4-3m-30 3-4-3m36 13h4m-42 0H9" fill="none"/>
+    </g>
+    <path d="m10 32 22-13 22 13v5H10z" fill="var(--icon-olive)" stroke="var(--icon-line)" stroke-width="1.4"/>
+    <path d="m18 32 14-8 14 8z" fill="var(--icon-gold)" opacity=".8"/>
+    <path class="temple-pillars" d="M15 37h6v15h-6zm14 0h6v15h-6zm14 0h6v15h-6z" fill="var(--icon-paper)" stroke="var(--icon-line)" stroke-width="1.3"/>
+    <path d="M11 52h42v4H11zm-4 4h50v4H7z" fill="var(--icon-olive)" stroke="var(--icon-line)" stroke-width="1.4"/>
+  {% elif illustration == 'book' %}
+    <path d="M22 15h23q5 0 5 5v34H20q-5-1-5-7V21q0-6 7-6z" fill="var(--icon-leather)" stroke="var(--icon-line)" stroke-width="1.5"/>
+    <path d="M21 17h26v34H21q-5 0-5-5V22q0-5 5-5z" fill="var(--icon-paper)" stroke="var(--icon-gold)" stroke-width="1.3"/>
+    <path d="M23 23h19m-19 5h16m-16 5h19m-19 5h14m-14 5h17m-19 5h26" stroke="#946f47" stroke-width="1.15" stroke-linecap="round"/>
+    <g class="book-cover">
+      <path d="M20 12h28v35H20q-5 0-5 4V17q0-5 5-5z" fill="var(--icon-leather)" stroke="var(--icon-line)" stroke-width="1.5"/>
+      <path d="M21 13v34m-5-25h5m-5 17h5m4-22h19v25H25z" fill="none" stroke="var(--icon-gold)" stroke-width="1.3"/>
+      <path d="m34.5 23 4 6-4 6-4-6z" fill="var(--icon-gold)"/>
+    </g>
+  {% else %}
+    <g class="hourglass">
+      <path d="M21 13c0 11 2 13 11 19-9 6-11 8-11 19h22c0-11-2-13-11-19 9-6 11-8 11-19z" fill="var(--icon-paper)" stroke="var(--icon-line)" stroke-width="1.5"/>
+      <path d="M24 22h16q-3 5-8 8-5-3-8-8zm0 26 8-7 8 7z" fill="var(--icon-gold)"/>
+      <path class="hourglass-sand" d="M32 31v10" stroke="var(--icon-gold)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 3"/>
+      <path d="M16 9h32v5H16zm0 41h32v5H16z" fill="var(--icon-olive)" stroke="var(--icon-line)" stroke-width="1.5"/>
+      <path d="M19 11h26m-26 41h26" stroke="var(--icon-gold)" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  {% endif %}
+</svg>

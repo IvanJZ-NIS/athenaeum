@@ -8,6 +8,7 @@ from app.repositories.quiz_repository import QuizRepository as Quizzes
 from app.repositories.study_repository import study_ready, utc_now
 from app.repositories.material_repository import MaterialRepository
 from app.repositories.note_repository import NoteRepository
+from app.repositories.quote_repository import curated_quotes
 from app.repositories.subject_repository import SubjectRepository
 from app.repositories.summary_repository import SummaryRepository
 from app.routes.archive_access import archive_access, owned_archive
@@ -17,6 +18,7 @@ from app.routes.study import archive_tracker
 from app.routes.subjects import labels_page
 from app.services.archive_service import ArchiveService
 from app.services.planner_time import DEFAULT_ZONE, optional_id, zone_for
+from app.services.quote_service import QuoteService
 from app.utils.decorators import learner_required
 
 
@@ -26,6 +28,10 @@ SECTIONS = {
     "summaries": "Summaries", "flashcards": "Flashcards", "quizzes": "Quizzes",
     "study": "Study", "planner": "Planner",
 }
+
+
+def archive_reflection(zone_name):
+    return QuoteService.select_daily_quote(curated_quotes(), zone_name, theme="knowledge")
 
 
 @archives_bp.get("/")
@@ -47,11 +53,14 @@ def index():
     folders = ArchiveRepository.find_all(user_id, archived=archived, search=search,
                                          include_study=recall_ready, label_id=label_id)
     tags = ClassificationRepository.archives(user_id, [folder.archive_id for folder in folders]) if ready else {}
-    study_seconds = StudySessionRepository.archive_totals(user_id) if planner_ready() else {}
+    tracker_ready = planner_ready()
+    study_seconds = StudySessionRepository.archive_totals(user_id) if tracker_ready else {}
+    zone_name = (StudySessionRepository.timezone(user_id) if tracker_ready else None) or DEFAULT_ZONE
     return render_template("archives/index.html", archives=folders, archived=archived, search=search,
                            classifications=SubjectRepository.find_all(user_id, include_archived=True) if ready else [],
                            tags=tags, label_id=label_id, study_seconds=study_seconds, recall_ready=recall_ready,
-                           recollection=recollection_context(user_id) if recall_ready else {})
+                           recollection=recollection_context(user_id) if recall_ready else {},
+                           reflection=archive_reflection(zone_name))
 
 
 @archives_bp.get("/labels")
@@ -70,7 +79,9 @@ def detail(archive_id, section):
     user_id = g.user.user_id
     ready = classifications_ready()
     tags = ClassificationRepository.archives(user_id, [archive_id]).get(archive_id, []) if ready else []
-    context = {"recall_ready": study_ready(), "tags": tags}
+    tracker_ready = planner_ready()
+    zone_name = (StudySessionRepository.timezone(user_id) if tracker_ready else None) or DEFAULT_ZONE
+    context = {"recall_ready": study_ready(), "tags": tags, "reflection": archive_reflection(zone_name)}
     if section == "overview":
         context["recent"] = ArchiveRepository.recent_content(user_id, archive_id=archive_id)
         if context["recall_ready"] and not archive.is_archived:
@@ -90,11 +101,10 @@ def detail(archive_id, section):
     elif section == "summaries":
         context["summaries"] = SummaryRepository.find_all(user_id, archive_id)
     elif section in ("study", "planner"):
-        tracker_ready = planner_ready()
         context["tracker_ready"] = tracker_ready
         context["archive_planner_ready"] = tracker_ready and planner_links_ready()
         if tracker_ready and (section == "study" or context["archive_planner_ready"]):
-            zone = zone_for(StudySessionRepository.timezone(user_id) or DEFAULT_ZONE)
+            zone = zone_for(zone_name)
             context.update(archive_tracker(archive, zone, tags) if section == "study" else planner_context(zone, archive))
     return render_template("archives/detail.html", archive=archive, sections=SECTIONS, section=section, **context)
 

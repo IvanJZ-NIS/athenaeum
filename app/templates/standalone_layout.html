@@ -3,7 +3,10 @@
 {% block shell %}
 <header class="standalone-header">
   {% include "components/athenaeum_logo.html" %}
-  <a class="archive-button" href="{{ url_for('main.dashboard') }}">Return to Sanctuary Desk</a>
+  <div class="theme-header-actions">
+    {% include "components/theme_candle.html" %}
+    <a class="archive-button" href="{{ url_for('main.dashboard') }}">Return to Sanctuary Desk</a>
+  </div>
 </header>
 <main id="workspace-content">
   {% block content %}{% endblock %}

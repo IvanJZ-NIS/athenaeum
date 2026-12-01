@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Athenaeum{% endblock %} | Athenaeum</title>
+  {% block theme %}{% include "components/theme_assets.html" %}{% endblock %}
   {% block styles %}
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Literata:ital,wght@0,400;0,600;1,400&amp;family=Playfair+Display:wght@600;700&amp;display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">

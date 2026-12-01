@@ -1,21 +1,21 @@
 :root {
-  --paper: #fdf8f5;
-  --stone: #f1ede9;
-  --ink: #1c1b1a;
-  --terracotta: #5e2819;
-  --gold: #674a13;
+  --paper: var(--theme-background,#fdf8f5);
+  --stone: var(--theme-surface,#f1ede9);
+  --ink: var(--theme-ink,#1c1b1a);
+  --terracotta: var(--theme-link,#5e2819);
+  --gold: var(--theme-gold,#674a13);
   --serif: "Playfair Display", Georgia, serif;
   --ui: Inter, system-ui, sans-serif;
 }
 
 .desk-greeting { display: grid; gap: .35rem; margin-bottom: 1.4rem; }
 .desk-greeting h1 { margin: 0; border: 0; padding: 0; font-size: clamp(2.1rem, 4.5vw, 3.9rem); font-weight: 600; line-height: 1.13; }
-.desk-greeting time { color: #595149; font: .85rem var(--ui); }
+.desk-greeting time { color: var(--theme-muted,#595149); font: .85rem var(--ui); }
 .desk-label { margin: 0; color: var(--gold); font: 600 .72rem/1.5 var(--ui); letter-spacing: .12em; text-transform: uppercase; }
-.desk-philosophy { display: grid; grid-template-columns: minmax(0,1fr) minmax(7.5rem,12.5rem); align-items: center; gap: clamp(.9rem, 4vw, 3rem); padding: clamp(1rem,3.3vw,2.2rem); background: #f2e9dd; border-top: 2px solid #927546; }
+.desk-philosophy { display: grid; grid-template-columns: minmax(0,1fr) minmax(7.5rem,12.5rem); align-items: center; gap: clamp(.9rem, 4vw, 3rem); padding: clamp(1rem,3.3vw,2.2rem); background: var(--theme-raised,#f2e9dd); border-top: 2px solid var(--theme-gold,#927546); }
 .desk-philosophy figure { margin: 0; }
-.desk-philosophy blockquote { margin: .65rem 0; max-width: 36ch; font: 600 clamp(1.35rem,3.4vw,2.75rem)/1.3 var(--serif); color: #38271f; overflow-wrap: anywhere; }
-.desk-philosophy figcaption { color: #5b5046; font: .77rem/1.55 var(--ui); }
+.desk-philosophy blockquote { margin: .65rem 0; max-width: 36ch; font: 600 clamp(1.35rem,3.4vw,2.75rem)/1.3 var(--serif); color: var(--theme-ink,#38271f); overflow-wrap: anywhere; }
+.desk-philosophy figcaption { color: var(--theme-muted,#5b5046); font: .77rem/1.55 var(--ui); }
 .desk-portrait img { display: block; width: 100%; height: clamp(9rem, 18vw, 15rem); object-fit: cover; object-position: center 30%; }
 .desk-portrait figcaption { margin-top: .35rem; font-size: .68rem; }
 .desk-pulse { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.5rem; border-bottom: 1px solid var(--rule); padding: .75rem 0; font: .8rem/1.6 var(--ui); overflow-wrap: anywhere; }
@@ -27,7 +27,7 @@
 .desk-main h2 { font-size: clamp(1.35rem,2.5vw,1.9rem); }
 .desk-main h2.desk-label { font-size: .72rem; }
 .desk-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }
-.desk-heading > a, .desk-meta { color: #5d534a; font: .77rem/1.55 var(--ui); }
+.desk-heading > a, .desk-meta { color: var(--theme-muted,#5d534a); font: .77rem/1.55 var(--ui); }
 .desk-heading > a { color: var(--terracotta); }
 .desk-feed-controls { display: flex; gap: .55rem .75rem; flex-wrap: wrap; align-items: center; }
 .desk-feed-controls form, .heat-filters { display: flex; gap: .4rem .55rem; flex-wrap: wrap; align-items: center; }
@@ -45,7 +45,7 @@
 .desk-obligations > li, .desk-links > li { border-bottom: 1px solid var(--rule); padding: .45rem 0; overflow-wrap: anywhere; }
 .desk-obligations form { margin-top: .35rem; }
 .desk-obligations button { padding: .2rem .4rem; background: transparent; color: var(--terracotta); }
-.desk-overdue { color: #7c3023; }
+.desk-overdue { color: var(--theme-danger,#7c3023); }
 .desk-planner .planner-calendar { margin: .75rem 0; }
 .desk-planner .planner-calendar h2 { font-size: 1.2rem; }
 .desk-planner .planner-calendar nav { margin: 0 0 .5rem; font-size: .72rem; gap: .25rem .6rem; }
@@ -58,16 +58,16 @@
 .heat-chart { display: grid; grid-auto-columns: 14px; grid-template-columns: 2.05rem; grid-auto-flow: column; gap: 3px; width: max-content; }
 .heat-week, .heat-weekdays { display: grid; grid-template-rows: 1rem repeat(7,14px); gap: 3px; }
 .heat-weekdays { position: sticky; left: 0; z-index: 1; background: var(--paper); }
-.heat-weekdays, .heat-month { font: .62rem/1.6 var(--ui); color: #514a42; }
+.heat-weekdays, .heat-month { font: .62rem/1.6 var(--ui); color: var(--theme-muted,#514a42); }
 .heat-cell, .heat-blank { display: block; inline-size: 14px; block-size: 14px; border-radius: 2px; }
-.heat-cell { border: 1px solid #332c1a24; }
+.heat-cell { border: 1px solid var(--theme-border,#332c1a24); }
 .heat-cell[aria-current] { outline: 2px solid var(--terracotta); outline-offset: 0; }
 .heat-cell:focus-visible { outline-color: var(--ink); outline-offset: 1px; }
-.heat-0 { background: #e9e2da; }
-.heat-1 { background: #d6ddc4; }
-.heat-2 { background: #a9b98a; }
-.heat-3 { background: #788b57; }
-.heat-4 { background: #495b35; }
+.heat-0 { background: var(--theme-heat-0,#e9e2da); }
+.heat-1 { background: var(--theme-heat-1,#d6ddc4); }
+.heat-2 { background: var(--theme-heat-2,#a9b98a); }
+.heat-3 { background: var(--theme-heat-3,#788b57); }
+.heat-4 { background: var(--theme-heat-4,#495b35); }
 .heat-legend { display: flex; flex-wrap: wrap; gap: .4rem .75rem; margin-block: .5rem .9rem; font: .7rem/1.5 var(--ui); }
 .heat-legend span { display: inline-flex; align-items: center; gap: .25rem; }
 .heat-detail { padding: .8rem; background: var(--stone); border-left: 2px solid var(--olive); }

@@ -2,9 +2,10 @@
 
 Athenaeum is a philosophy-inspired workspace for independent learners. It brings learning subjects, personal tasks, deadlines, and correspondence into one Flask application.
 
-## Day 1–7.5 features
+## Day 1–7.6 features
 
 - **Sanctuary Desk** combines Philosophy of the Day, The Agora, the study activity heatmap, the embedded Planner, obligations, reminders, and active study status.
+- **Lumen and Noctis** are candle-controlled learner themes. The Desk, Archive, and Study Tracker each show a themed daily quotation and its matching portrait. [Themes and quote sources](docs/LUMEN_NOCTIS.md)
 - **The Agora** lets learners follow approved science and programming publishers or save personal website bookmarks. News is cached on explicit refresh.
 - **The Archive** organizes private PDFs, folios, summaries, flashcards, and quizzes in customizable folders with reusable classifications. Each folder has Study and Planner sections.
 - **Daily Recollection** in The Archive brings due cards, decks, review history, and quizzes together across active archives. Learners can author material manually or approve local extractive drafts.

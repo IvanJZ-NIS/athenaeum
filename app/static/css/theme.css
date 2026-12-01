@@ -1,0 +1,81 @@
+/* Lumen uses the existing component colors. Noctis supplies their dark equivalents. */
+:root[data-theme="noctis"] {
+  color-scheme:dark;
+  --theme-background:#211d19;
+  --theme-surface:#302820;
+  --theme-raised:#3b3229;
+  --theme-selected:#414632;
+  --theme-ink:#e9dcc3;
+  --theme-muted:#baad99;
+  --theme-link:#e1a58a;
+  --theme-action:#b8795d;
+  --theme-on-action:#21170f;
+  --theme-sage:#aab491;
+  --theme-gold:#d0ae70;
+  --theme-border:#675747;
+  --theme-field-border:#93816a;
+  --theme-shadow:#100b08aa;
+  --theme-bookmark:linear-gradient(165deg,#394135,#30372e 52%,#262e25);
+  --theme-stitch:#818c72;
+  --theme-bookmark-face:#34392e;
+  --theme-bookmark-hover:#444b39;
+  --theme-brand-mat:#e1e8de;
+  --theme-danger:#f0a492;
+  --theme-heat-0:#352d26;
+  --theme-heat-1:#535c43;
+  --theme-heat-2:#727f56;
+  --theme-heat-3:#97a876;
+  --theme-heat-4:#bccb9c;
+}
+
+[data-theme="noctis"] ::selection { background:#765644; color:#fff2d9; }
+[data-theme="noctis"] .sanctuary-brand img {
+  background:var(--theme-brand-mat);
+  border-radius:.25rem;
+}
+[data-theme="noctis"] .subject-color {
+  color:var(--theme-ink);
+  border-inline-start:.2rem solid var(--subject-color);
+  padding-inline-start:.5rem;
+}
+[data-theme="noctis"] :is(.planner-dots,.planner-key) i {
+  outline:1px solid color-mix(in srgb,var(--entry-color),var(--theme-ink) 58%);
+}
+[data-theme="noctis"] .error { color:var(--theme-danger); }
+[data-theme="noctis"] .success { color:var(--theme-sage); }
+
+/* The original sign-in page uses Tailwind utilities and keeps its own layout. */
+[data-theme="noctis"] .login-page,
+[data-theme="noctis"] .login-page main { background:var(--theme-background); color:var(--theme-ink); }
+[data-theme="noctis"] .login-page .bg-surface-container-lowest { background:var(--theme-surface); color:var(--theme-ink); }
+[data-theme="noctis"] .login-page .bg-gradient-to-b { background:linear-gradient(var(--theme-raised),var(--theme-background)); }
+[data-theme="noctis"] .login-page :is([class*="border-[#"],.bg-surface-container-lowest) { border-color:var(--theme-border); }
+[data-theme="noctis"] .login-page :is(.text-on-surface,[class*="text-[#"]) { color:var(--theme-ink); }
+[data-theme="noctis"] .login-page :is(.text-primary-container,a:hover) { color:var(--theme-link); }
+[data-theme="noctis"] .login-page [class*="text-on-surface-variant"],
+[data-theme="noctis"] .login-page [class*="text-primary-container/"] { color:var(--theme-muted); }
+[data-theme="noctis"] .login-page :is([class*="bg-[#F7F3EF]"],[class*="bg-[#FAF7F4]"]) { background:var(--theme-raised); }
+[data-theme="noctis"] .login-page :is(input:not([type="checkbox"]),input:focus) {
+  background-color:var(--theme-background);
+  color:var(--theme-ink);
+  border-color:var(--theme-field-border);
+}
+[data-theme="noctis"] .login-page input::placeholder { color:var(--theme-muted); }
+[data-theme="noctis"] .login-page :is(input,button,a):focus-visible { outline:2px solid var(--theme-gold); outline-offset:2px; }
+[data-theme="noctis"] .login-page button[type="submit"] { background:var(--theme-action); color:var(--theme-on-action); }
+[data-theme="noctis"] .login-page button[type="submit"]:hover { background:var(--theme-link); }
+[data-theme="noctis"] .login-page .bg-red-50 { background:var(--theme-raised); color:var(--theme-danger); border-color:var(--theme-border); }
+[data-theme="noctis"] .login-page .bg-green-50 { background:var(--theme-raised); color:var(--theme-sage); border-color:var(--theme-border); }
+[data-theme="noctis"] .login-page img.mix-blend-multiply {
+  mix-blend-mode:normal;
+  background:radial-gradient(ellipse,#ead9bc 25%,#d3bb94 90%);
+  border-radius:.4rem;
+  outline:1px solid var(--theme-gold);
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  [data-theme-changing] :is(body,.login-page main,.sanctuary-header,.standalone-header,.philosophical-panel,.desk-philosophy) {
+    transition:background-color 300ms ease,color 300ms ease,border-color 300ms ease;
+  }
+}

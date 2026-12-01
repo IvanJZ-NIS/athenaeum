@@ -1,0 +1,43 @@
+.theme-header-actions { display:flex; align-items:center; gap:clamp(.45rem,2vw,1rem); margin-inline-start:auto; min-width:0; }
+.theme-candle[hidden] { display:none; }
+.theme-candle {
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  gap:.15rem;
+  min-height:2.75rem;
+  padding:.04rem .4rem .04rem .2rem;
+  border:1px solid transparent;
+  border-radius:.3rem;
+  background:transparent;
+  color:var(--theme-gold,#674a13);
+  font:600 .73rem/1 Inter,sans-serif;
+}
+.theme-candle:hover { background:var(--theme-selected,#f1eade); border-color:var(--rule,#ded5c9); }
+.theme-candle:focus-visible { outline:2px solid var(--theme-gold,#674a13); outline-offset:2px; }
+.theme-candle svg { width:2.1rem; height:2.5rem; overflow:visible; }
+.candle-halo { opacity:.2; transition:opacity 300ms ease; }
+.candle-smoke,.candle-ember { opacity:0; }
+.candle-smoke { color:var(--theme-muted,#594d45); }
+.candle-flame { transform-origin:21px 22px; animation:candle-flicker 3s ease-in-out infinite; }
+.theme-candle:hover .candle-flame { animation-duration:1.6s; }
+[data-theme="noctis"] :is(.candle-halo,.candle-flame) { opacity:0; }
+[data-theme="noctis"] .candle-flame { animation:none; }
+[data-theme="noctis"] .theme-candle:hover .candle-ember { opacity:.8; }
+[data-extinguishing] .candle-smoke { animation:candle-smoke 850ms ease-out both; }
+[data-theme="lumen"][data-theme-changing] .candle-flame { animation:candle-ignite 360ms ease-out, candle-flicker 3s 360ms ease-in-out infinite; }
+[data-theme="lumen"][data-theme-changing] .theme-candle:hover .candle-flame { animation-duration:360ms,1.6s; }
+@keyframes candle-flicker { 0%,100% { transform:scale(1); } 45% { transform:rotate(4deg) scale(.94,1.04); } 70% { transform:rotate(-3deg) scale(1,.96); } }
+@keyframes candle-ignite { from { opacity:0; transform:scale(.15); } to { opacity:1; transform:scale(1); } }
+@keyframes candle-smoke { 0% { opacity:0; transform:translateY(4px); } 25% { opacity:.8; } 100% { opacity:0; transform:translateY(-7px) translateX(2px); } }
+@media (max-width:25rem) {
+  .theme-candle { flex-direction:column; padding-inline:.22rem; gap:0; font-size:.6rem; }
+  .theme-candle svg { height:2rem; }
+  .standalone-header:has(.theme-candle) { flex-wrap:wrap; }
+  .sanctuary-header:has(.theme-candle) { gap:.55rem; }
+  .sanctuary-header .sanctuary-kicker { max-width:43%; }
+  .sanctuary-account summary > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .theme-candle *, [data-theme="lumen"][data-theme-changing] .candle-flame { animation:none !important; transition:none; }
+}

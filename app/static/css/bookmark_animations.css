@@ -1,0 +1,62 @@
+.bookmark-ribbon nav { gap:.65rem; }
+.bookmark-ribbon nav a {
+  min-height:6.65rem;
+  gap:.65rem;
+  padding:.75rem;
+  font-size:.97rem;
+  line-height:1.27;
+  box-shadow:inset 0 1px var(--theme-stitch,#ffffffb5),0 2px 4px var(--theme-shadow,#3c493932);
+}
+.bookmark-ribbon nav a[aria-current] { border-inline-start:3px solid var(--theme-gold,#96754a); }
+.bookmark-ribbon nav a:focus-visible { outline:2px solid var(--theme-gold,#674a13); outline-offset:2px; }
+.bookmark-icon {
+  --icon-paper:#f0dfb4;
+  --icon-gold:#bc9051;
+  --icon-leather:#884d38;
+  --icon-olive:#687353;
+  --icon-line:#47372b;
+  inline-size:3.85rem;
+  block-size:3.85rem;
+  flex:none;
+  overflow:visible;
+}
+[data-theme="noctis"] .bookmark-icon { --icon-olive:#87916a; --icon-gold:#dfb875; --icon-line:#2a2017; }
+.temple-sun { opacity:.48; transform:translateY(5px); }
+.book-cover { transform-origin:16px 30px; }
+.hourglass { transform-origin:32px 32px; }
+.hourglass-sand { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  .bookmark-ribbon nav a { transition:transform 190ms ease,box-shadow 190ms ease,background-color 190ms ease; }
+  .temple-sun { transition:opacity 430ms ease,transform 460ms ease; }
+  .temple-pillars { transition:fill 430ms ease; }
+  .book-cover { transition:transform 520ms cubic-bezier(.22,.7,.25,1); }
+  .hourglass { transition:transform 530ms ease; }
+  .bookmark-ribbon nav a:focus-visible { transform:translateY(-2px); }
+  .bookmark-ribbon nav a:focus-visible .temple-sun { opacity:1; transform:translateY(-2px); }
+  .bookmark-ribbon nav a:focus-visible .temple-pillars { fill:#ffe5a8; }
+  .bookmark-ribbon nav a:focus-visible .book-cover { transform:perspective(80px) rotateY(-125deg); }
+  .bookmark-ribbon nav a:focus-visible .hourglass { transform:rotate(14deg); }
+  .bookmark-ribbon nav a:focus-visible .hourglass-sand { animation:sand-fall 580ms 100ms ease-out; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .bookmark-ribbon nav a:hover { transform:translateY(-2px); box-shadow:0 5px 8px var(--theme-shadow,#3c493932); }
+  .bookmark-ribbon nav a:hover .temple-sun { opacity:1; transform:translateY(-2px); }
+  .bookmark-ribbon nav a:hover .temple-pillars { fill:#ffe5a8; }
+  .bookmark-ribbon nav a:hover .book-cover { transform:perspective(80px) rotateY(-125deg); }
+  .bookmark-ribbon nav a:hover .hourglass { transform:rotate(14deg); }
+  .bookmark-ribbon nav a:hover .hourglass-sand { animation:sand-fall 580ms 100ms ease-out; }
+}
+@keyframes sand-fall {
+  15%,70% { opacity:1; }
+  to { stroke-dashoffset:-9; opacity:0; }
+}
+@media (max-width:54.99rem) {
+  .bookmark-ribbon nav { gap:.35rem; }
+  .bookmark-ribbon nav a { flex-direction:column; justify-content:center; min-height:6.15rem; padding:.35rem .18rem; gap:.25rem; font-size:.75rem; text-align:center; }
+  .bookmark-icon { inline-size:2.65rem; block-size:2.65rem; }
+  .bookmark-ribbon nav a[aria-current] { border-inline-start-width:1px; border-block-end:3px solid var(--theme-gold,#96754a); }
+}
+@media (max-width:24rem) {
+  .bookmark-ribbon nav a { font-size:.72rem; }
+  .bookmark-icon { inline-size:2.3rem; block-size:2.3rem; }
+}

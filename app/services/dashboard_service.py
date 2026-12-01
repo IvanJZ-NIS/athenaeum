@@ -32,7 +32,7 @@ class DashboardService:
         end = today + timedelta(days=14)
         context = {
             "today": today, "zone": zone, "params": filters, "periods": PERIODS,
-            "quote": QuoteService.select_daily_quote(curated_quotes(), today=today),
+            "quote": QuoteService.select_daily_quote(curated_quotes(), today=today, theme="wisdom"),
             "planner_available": planner_available,
             "outstanding": TaskRepository.outstanding(user_id, today, end),
             "archive_names": {}, "recall": None, "active_session": None,

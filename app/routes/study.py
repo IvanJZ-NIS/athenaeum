@@ -1,6 +1,8 @@
 from datetime import timedelta
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from app.repositories.quote_repository import curated_quotes
+from app.services.quote_service import QuoteService
 
 from app.models.study_session import clock_now
 from app.repositories.archive_repository import ArchiveRepository
@@ -53,6 +55,7 @@ def _tracker(draft=None, status=200):
     today = local_time(now, zone).date()
     days = StudyAnalyticsService.daily(user_id, today - timedelta(days=6), today, zone)
     return render_template("planner/index.html", zone=zone, today=days[today],
+                           reflection=QuoteService.select_daily_quote(curated_quotes(), today=today, theme="intention"),
                            weekly=StudyAnalyticsService.summarize(days), current=current,
                            elapsed=elapsed, duration_label=duration_label,
                            recent=Sessions.recent(user_id, limit=5),
