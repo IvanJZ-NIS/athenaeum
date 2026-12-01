@@ -10,7 +10,9 @@ from flask import (
 )
 
 from app.services.auth_service import AuthService
+from app.services.profile_service import change_password, full_name_ready, profile_full_name, update_profile
 from app.services.remember_service import COOKIE_NAME, RememberService
+from app.services.session_identity import session_fingerprint
 from app.utils.decorators import learner_required
 
 
@@ -68,6 +70,7 @@ def login():
 
         session.clear()
         session["user_id"] = user.user_id
+        session["identity"] = session_fingerprint(user)
         previous = request.cookies.get(COOKIE_NAME)
         enabled = user.is_learner and request.form.get("remember") == "yes"
         token = RememberService.replace(user, previous, enabled=enabled)
@@ -98,7 +101,48 @@ def logout():
 @auth_bp.get("/settings")
 @learner_required
 def settings():
-    return render_template("settings.html"), {"Cache-Control": "private, no-store"}
+    return redirect(url_for("auth.profile", _anchor="preferences"))
+
+
+def _profile_page(status=200):
+    ready = full_name_ready()
+    return render_template("profile.html", full_name_ready=ready,
+                           full_name=profile_full_name(g.user.user_id) if ready else None), status, {
+                               "Cache-Control": "private, no-store"
+                           }
+
+
+def _sign_in_again(message):
+    session.clear()
+    flash(message, "success")
+    return RememberService.cookie(redirect(url_for("auth.login")))
+
+
+@auth_bp.route("/profile", methods=["GET", "POST"])
+@learner_required
+def profile():
+    if request.method == "POST":
+        try:
+            sensitive = update_profile(g.user, request.form)
+        except ValueError as error:
+            flash(str(error), "error")
+            return _profile_page(400)
+        if sensitive:
+            return _sign_in_again("Sign-in details updated. Please sign in again.")
+        flash("Profile updated.", "success")
+        return redirect(url_for("auth.profile"))
+    return _profile_page()
+
+
+@auth_bp.post("/profile/password")
+@learner_required
+def password():
+    try:
+        change_password(g.user, request.form)
+    except ValueError as error:
+        flash(str(error), "error")
+        return _profile_page(400)
+    return _sign_in_again("Password updated and remembered devices revoked. Please sign in again.")
 
 
 @auth_bp.post("/forget-devices")

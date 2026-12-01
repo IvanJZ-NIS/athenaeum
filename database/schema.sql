@@ -1,4 +1,4 @@
--- Athenaeum Day 7 snapshot. Run as a MySQL administrator.
+-- Athenaeum Day 7.5 snapshot. Run as a MySQL administrator.
 -- Existing tables and records are left intact. This file does not alter tables.
 CREATE DATABASE IF NOT EXISTS athenaeum
     CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     display_name VARCHAR(100) NOT NULL,
+    full_name VARCHAR(150) NULL,
     email VARCHAR(254) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('learner', 'admin') NOT NULL DEFAULT 'learner',

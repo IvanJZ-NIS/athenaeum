@@ -74,6 +74,72 @@ def login(client, credentials, *, use_email=False):
     })
 
 
+def test_profile_updates_and_revokes_old_sessions(app):
+    client, other, remembered, outsider = (app.test_client() for _ in range(4))
+    account = register(client)
+    unrelated = register(outsider)
+    login(client, account)
+    login(other, account)
+    submit(remembered, "/auth/login", {
+        "identifier": account["username"], "password": account["password"], "remember": "yes"
+    })
+    user_id = rows(app, "SELECT user_id FROM users WHERE username=%s", (account["username"],))[0]["user_id"]
+    unrelated_id = rows(app, "SELECT user_id FROM users WHERE username=%s", (unrelated["username"],))[0]["user_id"]
+
+    profile = client.get("/auth/profile")
+    assert profile.status_code == 200
+    assert profile.headers["Cache-Control"] == "private, no-store"
+    assert b"Return to Sanctuary Desk" in profile.data and b"sanctuary-bookmark" not in profile.data
+    assert b"sanctuary-bookmark" not in client.get("/support/").data
+    assert b"sanctuary-bookmark" in client.get("/archives/").data
+    details = {
+        "full_name": "Ada Scholar", "display_name": "<Ada>", "username": account["username"],
+        "email": account["email"], "user_id": unrelated_id,
+    }
+    assert client.post("/auth/profile", data=details).status_code == 400
+    assert submit(client, "/auth/profile", details).location == "/auth/profile"
+    assert b"&lt;Ada&gt;" in client.get("/auth/profile").data
+    assert rows(app, "SELECT full_name,display_name FROM users WHERE user_id=%s", (user_id,)) == [
+        {"full_name": "Ada Scholar", "display_name": "<Ada>"}
+    ]
+    assert rows(app, "SELECT full_name,display_name FROM users WHERE user_id=%s", (unrelated_id,)) == [
+        {"full_name": None, "display_name": "Test Learner"}
+    ]
+    assert other.get("/auth/profile").status_code == 200
+
+    edited = {**details, "username": f"updated_{uuid4().hex}", "email": f"{uuid4().hex}@example.com"}
+    assert submit(client, "/auth/profile", edited).status_code == 400
+    for duplicate in ({"email": unrelated["email"]}, {"username": unrelated["username"]}):
+        response = submit(client, "/auth/profile", {**edited, **duplicate, "current_password": account["password"]})
+        assert response.status_code == 400 and b"already registered" in response.data
+    assert submit(client, "/auth/profile", {**edited, "current_password": account["password"]}).location == "/auth/login"
+    assert other.get("/auth/profile").location == "/auth/login"
+    assert remembered.get("/auth/profile").location == "/auth/login"
+
+    updated_account = {**edited, "password": account["password"]}
+    assert login(client, updated_account, use_email=True).location == "/dashboard"
+    login(other, updated_account)
+    submit(remembered, "/auth/login", {
+        "identifier": edited["username"], "password": account["password"], "remember": "yes"
+    })
+    remembered.delete_cookie(app.config["SESSION_COOKIE_NAME"])
+    assert remembered.get("/auth/profile").status_code == 200
+    new_password = uuid4().hex
+    passwords = {"new_password": new_password, "confirm_password": new_password}
+    failed = submit(client, "/auth/profile/password", passwords, form="/auth/profile")
+    assert failed.status_code == 400 and new_password.encode() not in failed.data
+    assert submit(client, "/auth/profile/password", {
+        **passwords, "current_password": account["password"]
+    }, form="/auth/profile").location == "/auth/login"
+    assert other.get("/auth/profile").location == "/auth/login"
+    assert remembered.get("/auth/profile").location == "/auth/login"
+    assert not rows(app, "SELECT token_hash FROM remember_tokens WHERE user_id=%s", (user_id,))
+    hashed, = rows(app, "SELECT password_hash FROM users WHERE user_id=%s", (user_id,))
+    assert check_password_hash(hashed["password_hash"], new_password)
+    assert login(client, updated_account).status_code == 401
+    assert login(client, {**updated_account, "password": new_password}).location == "/dashboard"
+
+
 def test_schema_and_registration_session_workflow(app):
     with app.app_context(), get_db().cursor() as cursor:
         cursor.execute("SELECT DATABASE()")

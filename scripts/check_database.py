@@ -11,6 +11,7 @@ from app.database import get_db
 EXPECTED_COLUMNS = {
     "users": {
         "user_id": "int unsigned", "username": "varchar(50)", "display_name": "varchar(100)",
+        "full_name": "varchar(150)",
         "email": "varchar(254)", "password_hash": "varchar(255)", "role": "enum('learner','admin')",
         "is_active": "tinyint(1)", "created_at": "timestamp", "study_timezone": "varchar(64)",
     },

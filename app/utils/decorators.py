@@ -1,4 +1,5 @@
 from functools import wraps
+from hmac import compare_digest
 
 from flask import (
     session,
@@ -11,6 +12,7 @@ from flask import (
 
 from app.repositories.user_repository import UserRepository
 from app.services.remember_service import COOKIE_NAME, RememberService
+from app.services.session_identity import session_fingerprint
 
 
 def login_required(view):
@@ -62,7 +64,8 @@ def load_logged_in_user():
 
         user = UserRepository.find_by_id(user_id)
 
-        if user is not None and user.is_active:
+        if (user is not None and user.is_active and isinstance(session.get("identity"), str)
+                and compare_digest(session["identity"], session_fingerprint(user))):
             g.user = user
 
         else:

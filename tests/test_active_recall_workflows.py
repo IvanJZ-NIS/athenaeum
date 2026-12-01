@@ -123,7 +123,8 @@ def test_owned_deck_review_session_and_rollback(app, monkeypatch):
     combined = submit(owner, f"/dialectics/review/start/archive/{archive_id}", form=archive).location
     assert b"First recall prompt" in owner.get(combined).data
     assert submit(owner, archive + "/archive", form=archive).status_code == 302
-    assert b"Renamed ethics" not in owner.get("/dialectics/").data
+    assert owner.get("/dialectics/").location == "/archives/#daily-recollection"
+    assert b"Renamed ethics" not in owner.get("/dialectics/", follow_redirects=True).data
     assert b"Review session complete" in owner.get(combined).data
     assert owner.get(card_form).status_code == 409
     assert submit(owner, archive + "/restore", form="/archives/?view=archived").status_code == 302
@@ -161,7 +162,7 @@ def test_quiz_attempt_is_private_atomic_and_historical(app, monkeypatch):
     assert b"Historical private explanation" not in page.data
     assert b"Historical private explanation" not in owner.get(quiz + "/preview").data
     assert other.get(take).status_code == 404
-    assert b"Ethics quiz" in owner.get("/dialectics/").data
+    assert b"Ethics quiz" in owner.get("/dialectics/", follow_redirects=True).data
     questions = rows(app, "SELECT question_id FROM quiz_questions WHERE quiz_id=%s ORDER BY question_id", (quiz_id,))
     fields = [f"answer_{q['question_id']}" for q in questions]
     data = signed_submission(page, "attempt_token") | dict(zip(fields, ["0", "1"]))

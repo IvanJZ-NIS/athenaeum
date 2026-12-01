@@ -1,0 +1,70 @@
+.sanctuary, .sanctuary-standalone { background:#FAF7F2; color:#2C241E; }
+.sanctuary-skip { position:fixed; z-index:10; top:.5rem; left:.5rem; padding:.6rem; background:#fffdfa; transform:translateY(-200%); }
+.sanctuary-skip:focus { transform:none; }
+.sanctuary-page { min-width:0; }
+.sanctuary-main { width:auto; min-width:0; max-width:90rem; margin:0 auto; padding:1.5rem 4.5rem 6rem clamp(1rem,3vw,2.7rem); }
+.sanctuary-header, .standalone-header { min-height:4rem; padding:.65rem clamp(1rem,3vw,2.7rem); border-bottom:1px solid #EADFD7; display:flex; justify-content:space-between; align-items:center; gap:1rem; background:#FAF7F2; }
+.sanctuary-header { position:relative; z-index:3; }
+.sanctuary-kicker { margin:0; color:#674A13; font:600 .72rem/1.5 Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+.sanctuary-bookmark { margin:0 1rem; filter:drop-shadow(0 12px 15px #28201929); }
+.bookmark-ribbon { position:relative; padding:1.3rem 1rem 2.8rem; background:linear-gradient(165deg,#e6ede4,#dde5dc 52%,#ced9cb); clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 28px),0 100%); }
+.bookmark-ribbon::before { content:""; position:absolute; inset:6px; pointer-events:none; border:1px dashed #aab9a9; border-radius:.2rem; clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 24px),0 100%); }
+.bookmark-eyelet { position:absolute; right:1.35rem; top:.7rem; width:1.25rem; height:1.25rem; border:1.5px solid #635738; border-radius:50%; box-shadow:0 1px 3px #36312570; background:radial-gradient(circle,#34312a 0 25%,#8a7b54 29%,#afa47b 62%,#6e613f 98%); }
+.sanctuary-brand { display:flex; gap:.7rem; align-items:center; color:#2C241E; text-decoration:none; }
+.sanctuary-brand img { width:5rem; height:5rem; object-fit:contain; }
+.sanctuary-brand strong,.sanctuary-brand small { display:block; }
+.sanctuary-brand strong { letter-spacing:.16em; font:700 1.12rem "Playfair Display", Georgia, serif; text-transform:uppercase; }
+.sanctuary-brand small { color:#536052; font:600 .66rem/1.5 Inter,sans-serif; letter-spacing:.09em; text-transform:uppercase; }
+.bookmark-ribbon .sanctuary-brand { position:relative; flex-direction:column; text-align:center; gap:.35rem; }
+.bookmark-ribbon nav { position:relative; display:grid; gap:.45rem; margin:1rem .15rem; }
+.bookmark-ribbon nav a { display:flex; gap:.6rem; align-items:center; padding:.65rem; border:1px solid #b7c5b4; border-radius:.23rem; background:#f8faf4a6; color:#28211c; text-decoration:none; box-shadow:0 1px 2px #3c493921; font:600 .84rem "Playfair Display",Georgia,serif; }
+.bookmark-ribbon nav a:is(:hover,[aria-current]) { background:#fffefa; border-color:#8e9e89; }
+.bookmark-mark { background:#dce5d5; color:#46523d; padding:.18rem .3rem; border-radius:.18rem; }
+.bookmark-slate { position:relative; margin:.8rem .15rem; background:#242825; color:#f1e9df; padding:.55rem; border:1px solid #393f38; border-radius:.2rem; box-shadow:0 4px 8px #242b2450; }
+.bookmark-slate img { width:100%; height:9.5rem; display:block; object-fit:cover; object-position:center 30%; filter:sepia(.16); }
+.bookmark-slate figcaption { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.2rem .6rem; padding:.35rem .1rem 0; font-size:.7rem; }
+.bookmark-slate a { color:#efe1cb; }
+.bookmark-footer { position:relative; display:flex; justify-content:space-between; margin:.75rem .15rem 0; padding-top:.45rem; border-top:1px solid #aab9a9; color:#445245; font:600 .65rem/1.5 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.sanctuary-account { margin-left:auto; position:relative; min-width:0; }
+.sanctuary-account summary { display:flex; align-items:center; gap:.55rem; list-style:none; cursor:pointer; font:600 .8rem Inter,sans-serif; overflow-wrap:anywhere; }
+.sanctuary-account summary::-webkit-details-marker { display:none; }
+.profile-initial { display:grid; place-items:center; width:2rem; height:2rem; flex:none; border:1px solid #d8c8bd; border-radius:50%; color:#713b2b; background:#ece7e4; font:700 1rem "Playfair Display",Georgia,serif; }
+.profile-dropdown { position:absolute; right:0; z-index:3; min-width:11.5rem; margin-top:.4rem; background:#fffdfa; padding:.5rem; border:1px solid #dbcbbf; box-shadow:0 .35rem 1rem #3e2d2228; }
+.profile-dropdown > a { display:block; padding:.4rem .55rem; }
+.profile-dropdown form { margin:.25rem .55rem; }
+.sanctuary-split { display:grid; gap:1.5rem; align-items:start; }
+.sanctuary-primary { min-width:0; }
+.philosophical-panel { min-width:0; padding:1rem; border:1px solid #dacebc; border-top:3px double #a18554; background:#f1eade; overflow-wrap:anywhere; }
+.philosophical-panel h2 { margin:.4rem 0; }
+.philosophical-panel figure { margin:0; }
+.philosophical-panel img { width:100%; max-height:13rem; object-fit:cover; object-position:center 30%; }
+.philosophical-panel figcaption { font:.69rem/1.5 Inter,sans-serif; }
+.philosophical-panel blockquote { margin:1rem 0 .35rem; font:600 1.3rem/1.45 "Playfair Display",Georgia,serif; }
+.floating-correspondence { position:fixed; z-index:2; right:.75rem; bottom:.75rem; display:grid; place-items:center; width:2.75rem; height:2.75rem; border:1px solid #674A13; border-radius:50%; box-shadow:0 .25rem .65rem #31261e30; background:#5e2819; color:#fffaf5; text-decoration:none; font:600 1.17rem Inter,sans-serif; }
+.standalone-header .sanctuary-brand img { width:3.45rem; height:3.45rem; }
+.standalone-header .archive-button { text-align:center; }
+.profile-sections { display:grid; gap:1.2rem; }
+.profile-sections h2 { margin-top:0; }
+#daily-recollection { margin-top:2rem; scroll-margin-top:1rem; }
+#daily-recollection .study-columns { grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+@media (min-width:55rem) {
+  .sanctuary { display:grid; grid-template-columns:clamp(15rem,22vw,19.5rem) minmax(0,1fr); }
+  .sanctuary-bookmark { position:sticky; top:0; align-self:start; margin:0 .45rem 0 .85rem; }
+}
+@media (min-width:75rem) {
+  .sanctuary-split { grid-template-columns:minmax(0,7fr) minmax(0,3fr); }
+}
+@media (max-width:54.99rem) {
+  .bookmark-ribbon { padding-top:.75rem; padding-bottom:1.8rem; }
+  .bookmark-ribbon .sanctuary-brand { flex-direction:row; text-align:left; }
+  .bookmark-ribbon .sanctuary-brand img { width:3.5rem; height:3.5rem; }
+  .bookmark-ribbon nav { grid-template-columns:repeat(3,minmax(0,1fr)); margin:.6rem 0 .25rem; }
+  .bookmark-ribbon nav a { padding:.4rem; font-size:.73rem; overflow-wrap:anywhere; }
+  .bookmark-slate,.bookmark-footer { display:none; }
+}
+@media (max-width:33rem) {
+  .bookmark-mark { display:none; }
+  .floating-correspondence { right:.35rem; bottom:.55rem; width:2.5rem; height:2.5rem; }
+  .sanctuary-main { padding-right:3.15rem; }
+  .standalone-header .sanctuary-brand strong { font-size:.8rem; }
+}

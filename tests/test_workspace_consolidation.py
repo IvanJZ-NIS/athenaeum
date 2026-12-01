@@ -78,7 +78,8 @@ def test_remember_rejects_account_changes_and_administrators(app):
     token = remembered(client, account)
     reopened = app.test_client()
     reopened.set_cookie(COOKIE_NAME, token)
-    assert reopened.get("/auth/settings").status_code == 200
+    assert reopened.get("/auth/settings").location == "/auth/profile#preferences"
+    assert reopened.get("/auth/profile").status_code == 200
     update(app, "UPDATE users SET is_active=FALSE WHERE user_id=%s", (user_id,))
     assert reopened.get("/auth/settings").location == "/auth/login"
     update(app, "UPDATE users SET is_active=TRUE WHERE user_id=%s", (user_id,))

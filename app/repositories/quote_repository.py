@@ -14,3 +14,8 @@ def curated_quotes():
         return tuple(PhilosophicalQuote(**attribution, **entry) for entry in data["quotes"])
     except (OSError, ValueError, TypeError, KeyError):
         return ()
+
+
+def panel_quote(theme):
+    target = {"archive": "04-40", "study": "04-02"}.get(theme)
+    return next((item for item in curated_quotes() if item.quote_id == target and item.is_active), None)

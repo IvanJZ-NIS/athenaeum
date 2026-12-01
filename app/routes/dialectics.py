@@ -7,20 +7,24 @@ from app.routes.archive_access import owned_archive
 from app.routes.study_access import owned_deck, require_active, study_access
 from app.services.flashcard_service import FlashcardService as Reviews
 from app.services.study_tokens import read
+from app.utils.decorators import learner_required
 
 
 dialectics_bp = Blueprint("dialectics", __name__, url_prefix="/dialectics")
 
 
 @dialectics_bp.get("/")
-@study_access
+@learner_required
 def index():
-    user_id = g.user.user_id
+    return redirect(url_for("archives.index", _anchor="daily-recollection"))
+
+
+def recollection_context(user_id):
     now = utc_now()
-    return render_template("study/dialectics.html", counts=Cards.counts(user_id, now), decks=Cards.decks(user_id),
-                           recent_reviews=Cards.recent(user_id), upcoming=Cards.upcoming(user_id, now),
-                           quizzes=[quiz for quiz in Quizzes.quizzes(user_id) if quiz["question_count"]],
-                           attempts=Quizzes.attempts(user_id, limit=5))
+    return dict(counts=Cards.counts(user_id, now), decks=Cards.decks(user_id),
+                recent_reviews=Cards.recent(user_id), upcoming=Cards.upcoming(user_id, now),
+                quizzes=[quiz for quiz in Quizzes.quizzes(user_id) if quiz["question_count"]],
+                attempts=Quizzes.attempts(user_id, limit=5))
 
 
 @dialectics_bp.post("/review/start")
@@ -56,4 +60,5 @@ def review():
     card, reviewed = Reviews.next_card(user_id, session)
     previews, card_token = Reviews.preview(user_id, session, card) if card else ({}, "")
     return render_template("study/review.html", card=card, previews=previews, card_token=card_token,
-                           reviewed=reviewed, total=max(reviewed + bool(card), session["total"]))
+                           reviewed=reviewed, total=max(reviewed + bool(card), session["total"]),
+                           review_archive_id=session.get("archive_id"))

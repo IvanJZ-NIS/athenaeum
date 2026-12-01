@@ -12,6 +12,7 @@ from app.repositories.subject_repository import SubjectRepository
 from app.repositories.summary_repository import SummaryRepository
 from app.routes.archive_access import archive_access, owned_archive
 from app.routes.calendar import planner_context
+from app.routes.dialectics import recollection_context
 from app.routes.study import archive_tracker
 from app.routes.subjects import labels_page
 from app.services.archive_service import ArchiveService
@@ -42,13 +43,15 @@ def index():
         abort(400, description=str(error))
     if label_id is not None and not SubjectRepository.find_by_id(user_id, label_id):
         abort(404)
+    recall_ready = study_ready()
     folders = ArchiveRepository.find_all(user_id, archived=archived, search=search,
-                                         include_study=study_ready(), label_id=label_id)
+                                         include_study=recall_ready, label_id=label_id)
     tags = ClassificationRepository.archives(user_id, [folder.archive_id for folder in folders]) if ready else {}
     study_seconds = StudySessionRepository.archive_totals(user_id) if planner_ready() else {}
     return render_template("archives/index.html", archives=folders, archived=archived, search=search,
                            classifications=SubjectRepository.find_all(user_id, include_archived=True) if ready else [],
-                           tags=tags, label_id=label_id, study_seconds=study_seconds)
+                           tags=tags, label_id=label_id, study_seconds=study_seconds, recall_ready=recall_ready,
+                           recollection=recollection_context(user_id) if recall_ready else {})
 
 
 @archives_bp.get("/labels")

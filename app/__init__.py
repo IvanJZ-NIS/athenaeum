@@ -54,6 +54,7 @@ def create_app(config_overrides=None):
     from app.routes.news import news_bp
     from app.services.planner_time import duration_label, local_time
     from app.services.heatmap_service import intensity
+    from app.repositories.quote_repository import panel_quote
 
     # Register blueprints
     app.register_blueprint(main_bp)
@@ -77,5 +78,6 @@ def create_app(config_overrides=None):
     app.add_template_filter(local_time)
     app.add_template_filter(duration_label)
     app.add_template_filter(intensity, "heat_intensity")
+    app.add_template_global(panel_quote)
 
     return app
