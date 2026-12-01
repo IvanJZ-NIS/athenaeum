@@ -1,0 +1,87 @@
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+
+from app.repositories.news_repository import NewsRepository
+from app.services.dashboard_service import DashboardService
+from app.services.feed_fetch_service import APPROVED_FEEDS
+from app.services.news_service import NewsService
+from app.utils.decorators import learner_required
+
+
+news_bp = Blueprint("news", __name__, url_prefix="/agora")
+
+
+@news_bp.get("/")
+@learner_required
+def sources():
+    query = request.args.get("q", "").strip()
+    category = request.args.get("category", "")
+    if len(query) > 120 or len(category) > 48:
+        abort(400)
+    ready = NewsRepository.ready()
+    user_id = g.user.user_id
+    available = NewsRepository.sources(user_id) if ready else []
+    found = [row for row in available if query.casefold() in row["name"].casefold()
+             and (not category or row["category"] == category)]
+    return render_template("news/source.html", sources=found, query=query, ready=ready, category=category,
+                           categories=sorted({row["category"] for row in available}),
+                           bookmarks=NewsRepository.bookmarks(user_id) if ready else [],
+                           approved=APPROVED_FEEDS), {"Cache-Control": "private, no-store"}
+
+
+@news_bp.post("/source/<int:source_id>")
+@learner_required
+def subscribe(source_id):
+    if not NewsRepository.ready():
+        abort(503)
+    source = next((row for row in NewsRepository.sources(g.user.user_id) if row["source_id"] == source_id), None)
+    if not source or APPROVED_FEEDS.get(source["source_key"]) != source["feed_url"]:
+        abort(404)
+    if request.form.get("enabled") not in ("yes", "no"):
+        abort(400)
+    if not NewsRepository.subscribe(g.user.user_id, source_id, request.form["enabled"] == "yes"):
+        abort(404)
+    return redirect(url_for("news.sources"))
+
+
+@news_bp.post("/refresh")
+@learner_required
+def refresh():
+    if not NewsRepository.ready():
+        abort(503)
+    try:
+        filters = DashboardService.filters(request.form)
+    except ValueError as error:
+        abort(400, description=str(error))
+    try:
+        updated, unavailable = NewsService.refresh(g.user.user_id)
+        if unavailable:
+            flash(f"{unavailable} source(s) could not be refreshed. Cached headlines are still available.", "error")
+        if updated:
+            flash(f"Checked {updated} source(s) for updates.", "success")
+        if not updated and not unavailable:
+            flash("The shared cache was checked recently. Try again in a few minutes.")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("main.dashboard", **filters) + "#agora")
+
+
+@news_bp.post("/bookmark")
+@learner_required
+def bookmark():
+    if not NewsRepository.ready():
+        abort(503)
+    try:
+        NewsService.save_bookmark(g.user.user_id, request.form.get("title", ""), request.form.get("url", ""))
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("news.sources") + "#bookmarks")
+
+
+@news_bp.post("/bookmark/<int:bookmark_id>/delete")
+@learner_required
+def remove_bookmark(bookmark_id):
+    if not NewsRepository.ready():
+        abort(503)
+    if not 0 < bookmark_id < 2**64 or not NewsRepository.delete_bookmark(g.user.user_id, bookmark_id):
+        abort(404)
+    return redirect(url_for("news.sources") + "#bookmarks")

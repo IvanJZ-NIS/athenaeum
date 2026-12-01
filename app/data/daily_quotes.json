@@ -1,0 +1,194 @@
+{
+  "attribution": {
+    "philosopher_name": "Marcus Aurelius",
+    "source_work": "Meditations",
+    "translator": "George Long",
+    "portrait_path": "portraits/marcus-aurelius.jpg",
+    "image_attribution": "Giovanni Battista de? Cavalieri, 1583. Digitized by Biblioteca comunale di Trento.",
+    "image_url": "https://commons.wikimedia.org/wiki/File:Antoninus_Marcus_Aurelius.jpg",
+    "image_license": "CC0 1.0",
+    "image_license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "quotes": [
+    {
+      "quote_id": "02-07",
+      "quote_text": "Do the things external which fall upon thee distract thee?",
+      "source_reference": "Book 2",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-2"
+    },
+    {
+      "quote_id": "03-09",
+      "quote_text": "Reverence the faculty which produces opinion.",
+      "source_reference": "Book 3",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-3"
+    },
+    {
+      "quote_id": "04-02",
+      "quote_text": "Let no act be done without a purpose, nor otherwise than according to the perfect principles of art.",
+      "source_reference": "Book 4",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-4"
+    },
+    {
+      "quote_id": "04-23",
+      "quote_text": "What is the investigation into the truth in this matter?",
+      "source_reference": "Book 4",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-4"
+    },
+    {
+      "quote_id": "04-40",
+      "quote_text": "Examine men\u2019s ruling principles, even those of the wise, what kind of things they avoid, and what kind they pursue.",
+      "source_reference": "Book 4",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-4"
+    },
+    {
+      "quote_id": "04-54",
+      "quote_text": "Always run to the short way; and the short way is the natural: accordingly say and do everything in conformity with the soundest reason.",
+      "source_reference": "Book 4",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-4"
+    },
+    {
+      "quote_id": "05-01",
+      "quote_text": "In the morning when thou risest unwillingly, let this thought be present\u2060\u2014I am rising to the work of a human being.",
+      "source_reference": "Book 5",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-5"
+    },
+    {
+      "quote_id": "05-12",
+      "quote_text": "What kind of things those are which appear good to the many, we may learn even from this.",
+      "source_reference": "Book 5",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-5"
+    },
+    {
+      "quote_id": "05-14",
+      "quote_text": "Reason and the reasoning art [philosophy] are powers which are sufficient for themselves and for their own works.",
+      "source_reference": "Book 5",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-5"
+    },
+    {
+      "quote_id": "05-20",
+      "quote_text": "In one respect man is the nearest thing to me, so far as I must do good to men and endure them.",
+      "source_reference": "Book 5",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-5"
+    },
+    {
+      "quote_id": "05-36",
+      "quote_text": "Thou canst pass thy life in an equable flow of happiness, if thou canst go by the right way, and think and act in the right way.",
+      "source_reference": "Book 5",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-5"
+    },
+    {
+      "quote_id": "06-05",
+      "quote_text": "The reason which governs knows what its own disposition is, and what it does, and on what material it works.",
+      "source_reference": "Book 6",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-6"
+    },
+    {
+      "quote_id": "06-52",
+      "quote_text": "Accustom thyself to attend carefully to what is said by another, and as much as it is possible, be in the speaker\u2019s mind.",
+      "source_reference": "Book 6",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-6"
+    },
+    {
+      "quote_id": "06-53",
+      "quote_text": "That which is not good for the swarm, neither is it good for the bee.",
+      "source_reference": "Book 6",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-6"
+    },
+    {
+      "quote_id": "07-11",
+      "quote_text": "To the rational animal the same act is according to nature and according to reason.",
+      "source_reference": "Book 7",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-7"
+    },
+    {
+      "quote_id": "07-15",
+      "quote_text": "Whatever anyone does or says, I must be good, just as if the gold, or the emerald, or the purple were always saying this.",
+      "source_reference": "Book 7",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-7"
+    },
+    {
+      "quote_id": "08-02",
+      "quote_text": "On the occasion of every act ask thyself, How is this with respect to me?",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-16",
+      "quote_text": "Remember that to change thy opinion and to follow him who corrects thy error is as consistent with freedom as it is to persist in thy error.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-23",
+      "quote_text": "Attend to the matter which is before thee, whether it is an opinion or an act or a word.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-24",
+      "quote_text": "Thou sufferest this justly: for thou choosest rather to become good tomorrow than to be good today.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-28",
+      "quote_text": "It is satisfaction to a man to do the proper works of a man.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-40",
+      "quote_text": "If thou canst see sharp, look and judge wisely, says the philosopher.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "08-63",
+      "quote_text": "In one way an arrow moves, in another way the mind.",
+      "source_reference": "Book 8",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-8"
+    },
+    {
+      "quote_id": "09-11",
+      "quote_text": "If thou art able, correct by teaching those who do wrong; but if thou canst not, remember that indulgence is given to thee for this purpose.",
+      "source_reference": "Book 9",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-9"
+    },
+    {
+      "quote_id": "09-23",
+      "quote_text": "As thou thyself art a component part of a social system, so let every act of thine be a component part of social life.",
+      "source_reference": "Book 9",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-9"
+    },
+    {
+      "quote_id": "10-05",
+      "quote_text": "If a man is mistaken, instruct him kindly and show him his error.",
+      "source_reference": "Book 10",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-10"
+    },
+    {
+      "quote_id": "10-18",
+      "quote_text": "No longer talk at all about the kind of man that a good man ought to be, but be such.",
+      "source_reference": "Book 10",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-10"
+    },
+    {
+      "quote_id": "11-44",
+      "quote_text": "Neither in writing nor in reading wilt thou be able to lay down rules for others before thou shalt have first learned to obey rules thyself.",
+      "source_reference": "Book 11",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-11"
+    },
+    {
+      "quote_id": "12-12",
+      "quote_text": "See what things are in themselves, dividing them into matter, form and purpose.",
+      "source_reference": "Book 12",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-12"
+    },
+    {
+      "quote_id": "12-22",
+      "quote_text": "First, do nothing inconsiderately, nor without a purpose.",
+      "source_reference": "Book 12",
+      "source_url": "https://standardebooks.org/ebooks/marcus-aurelius/meditations/george-long/text/single-page#book-12"
+    }
+  ]
+}

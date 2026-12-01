@@ -190,6 +190,8 @@ def change(event_id, action):
         flash(str(error), "error")
         return redirect(url_for("calendar.index"))
     if action == "delete" or request.form.get("return_to_calendar") == "yes":
+        if request.form.get("return_desk") == "yes":
+            return redirect(url_for("main.dashboard") + "#desk-planner")
         if event.get("archive_id") and request.form.get("return_archive") == "yes":
             return redirect(url_for("archives.detail", archive_id=event["archive_id"], section="planner"))
         return redirect(url_for("calendar.index"))

@@ -1,4 +1,4 @@
-{% macro reminders_panel(reminders, zone) %}
+{% macro reminders_panel(reminders, zone, on_desk=false) %}
 <section class="planner-reminders" aria-label="Personal reminders">
   <h2>Reminders</h2>
   <p class="archive-meta">Reminders update when you open or refresh Athenaeum.</p>
@@ -14,6 +14,7 @@
         <form method="POST" action="{{ url_for('calendar.change', event_id=item.event_id, action='dismiss') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="return_to_calendar" value="yes">
+          {% if on_desk %}<input type="hidden" name="return_desk" value="yes">{% endif %}
           {% if archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
           <button type="submit">Dismiss reminder</button>
         </form>

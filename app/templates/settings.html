@@ -5,6 +5,7 @@
 <dl><dt>Display name</dt><dd>{{ g.user.display_name }}</dd><dt>Username</dt><dd>{{ g.user.username }}</dd><dt>Email</dt><dd>{{ g.user.email }}</dd></dl>
 <div class="archive-links">
   <a href="{{ url_for('archives.labels') }}">Archive classifications</a>
+  <a href="{{ url_for('news.sources') }}">Agora sources and bookmarks</a>
   <a href="{{ url_for('study.index') }}#timezone">Planner timezone</a>
   <a href="{{ url_for('support.index') }}">Correspondence</a>
 </div>

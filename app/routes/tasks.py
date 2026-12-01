@@ -198,6 +198,8 @@ def update_status(task_id):
     else:
         flash("Task progress updated.", "success")
 
+    if request.form.get("return_desk") == "yes":
+        return redirect(url_for("main.dashboard") + "#upcoming-heading")
     return _planner_return(task.archive_id if request.form.get("return_archive") == "yes" else None)
 
 

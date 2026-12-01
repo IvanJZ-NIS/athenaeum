@@ -20,22 +20,26 @@ class DailyStudy:
 
 class StudyAnalyticsService:
     @staticmethod
-    def daily(user_id, first, last, zone, *, archive_id=None):
+    def daily(user_id, first, last, zone, *, archive_id=None, label_id=None):
         """Return inclusive local-date records suitable for a calendar or heatmap."""
         days = (last - first).days + 1
         if not 1 <= days <= 366:
             raise ValueError("Choose a range of up to 366 days.")
         start, end = utc_midnight(first, zone), utc_midnight(last + timedelta(days=1), zone)
-        sessions = Sessions.completed_between(user_id, start, end)
-        segments = Sessions.closed_segments_between(user_id, start, end)
-        if archive_id is not None:
-            sessions = [row for row in sessions if row["archive_id"] == archive_id]
-            allowed = {row["session_id"] for row in sessions}
-            segments = [row for row in segments if row["session_id"] in allowed]
+        sessions = Sessions.completed_between(user_id, start, end, archive_id=archive_id)
+        segments = Sessions.closed_segments_between(user_id, start, end, archive_id=archive_id)
         if classifications_ready():
             labels = ClassificationRepository.labels_for_sessions(user_id, [row["session_id"] for row in sessions])
             for row in sessions:
                 row["labels"] = labels.get(row["session_id"], [])
+        if label_id is not None:
+            sessions = [
+                row for row in sessions
+                if any(label["subject_id"] == label_id for label in row.get("labels", ()))
+                or (not row.get("classifications_recorded") and row["subject_id"] == label_id)
+            ]
+            ids = {row["session_id"] for row in sessions}
+            segments = [row for row in segments if row["session_id"] in ids]
         return StudyAnalyticsService.allocate(first, last, zone, sessions, segments)
 
     @staticmethod
@@ -51,7 +55,9 @@ class StudyAnalyticsService:
 
         for row in segments:
             session_id = row["session_id"]
-            session = lookup[session_id]
+            session = lookup.get(session_id)
+            if session is None or row["ended_at"] <= row["started_at"]:
+                continue
             segment = StudySegment(row["started_at"], row["ended_at"])
             day = max(first, local_time(segment.started_at, zone).date())
             end_day = min(last, local_time(segment.ended_at, zone).date())

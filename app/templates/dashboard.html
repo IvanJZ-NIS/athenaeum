@@ -1,173 +1,62 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<meta content="web_dashboard" name="shell-type">
-<title>Sanctuary Desk | Athenaeum</title>
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&amp;family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;0,7..72,500;1,7..72,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
-<style>
-  @layer base {
-    html, body { margin: 0; padding: 0; }
-    body { overscroll-behavior: none; }
-    main > :first-child { margin-top: 0 !important; }
-    main > :last-child { margin-bottom: 0 !important; }
-  }
-  @media (max-height: 820px) { .sidebar-portrait { display: none; } }
-</style>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        colors: {
-          "tertiary": "#4d3300",
-          "surface-container-high": "#ece7e4",
-          "error": "#ba1a1a",
-          "secondary-container": "#e1e6c3",
-          "on-secondary": "#ffffff",
-          "surface-container": "#f1ede9",
-          "on-secondary-fixed": "#191d08",
-          "secondary": "#5c6146",
-          "outline": "#86736e",
-          "background": "#fdf8f5",
-          "surface-container-low": "#f7f3ef",
-          "on-primary-fixed-variant": "#703626",
-          "tertiary-fixed": "#ffdeac",
-          "error-container": "#ffdad6",
-          "on-tertiary-fixed": "#281900",
-          "surface-bright": "#fdf8f5",
-          "surface-dim": "#ddd9d6",
-          "surface": "#fdf8f5",
-          "on-secondary-fixed-variant": "#444930",
-          "tertiary-fixed-dim": "#eac07e",
-          "on-tertiary": "#ffffff",
-          "outline-variant": "#d8c2bc",
-          "on-background": "#1c1b1a",
-          "primary-fixed": "#ffdbd1",
-          "inverse-primary": "#ffb5a0",
-          "on-tertiary-fixed-variant": "#5e420a",
-          "on-error-container": "#93000a",
-          "on-surface-variant": "#53433f",
-          "surface-container-highest": "#e6e2de",
-          "primary-fixed-dim": "#ffb5a0",
-          "on-primary-fixed": "#380c02",
-          "primary-container": "#7a3e2d",
-          "primary": "#5e2819",
-          "on-surface": "#1c1b1a",
-          "tertiary-container": "#674a13",
-          "secondary-fixed": "#e1e6c3",
-          "inverse-surface": "#31302e",
-          "surface-container-lowest": "#ffffff",
-          "on-primary-container": "#ffad96",
-          "surface-variant": "#e6e2de",
-          "inverse-on-surface": "#f4f0ec",
-          "on-primary": "#ffffff",
-          "surface-tint": "#8d4d3b",
-          "on-tertiary-container": "#e4bb79",
-          "on-error": "#ffffff",
-          "on-secondary-container": "#62674c",
-          "secondary-fixed-dim": "#c5caa9"
-        },
-        borderRadius: {
-          "DEFAULT": "0.125rem",
-          "lg": "0.25rem",
-          "xl": "0.5rem",
-          "full": "0.75rem"
-        },
-        fontFamily: {
-          "display": ["Playfair Display", "serif"],
-          "body": ["Literata", "serif"],
-          "sans": ["Inter", "sans-serif"]
-        }
-      }
-    }
-  }
-</script>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sanctuary Desk | Athenaeum</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Literata:ital,wght@0,400;0,600;1,400&amp;family=Playfair+Display:wght@600;700&amp;display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='workspace.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='desk.css') }}">
+  <script src="{{ url_for('static', filename='desk.js') }}" defer></script>
 </head>
-<body class="bg-[#FAF7F2] font-body text-on-surface antialiased selection:bg-primary-fixed selection:text-primary">
-<!-- Serene Sanctuary Sidebar -->
-<aside class="relative mx-4 z-50 lg:fixed lg:mx-0 lg:left-4 lg:top-0 lg:h-[min(96dvh,880px)] lg:w-[312px] drop-shadow-[0_12px_24px_rgba(40,32,25,0.14)]">
-  <!-- Bookmark Ribbon Body with V-notch swallowtail cutout -->
-  <div class="relative w-full h-full flex flex-col justify-between gap-4 pt-5 pb-12 px-4 lg:overflow-y-auto" style="background-color: rgb(221, 229, 220); clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% calc(100% - 28px), 0% 100%);">
-    <!-- Faux-stitched inner border line -->
-    <div class="absolute inset-1.5 pointer-events-none rounded-sm border border-dashed border-[#B5C2B4]/80" style="clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% calc(100% - 26px), 0% 100%);"></div>
-
-    <!-- Antique Brass Grommet / Eyelet at Top Center -->
-    <div class="absolute top-2.5 right-6 w-5 h-5 rounded-full flex items-center justify-center shadow-inner z-10" style="background: radial-gradient(circle, #8A7B54 0%, #AFA47B 65%, #6E613F 100%); border: 1.5px solid #635738;">
-      <div class="w-2 h-2 rounded-full bg-[#34312A] shadow-inner"></div>
-    </div>
-
-    <!-- Top Section: Athenaeum Brand Emblem & Identity -->
-    <div class="relative z-10 flex flex-col items-center text-center mt-2"><div class="w-20 h-20 mb-2 flex items-center justify-center"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDX0LV4kGK6pO18lNmuCVKcZEtCWF3Lf97anPxF0xNffxfadcnxp_zYSkvk-ZK2wxbllHb1UWR5_bbycyaY9mEMwt9QK0CRIF_3Fkb7RifDoMhfFzeRqas6OB_Ph_q7XRsqSQwLZGZAueICkuLoyCPZb3La-JFP71DSWKv0uH5Y_OtDEISf8wCj2Dutl4Oc52Cui5OqZd6HInDt8ZATzw4lqqCDFreoFYT4bH4FXEbVmHUfDOAGQynoZg" alt="Athenaeum Emblem" class="w-full h-full object-contain filter contrast-105"></div><div class="font-display font-bold tracking-[0.18em] text-[#2C241E] text-lg uppercase leading-tight">ATHENAEUM</div><div class="font-sans text-xs tracking-[0.18em] uppercase text-[#536052] font-semibold mt-1">Personal Sanctuary</div><div class="w-12 h-[1px] bg-[#BCC9BB] mt-2.5 mb-3"></div></div>
-
-    <!-- Navigation Action Card -->
-    <nav aria-label="Learner workspace" class="relative z-10 grid grid-cols-2 gap-2 px-0.5 lg:grid-cols-1">
-      <a href="{{ url_for('main.dashboard') }}" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-surface-container-lowest/95 border border-[#C5D1C4] shadow-sm hover:border-primary-container/40 transition-all text-[#28211C] group">
-        <div class="w-4 h-4 grid grid-cols-2 gap-0.5 p-0.5 rounded-sm bg-[#5C6146]/15 group-hover:bg-[#5C6146]/25 transition-colors">
-          <span class="bg-[#5C6146] rounded-[1px]"></span>
-          <span class="bg-[#5C6146] rounded-[1px]"></span>
-          <span class="bg-[#5C6146] rounded-[1px]"></span>
-          <span class="bg-[#5C6146] rounded-[1px]"></span>
-        </div>
-        <span class="font-display font-semibold text-xs tracking-wide text-[#231E1B]">Sanctuary Desk</span>
-      </a>
-      {% for endpoint, label in [('archives.index', 'The Archive'), ('study.index', 'Contemplation'), ('dialectics.index', 'Daily Recollection'), ('support.index', 'Correspondence'), ('auth.settings', 'Settings')] %}
-        <a class="rounded px-3 py-2 font-sans text-xs font-semibold hover:bg-surface-container-lowest/80" href="{{ url_for(endpoint) }}">{{ label }}</a>
-      {% endfor %}
-      <form method="POST" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="w-full rounded px-3 py-2 text-left font-sans text-xs font-semibold text-primary-container hover:bg-surface-container-lowest/80" type="submit">Leave Sanctuary</button>
-      </form>
-    </nav>
-
-    <!-- Philosopher Portrait Slate Card -->
-    <div class="sidebar-portrait relative z-10 hidden shrink-0 rounded-sm bg-[#1A1D1C] text-[#F3EFEA] p-2.5 shadow-md lg:flex flex-col overflow-hidden border border-[#2F3432]">
-      <div class="w-full h-52 mx-auto bg-[#141615] rounded-sm overflow-hidden mb-2 relative flex items-center justify-center">
-        <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8LoKn_kBC2JqD8wX1dODiFPGwM0Dl_L43dwAP-toh8vTt38LtUubgN47xGwgKwFANB2sWEuJ_fwOwhhOCmamIXkF4k3WWU0VJuEQVY5xz94nriKvgVa2PT5y9jm75t4OSBalrxqcDiNLw5Ix17qNeG8gJhccy0LHEn1u4kwiQdyBEUsU_UoAvzRKInNMlqu_Zo2UTI2ofJswszX_zOR86GGOQhT8GavCbafGOpEEufA" alt="I. Kant Bust" class="w-full h-full object-cover filter contrast-110 opacity-90">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#1A1D1C] via-transparent to-transparent opacity-80"></div>
+<body class="desk-body">
+  <a class="desk-skip" href="#desk-content">Skip to the Desk</a>
+  {% include "components/desk_bookmark.html" %}
+  <main class="desk-main" id="desk-content" tabindex="-1">
+    <header class="desk-greeting">
+      <p class="desk-label">Sanctuary Desk</p>
+      <h1>Welcome back, {{ user.display_name }}.</h1>
+      <time datetime="{{ today.isoformat() }}">{{ today.strftime('%A, %B %d, %Y').replace(' 0', ' ') }}</time>
+    </header>
+    {% include "_workspace_messages.html" %}
+    {% include "components/daily_quote.html" %}
+    {% if active_session or recall %}
+      <div class="desk-pulse">
+        {% if active_session %}
+          <span><b>{{ active_session.status }} study</b> <a href="{{ url_for('study.index') }}">{{ active_session.title }}</a></span>
+        {% endif %}
+        {% if recall %}<span><b>{{ recall.due }} due · {{ recall.new }} new</b> <a href="{{ url_for('dialectics.index') }}">Daily Recollection</a></span>{% endif %}
+        {% if scores %}<span>Latest quiz <a href="{{ url_for('quizzes.result', quiz_id=scores[0].quiz_id, attempt_id=scores[0].attempt_id) }}">{{ scores[0].score }}%</a></span>{% endif %}
       </div>
-      <div class="flex items-baseline justify-between px-1 pt-1">
-        <span class="font-display italic text-xs text-[#EAE4DC] tracking-wide">Critique &amp; Reason</span>
-        <span class="font-sans text-[0.5625rem] font-bold uppercase tracking-[0.16em] text-[#A69C90]">I. KANT</span>
+    {% endif %}
+    <div class="desk-columns">
+      <div class="desk-editorial">
+        {% include "components/news_feed.html" %}
+        {% if heatmap %}{% include "components/study_heatmap.html" %}{% endif %}
       </div>
+      <aside class="desk-planner" aria-label="Planner and obligations">
+        <section id="desk-planner">
+          <div class="desk-heading">
+            <h2>The Planner</h2>
+            <a href="{{ url_for('calendar.index', date=calendar.selected.isoformat()) if planner_available else url_for('tasks.index') }}">{{ 'Open full Planner' if planner_available else 'Manage tasks' }}</a>
+          </div>
+          {% if planner_available %}
+            {% from "components/calendar_grid.html" import calendar_grid %}
+            {% from "components/daily_agenda.html" import daily_agenda %}
+            {{ calendar_grid(calendar, today, previous, following, 'main.dashboard', planner_params, '#desk-planner') }}
+            <p><a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat()) }}">New entry</a></p>
+            {{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected]) }}
+          {% else %}
+            <p class="archive-empty"><a href="{{ url_for('calendar.index') }}">Complete Planner database setup</a> to see your calendar and study activity here.</p>
+          {% endif %}
+        </section>
+        {% include "components/upcoming_agenda.html" %}
+        {% if planner_available %}
+          {% from "components/reminders.html" import reminders_panel with context %}
+          {{ reminders_panel(reminders, zone, true) }}
+        {% endif %}
+      </aside>
     </div>
-
-    <!-- Aristotle Maxim & Quote Block -->
-    <div class="relative z-10 hidden px-1 py-1 text-left border-t border-[#BCC9BB]/70 mt-2 lg:block">
-      <p class="font-display italic text-[#30382E] text-xs leading-relaxed mt-2.5 mb-1.5">
-        “The roots of education are bitter, but the fruit is sweet.”
-      </p>
-      <span class="font-sans text-[0.625rem] uppercase tracking-[0.18em] text-[#556353] font-semibold block">— ARISTOTLE</span>
-    </div>
-
-    <!-- Scholarly Ribbon Footer Notch Base -->
-    <div class="relative z-10 pt-2 border-t border-[#BCC9BB]/70 flex items-center justify-between text-[#556353] font-sans text-[0.625rem] uppercase tracking-wider mb-2">
-      <span class="font-semibold tracking-[0.12em]">Autonomous Scholar</span>
-      <span class="font-serif italic font-medium">Est. 335 BC</span>
-    </div>
-  </div>
-</aside>
-<!-- Main Sanctuary Workspace -->
-<div class="lg:pl-[328px]">
-  <header class="border-b border-[#EADFD7] bg-[#FAF7F2]/95 lg:sticky lg:top-0 lg:z-40">
-    <div class="flex min-h-16 items-center justify-between gap-4 px-5 py-3 sm:px-8">
-      <span class="font-sans text-xs font-semibold text-primary-container">Sanctuary Desk</span>
-      <div class="flex min-w-0 items-center gap-3">
-        <span class="break-all text-right font-sans text-xs font-semibold">{{ user.display_name }}</span>
-        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#E6E0D5] bg-[#ECE7E4] font-display font-bold text-primary-container" aria-hidden="true">{{ user.display_name[0]|upper }}</span>
-      </div>
-    </div>
-  </header>
-  <main class="mx-auto flex min-h-screen w-full max-w-[1400px] flex-col gap-6 px-5 py-8 sm:px-8 lg:px-12">
-    <div class="border-b border-[#EADFD7] pb-5">
-      <p class="mb-2 font-sans text-xs font-semibold uppercase tracking-wider text-primary-container">Sanctuary of Learning &amp; Contemplation</p>
-      <h1 class="break-words font-display text-3xl font-semibold sm:text-4xl">Welcome back, {{ user.display_name }}</h1>
-    </div>
-    {% include "_dashboard_stats.html" %}
   </main>
-</div>
 </body>
 </html>

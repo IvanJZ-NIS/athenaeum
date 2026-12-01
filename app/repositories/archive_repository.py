@@ -54,6 +54,13 @@ class ArchiveRepository:
             return [Archive(**row) for row in cursor.fetchall()]
 
     @staticmethod
+    def options(user_id):
+        with get_db().cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT archive_id,name FROM archives WHERE user_id=%s ORDER BY is_archived,name,archive_id",
+                           (user_id,))
+            return cursor.fetchall()
+
+    @staticmethod
     def find_by_id(user_id, archive_id):
         with get_db().cursor(dictionary=True) as cursor:
             cursor.execute(ArchiveRepository._ARCHIVES.format(study_counts="") + " AND a.archive_id=%s",

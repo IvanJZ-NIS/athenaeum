@@ -80,8 +80,9 @@ def test_schema_and_registration_session_workflow(app):
         assert cursor.fetchone() == ("athenaeum_test",)
         assert inspect_schema(cursor) == ([
             "archive_labels", "archives", "calendar_events", "document_summaries", "flashcard_decks", "flashcard_review_logs", "flashcards",
-            "materials", "notes", "quiz_attempt_answers", "quiz_attempts", "quiz_questions", "quizzes",
-            "remember_tokens", "study_session_labels", "study_session_segments", "study_sessions", "subjects", "support_requests", "tasks", "users",
+            "materials", "news_bookmarks", "news_items", "news_sources", "notes", "quiz_attempt_answers", "quiz_attempts",
+            "quiz_questions", "quizzes", "remember_tokens", "study_session_labels", "study_session_segments",
+            "study_sessions", "subjects", "support_requests", "tasks", "user_news_sources", "users",
         ], [])
 
     client = app.test_client()
@@ -135,9 +136,8 @@ def test_learning_workspace(app):
 
     dashboard = client.get("/dashboard")
     assert b"Welcome back, Test Learner" in dashboard.data
-    assert b'data-stat="completion_rate">0%' in dashboard.data
-    assert b"No upcoming deadlines" in dashboard.data
-    for href in (b'"/archives/labels"', b'"/calendar/"', b'"/support/"', b'"/auth/logout"'):
+    assert b"No outstanding deadlines" in dashboard.data
+    for href in (b'"/archives/"', b'"/calendar/?date=', b'"/support/"', b'"/auth/logout"'):
         assert href in dashboard.data
 
     subject = {"name": "MySQL engineering", "description": "SQL and Flask", "color": "#5C6146"}
@@ -218,17 +218,11 @@ def test_learning_workspace(app):
     assert b"Review MySQL constraints" in client.get("/tasks/?status=In+Progress", follow_redirects=True).data
 
     dashboard = client.get("/dashboard").data
-    for attribute, value in (
-        ("active-subjects", "1"), ("total_tasks", "2"), ("pending_tasks", "1"),
-        ("in_progress_tasks", "1"), ("completed_tasks", "0"), ("overdue_tasks", "1"),
-        ("completion_rate", "0%"),
-    ):
-        assert f'data-stat="{attribute}">{value}<'.encode() in dashboard
-    assert b"Review MySQL constraints" in dashboard
-    assert b"Read a chapter" not in dashboard
+    obligations = lambda html: html.split(b'aria-labelledby="upcoming-heading"', 1)[1].split(b"</section>", 1)[0]
+    assert b"Review MySQL constraints" in obligations(dashboard)
+    assert b"Read a chapter" in obligations(dashboard) and b"Overdue" in obligations(dashboard)
     set_status("Completed")
-    assert b'data-stat="completion_rate">50%' in client.get("/dashboard").data
-    assert b"Review MySQL constraints" not in client.get("/dashboard").data
+    assert b"Review MySQL constraints" not in obligations(client.get("/dashboard").data)
     assert client.post(f"{task_path}/delete").status_code == 400
     assert submit(client, f"{task_path}/delete", form="/tasks/").status_code == 302
     assert not rows(app, "SELECT task_id FROM tasks WHERE task_id = %s", (item["task_id"],))

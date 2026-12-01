@@ -1,0 +1,20 @@
+<section class="desk-philosophy" aria-labelledby="daily-philosophy">
+  <div>
+    <h2 class="desk-label" id="daily-philosophy">Philosophy of the Day</h2>
+    {% if quote %}
+      <figure>
+        <blockquote>“{{ quote.quote_text }}”</blockquote>
+        <figcaption><strong>{{ quote.philosopher_name }}</strong> · <a href="{{ quote.source_url }}"><cite>{{ quote.source_work }}</cite>, {{ quote.source_reference }}</a><br>
+        Translated by {{ quote.translator }}</figcaption>
+      </figure>
+    {% else %}
+      <p>The daily quotation is unavailable.</p>
+    {% endif %}
+  </div>
+  {% if quote %}
+    <figure class="desk-portrait">
+      <img src="{{ url_for('static', filename=quote.portrait_path) }}" width="2642" height="3772" alt="Engraved portrait of {{ quote.philosopher_name }}">
+      <figcaption><a href="{{ quote.image_url }}">{{ quote.image_attribution }}</a> <a href="{{ quote.image_license_url }}">{{ quote.image_license }}</a></figcaption>
+    </figure>
+  {% endif %}
+</section>

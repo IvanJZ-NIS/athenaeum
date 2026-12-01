@@ -86,11 +86,12 @@ class StudySessionRepository:
         return {row["archive_id"]: int(row["seconds"]) for row in rows}
 
     @classmethod
-    def completed_between(cls, user_id, start, end):
+    def completed_between(cls, user_id, start, end, *, archive_id=None):
+        scope = " AND s.archive_id=%s" if archive_id is not None else ""
+        params = (user_id, start, end) if archive_id is None else (user_id, start, end, archive_id)
         return select(cls._SESSIONS + """
             AND s.status='Completed' AND s.ended_at>=%s AND s.started_at<%s
-            ORDER BY s.started_at,s.session_id
-        """, (user_id, start, end))
+        """ + scope + " ORDER BY s.started_at,s.session_id", params)
 
     @staticmethod
     def segments(user_id, session_id):
@@ -101,14 +102,17 @@ class StudySessionRepository:
         """, (user_id, session_id))
 
     @staticmethod
-    def closed_segments_between(user_id, start, end):
+    def closed_segments_between(user_id, start, end, *, archive_id=None):
+        scope = " AND s.archive_id=%s" if archive_id is not None else ""
+        params = (user_id, start, end, start, end)
+        if archive_id is not None:
+            params += (archive_id,)
         return select("""
             SELECT p.session_id,p.started_at,p.ended_at FROM study_sessions s
             JOIN study_session_segments p USING (session_id)
             WHERE s.user_id=%s AND s.status='Completed' AND s.ended_at>=%s AND s.started_at<%s
               AND p.ended_at>%s AND p.started_at<%s
-            ORDER BY p.session_id,p.started_at,p.segment_id
-        """, (user_id, start, end, start, end))
+        """ + scope + " ORDER BY p.session_id,p.started_at,p.segment_id", params)
 
     @staticmethod
     def by_submission(user_id, key):

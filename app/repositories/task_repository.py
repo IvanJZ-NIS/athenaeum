@@ -67,6 +67,17 @@ class TaskRepository:
             return [Task(**row) for row in cursor.fetchall()]
 
     @staticmethod
+    def outstanding(user_id, today, end):
+        """Keep a long overdue list from crowding out imminent deadlines."""
+        base = TaskRepository._TASKS_WITH_SUBJECT + " AND t.status<>'Completed'"
+        order = " ORDER BY t.due_date,FIELD(t.priority,'High','Medium','Low'),t.task_id LIMIT 4"
+        with get_db().cursor(dictionary=True) as cursor:
+            cursor.execute(base + " AND t.due_date<%s" + order, (user_id, today))
+            overdue = [Task(**row) for row in cursor.fetchall()]
+            cursor.execute(base + " AND t.due_date BETWEEN %s AND %s" + order, (user_id, today, end))
+            return overdue + [Task(**row) for row in cursor.fetchall()]
+
+    @staticmethod
     def find_by_id(user_id, task_id, *, for_update=False):
 
         db = get_db()

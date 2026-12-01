@@ -1,0 +1,28 @@
+<section aria-labelledby="upcoming-heading">
+  <h2 id="upcoming-heading">Upcoming obligations</h2>
+  {% if outstanding or events %}
+    <ul class="desk-obligations">
+    {% for task in outstanding %}
+      <li>
+        <a href="{{ url_for('tasks.edit', task_id=task.task_id) }}">{{ task.title }}</a>
+        <div class="desk-meta">{{ task.due_date.strftime('%b %d, %Y') }} · {{ task.priority }} priority · {{ task.status }}
+          {% if task.subject_name %} · {{ task.subject_name }}{% endif %}
+          {% if archive_names.get(task.archive_id) %} · {{ archive_names[task.archive_id] }}{% endif %}
+          {% if task.due_date < today %} · <strong class="desk-overdue">Overdue</strong>{% endif %}
+        </div>
+        <form method="POST" action="{{ url_for('tasks.update_status', task_id=task.task_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="status" value="Completed">
+          <input type="hidden" name="return_desk" value="yes">
+          <button type="submit" aria-label="Complete {{ task.title }}">Mark complete</button>
+        </form>
+      </li>
+    {% endfor %}
+    {% for day, item in events %}
+      <li><a href="{{ url_for(item.endpoint, **item.link) }}">{{ item.title }}</a>
+        <div class="desk-meta">{{ day.strftime('%b %d, %Y') }} · {{ item.status }} · Scheduled{% if item.subject %} · {{ item.subject }}{% endif %}{% if archive_names.get(item.archive_id) %} · {{ archive_names[item.archive_id] }}{% endif %}</div>
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}<p class="desk-meta">No outstanding deadlines or scheduled events in the next two weeks.</p>{% endif %}
+</section>

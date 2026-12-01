@@ -41,7 +41,7 @@ def test_folders_and_folios(app):
     assert login(owner, register(owner)).status_code == 302
     assert login(other, register(other)).status_code == 302
     assert b"Create an archive to start" in owner.get("/archives/").data
-    assert b'data-stat="active_archives">0' in owner.get("/dashboard").data
+    assert b"No completed study recorded" in owner.get("/dashboard").data
     assert owner.post("/archives/create", data={"name": "Missing token"}).status_code == 400
     first, second, foreign = folder(owner, "Grecian Ethics"), folder(owner, "Reference"), folder(other, "Private")
     assert other.get(first).status_code == 404
@@ -78,10 +78,10 @@ def test_folders_and_folios(app):
     assert submit(owner, second + "/archive", form=second).status_code == 302
     assert b"Reference" not in owner.get("/archives/").data
     assert b"Reference" in owner.get("/archives/?view=archived").data
-    assert b'data-stat="total_notes">0' in owner.get("/dashboard").data
+    assert b"0 folios" in owner.get("/archives/").data
     assert owner.get(detail + "/edit").status_code == 409
     assert submit(owner, second + "/restore", form=second).status_code == 302
-    assert b'data-stat="total_notes">1' in owner.get("/dashboard").data
+    assert b"1 folios" in owner.get("/archives/").data
     assert submit(owner, detail + "/delete", form=detail).status_code == 302
     assert owner.get(detail).status_code == 404
 
@@ -135,7 +135,7 @@ def test_documents_and_approved_summaries(app, monkeypatch, tmp_path):
     assert b"Moved PDF" in owner.get(second + "/documents").data
     assert b"Edited summary" in owner.get(second + "/summaries").data
     assert list(tmp_path.iterdir()) == [stored_file]
-    assert b'data-stat="total_summaries">1' in owner.get("/dashboard").data
+    assert b"1 summaries" in owner.get("/archives/").data
 
     blank = add_pdf(pdf_bytes(False), "Scanned example").location
     assert b"no extractable text" in owner.get(blank).data

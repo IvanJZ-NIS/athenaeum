@@ -1,0 +1,58 @@
+<section id="study-activity" aria-labelledby="study-activity-heading">
+  <div class="desk-heading"><h2 id="study-activity-heading">Study activity</h2><span class="desk-meta">{{ heatmap.seconds|duration_label }} across {{ heatmap.active_days }} {{ 'day' if heatmap.active_days == 1 else 'days' }}</span></div>
+  <form method="GET" action="{{ url_for('main.dashboard') }}#study-activity" class="heat-filters">
+    {% for key, value in params.items() if key not in ('heat_date', 'period', 'heat_archive', 'heat_label') %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endfor %}
+    <span class="desk-filter-field"><label for="heat-period">Range</label>
+      <select name="period" id="heat-period">{% for key, label in periods.items() %}<option value="{{ key }}" {% if heatmap.period == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+    </span>
+    <span class="desk-filter-field"><label for="heat-archive">Archive</label>
+      <select id="heat-archive" name="heat_archive">
+        <option value="">All archives</option>
+        {% for row in heat_archives %}<option value="{{ row.archive_id }}" {% if params.get('heat_archive') == row.archive_id %}selected{% endif %}>{{ row.name }}</option>{% endfor %}
+      </select>
+    </span>
+    <span class="desk-filter-field"><label for="heat-label">Classification</label>
+      <select id="heat-label" name="heat_label">
+        <option value="">All classifications</option>
+        {% for row in heat_labels %}<option value="{{ row.subject_id }}" {% if params.get('heat_label') == row.subject_id %}selected{% endif %}>{{ row.name }}</option>{% endfor %}
+      </select>
+    </span>
+    <span class="desk-filter-field"><label for="heat-date">Inspect a date</label>
+      <input type="date" id="heat-date" name="heat_date" value="{{ heatmap.selected.date.isoformat() }}" max="{{ today.isoformat() }}">
+    </span>
+    <button type="submit">Apply</button>
+  </form>
+  {% set base = params.items() | rejectattr('0','equalto','heat_date') | list %}
+  <div class="heat-scroll" aria-label="Study calendar">
+    <div class="heat-chart" data-heatmap>
+      <div class="heat-weekdays" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+      {% for week in heatmap.weeks %}
+      <div class="heat-week"><span class="heat-month">{{ week.month }}</span>
+        {% for item in week.cells %}
+          {% if item %}
+            <a href="{{ url_for('main.dashboard', heat_date=item.date.isoformat(), **dict(base)) }}#study-activity" class="heat-cell heat-{{ item.active_seconds|heat_intensity }}"
+               data-heat-index="{{ loop.index0 + loop.length * week.index }}" aria-label="{{ item.date.strftime('%B %d, %Y') }}, {{ item.active_seconds|duration_label }} active"
+               title="{{ item.date.isoformat() }} · {{ item.active_seconds|duration_label }}"
+               {% if item.date == heatmap.selected.date %}aria-current="date"{% else %}tabindex="-1"{% endif %}></a>
+          {% else %}<span class="heat-blank"></span>{% endif %}
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="heat-legend" aria-label="Study time legend">
+    {% for label in ('None', 'Under 30 min', '30–59 min', '60–119 min', '120+ min') %}<span><i class="heat-cell heat-{{ loop.index0 }}" aria-hidden="true"></i>{{ label }}</span>{% endfor %}
+  </div>
+  {% set day = heatmap.selected %}
+  <div class="heat-detail">
+    <h3>{{ day.date.strftime('%B %d, %Y') }} <span>{{ day.active_seconds|duration_label }} active</span></h3>
+    <ul class="desk-links">
+    {% for session in day.sessions.values() %}
+      <li><a href="{{ url_for('study.detail', session_id=session.session_id) }}">{{ session.title }}</a>
+      <span class="desk-meta">{{ session.archive_name or 'Independent study' }} · {{ session.seconds_today|duration_label }}</span></li>
+    {% else %}<li>No completed study recorded for this date.</li>{% endfor %}
+    </ul>
+  </div>
+</section>

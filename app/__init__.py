@@ -51,7 +51,9 @@ def create_app(config_overrides=None):
     from app.routes.study_generation import study_generation_bp
     from app.routes.study import study_bp
     from app.routes.calendar import calendar_bp
+    from app.routes.news import news_bp
     from app.services.planner_time import duration_label, local_time
+    from app.services.heatmap_service import intensity
 
     # Register blueprints
     app.register_blueprint(main_bp)
@@ -69,9 +71,11 @@ def create_app(config_overrides=None):
     app.register_blueprint(study_generation_bp)
     app.register_blueprint(study_bp)
     app.register_blueprint(calendar_bp)
+    app.register_blueprint(news_bp)
     from app.routes.calendar import index as planner_index
     app.add_url_rule("/planner/", "planner", planner_index)
     app.add_template_filter(local_time)
     app.add_template_filter(duration_label)
+    app.add_template_filter(intensity, "heat_intensity")
 
     return app

@@ -2,9 +2,10 @@
 
 Athenaeum is a philosophy-inspired workspace for independent learners. It brings learning subjects, personal tasks, deadlines, and correspondence into one Flask application.
 
-## Day 1–6.5 features
+## Day 1–7 features
 
-- **Sanctuary Desk** shows the learner's active work, deadlines, recall counts, recent reviews, and quiz scores.
+- **Sanctuary Desk** combines Philosophy of the Day, The Agora, the study activity heatmap, the embedded Planner, obligations, reminders, and active study status.
+- **The Agora** lets learners follow approved science and programming publishers or save personal website bookmarks. News is cached on explicit refresh.
 - **The Archive** organizes private PDFs, folios, summaries, flashcards, and quizzes in customizable folders with reusable classifications. Each folder has Study and Planner sections.
 - **Daily Recollection** brings due cards, decks, review history, and quizzes together across active archives. Learners can author material manually or approve local extractive drafts.
 - **Contemplation** records active intervals, reflections, and manual sessions. The persisted timer can also start inside an archive.
@@ -49,7 +50,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 ### Fresh installation
 
 1. Open **Local instance MySQL80** in Workbench and sign in as a MySQL administrator.
-2. Use **File → Open SQL Script** to open `database/schema.sql`. Execute the whole script with the lightning-bolt toolbar button. It creates `athenaeum` and all 21 tables.
+2. Use **File → Open SQL Script** to open `database/schema.sql`. Execute the whole script with the lightning-bolt toolbar button. It creates `athenaeum` and all 25 tables.
 3. In a separate Workbench SQL tab, create the application account if it does not already exist. Replace the placeholder locally with a strong password. Save the same password as `DB_PASSWORD` in the local `.env`, and avoid putting it in a tracked SQL file.
 
    ```sql
@@ -67,7 +68,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 
 Run the schema checker first. If it reports missing Archive components, complete the earlier migrations before applying 006. Follow the [Day 5 Workbench steps](docs/ACTIVE_RECALL.md#upgrade-an-existing-database). Earlier installations may first require migrations 002–004. [Archive migration guide](docs/ARCHIVE.md#install-or-migrate)
 
-The fresh schema uses `CREATE TABLE IF NOT EXISTS`. Use the incremental scripts for upgrades. Complete 005 and 006 for the Archive and active recall, 007 and 008 for the timer and calendar, and 009 for classifications, unified Planner associations, and Remember Me. [Day 6.5 recovery and verification](docs/WORKSPACE_CONSOLIDATION.md#workbench-recovery-and-verification)
+Use the incremental scripts for upgrades. Complete 005 and 006 for the Archive and active recall, 007 and 008 for the timer and calendar, 009 for workspace consolidation, and 010 for The Agora. [Day 7 Workbench steps](docs/SANCTUARY_DESK.md#database-installation)
 
 To compare Workbench with Flask, run the following in Workbench and compare the host name and port with the checker output. `USE athenaeum` also selects the database for subsequent unqualified queries in that tab.
 
@@ -106,4 +107,4 @@ See the [Day 5 test guide](docs/ACTIVE_RECALL.md#testing) for coverage, a writab
 
 ## Limits and planned work
 
-This is a local Day 1–6.5 demonstration. A public deployment needs an HTTPS reverse proxy, a production WSGI server, secure cookies, rate limiting, monitored logs, backups, and a locally built or pinned frontend asset bundle. Tailwind, fonts, and Stitch artwork currently depend on external resources. Planner reminders appear on open or refresh. The full Sanctuary Desk redesign, Agora, and Philosophy of the Day are planned for the next milestone. [Workspace and authentication architecture](docs/WORKSPACE_CONSOLIDATION.md)
+This is a local Day 1–7 demonstration. A public deployment needs HTTPS, a production WSGI server, secure cookies, rate limiting, monitored logs, backups, and a pinned frontend asset bundle. Some existing screens use external Tailwind and Stitch assets. The Desk bundles the philosopher portrait locally and uses a local stylesheet. Planner reminders appear on open or refresh. [Desk architecture, attribution, and feed limits](docs/SANCTUARY_DESK.md)

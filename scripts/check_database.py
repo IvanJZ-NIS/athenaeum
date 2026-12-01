@@ -112,6 +112,19 @@ EXPECTED_COLUMNS = {
     "study_session_labels": {"user_id": "int unsigned", "session_id": "bigint unsigned", "subject_id": "int unsigned"},
     "remember_tokens": {"token_hash": "binary(32)", "user_id": "int unsigned",
                         "credential_version": "binary(32)", "expires_at": "datetime"},
+    "news_sources": {
+        "source_id": "int unsigned", "source_key": "varchar(48)", "name": "varchar(120)",
+        "source_type": "enum('RSS','Atom')", "website_url": "varchar(512)", "feed_url": "varchar(512)",
+        "category": "varchar(48)", "is_active": "tinyint(1)", "etag": "varchar(255)", "last_modified": "varchar(255)",
+        "last_fetched_at": "datetime", "last_successful_fetch_at": "datetime",
+    },
+    "user_news_sources": {"user_id": "int unsigned", "source_id": "int unsigned", "is_enabled": "tinyint(1)",
+                          "created_at": "datetime", "last_requested_at": "datetime"},
+    "news_items": {"item_id": "bigint unsigned", "source_id": "int unsigned", "entry_key": "binary(32)",
+                   "title": "varchar(250)", "url": "varchar(2048)", "excerpt": "varchar(280)",
+                   "content_type": "enum('Article','Video')", "published_at": "datetime", "fetched_at": "datetime"},
+    "news_bookmarks": {"bookmark_id": "bigint unsigned", "user_id": "int unsigned", "title": "varchar(150)",
+                       "url": "varchar(2048)", "url_key": "binary(32)", "created_at": "datetime"},
 }
 EXPECTED_INDEXES = {
     ("users", "username", True), ("users", "email", True),
@@ -141,6 +154,9 @@ EXPECTED_INDEXES = {
     ("archive_labels", "user_id,subject_id,archive_id", False),
     ("study_session_labels", "user_id,subject_id,session_id", False),
     ("remember_tokens", "user_id,expires_at", False),
+    ("news_sources", "source_key", True), ("news_items", "source_id,entry_key", True),
+    ("news_items", "source_id,published_at,item_id", False), ("news_bookmarks", "user_id,url_key", True),
+    ("news_bookmarks", "user_id,created_at,bookmark_id", False),
 }
 EXPECTED_RELATIONSHIPS = {
     ("support_requests", "user_id", "users", "user_id", "CASCADE"),
@@ -176,6 +192,10 @@ EXPECTED_RELATIONSHIPS = {
     ("study_session_labels", "user_id,session_id", "study_sessions", "user_id,session_id", "CASCADE"),
     ("study_session_labels", "user_id,subject_id", "subjects", "user_id,subject_id", "NO ACTION"),
     ("remember_tokens", "user_id", "users", "user_id", "CASCADE"),
+    ("user_news_sources", "user_id", "users", "user_id", "CASCADE"),
+    ("user_news_sources", "source_id", "news_sources", "source_id", "CASCADE"),
+    ("news_items", "source_id", "news_sources", "source_id", "CASCADE"),
+    ("news_bookmarks", "user_id", "users", "user_id", "CASCADE"),
 }
 PRIMARY_KEYS = {
     "users": "user_id", "support_requests": "request_id", "subjects": "subject_id", "tasks": "task_id",
@@ -186,6 +206,8 @@ PRIMARY_KEYS = {
     "study_sessions": "session_id", "study_session_segments": "segment_id", "calendar_events": "event_id",
     "archive_labels": "user_id,archive_id,subject_id", "study_session_labels": "user_id,session_id,subject_id",
     "remember_tokens": "token_hash",
+    "news_sources": "source_id", "news_items": "item_id",
+    "news_bookmarks": "bookmark_id", "user_news_sources": "user_id,source_id",
 }
 
 

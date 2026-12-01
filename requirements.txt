@@ -21,3 +21,4 @@ python-dotenv==1.2.4
 Werkzeug==3.1.9
 WTForms==3.3.2
 tzdata==2025.2
+defusedxml==0.7.1
