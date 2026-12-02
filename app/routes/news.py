@@ -85,3 +85,28 @@ def remove_bookmark(bookmark_id):
     if not 0 < bookmark_id < 2**64 or not NewsRepository.delete_bookmark(g.user.user_id, bookmark_id):
         abort(404)
     return redirect(url_for("news.sources") + "#bookmarks")
+
+
+@news_bp.post("/articles/<int:item_id>/save")
+@learner_required
+def save_article(item_id):
+    if not NewsRepository.ready():
+        abort(503)
+    if not 0 < item_id < 2**64:
+        abort(404)
+    item = NewsRepository.followed_item(g.user.user_id, item_id)
+    if not item or APPROVED_FEEDS.get(item["source_key"]) != item["feed_url"]:
+        abort(404)
+    try:
+        filters = DashboardService.filters(request.form)
+    except ValueError as error:
+        abort(400, description=str(error))
+    try:
+        title = item["title"]
+        if len(title) > 150:
+            title = title[:149].rstrip() + "…"
+        NewsService.save_bookmark(g.user.user_id, title, item["url"])
+        flash("Article saved to your reading list.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("main.dashboard", _anchor="agora", featured=item_id, **filters))

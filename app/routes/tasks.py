@@ -6,8 +6,10 @@ from flask import (
     url_for,
     flash,
     g,
-    abort
+    abort,
+    make_response
 )
+from app.routes.entry_dialog import form_saved, fragment_requested
 
 from app.utils.decorators import learner_required
 
@@ -95,6 +97,7 @@ def render_task_form(task=None):
         task=task,
         subjects=subjects, archives=archives, current_archive=current_archive, linked=linked,
         initial_subject=initial_archive.subject_id if initial_archive else None,
+        dialog=task is None and fragment_requested(),
     )
 
 
@@ -119,14 +122,16 @@ def create():
 
             flash(str(error), "error")
 
-            return render_task_form(), 400
+            return make_response(render_task_form(), 400, {"Cache-Control": "private, no-store"})
 
         flash("A new objective has been established.",
               "success")
 
+        if fragment_requested():
+            return form_saved()
         return _planner_return(request.form.get("archive_id", type=int))
 
-    return render_task_form()
+    return make_response(render_task_form(), 200, {"Cache-Control": "private, no-store"})
 
 
 @tasks_bp.route(

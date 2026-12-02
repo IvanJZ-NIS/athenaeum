@@ -1,12 +1,15 @@
-{% extends "workspace.html" %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}Archive classification{% endblock %}
+{% block dialog_title %}{{ 'Edit label' if subject else 'Create label' }}{% endblock %}
 {% block content %}
+    {% if not dialog %}
     <h1>
         {{ 'Edit label' if subject
            else 'Create label' }}
     </h1>
 
     {% include "_workspace_messages.html" %}
+    {% endif %}
 
     <form method="POST">
 
@@ -34,7 +37,7 @@
                     (subject.description or '') if subject else ''
                   ) }}</textarea>
 
-        <label for="color">Subject Color</label>
+        <label for="color">Label color</label>
 
         <input type="color"
                id="color"
@@ -45,12 +48,12 @@
                ) }}">
 
         <button type="submit">
-            Save Subject
+            Save label
         </button>
 
     </form>
 
-    <a href="{{ url_for('archives.labels') }}">
-        Cancel
+    <a href="{{ url_for('archives.labels') }}" {% if dialog %}data-entry-step{% endif %}>
+        {{ 'Back to classifications' if dialog else 'Cancel' }}
     </a>
 {% endblock %}

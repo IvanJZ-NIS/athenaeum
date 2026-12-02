@@ -2,6 +2,8 @@
 {% block body_class %}sanctuary{% endblock %}
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/bookmark_animations.css') }}">
+<script defer src="{{ url_for('static', filename='js/entry_dialog.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/calendar_period.js') }}"></script>
 {% endblock %}
 {% block shell %}
 <a class="sanctuary-skip" href="#workspace-content">Skip to workspace</a>
@@ -22,4 +24,5 @@
   </main>
 </div>
 {% include "components/floating_correspondence.html" %}
+{% include "components/entry_dialog.html" %}
 {% endblock %}

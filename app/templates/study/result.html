@@ -2,7 +2,7 @@
 {% block title %}Quiz results{% endblock %}
 {% block study_content %}
 <header class="archive-hero" style="--folder-color: {{ archive.color }}">
-  <div><p class="archive-meta">Quiz results · {{ attempt.attempted_at.strftime('%b %d, %Y %H:%M') }} UTC</p>
+  <div><p class="archive-meta">Quiz results · {{ (attempt.attempted_at|local_time).strftime('%b %d, %Y %H:%M') }}</p>
     <h1>{{ attempt.quiz_title }}</h1><p>{{ attempt.correct_answers }} of {{ attempt.total_questions }} correct · <strong>{{ attempt.score }}%</strong></p>
   </div>
 </header>

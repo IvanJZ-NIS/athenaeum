@@ -2,7 +2,7 @@
 
 Athenaeum is a philosophy-inspired workspace for independent learners. It brings learning subjects, personal tasks, deadlines, and correspondence into one Flask application.
 
-## Day 1–7.6 features
+## Day 1–7.7 features
 
 - **Sanctuary Desk** combines Philosophy of the Day, The Agora, the study activity heatmap, the embedded Planner, obligations, reminders, and active study status.
 - **Lumen and Noctis** are candle-controlled learner themes. The Desk, Archive, and Study Tracker each show a themed daily quotation and its matching portrait. [Themes and quote sources](docs/LUMEN_NOCTIS.md)
@@ -10,7 +10,7 @@ Athenaeum is a philosophy-inspired workspace for independent learners. It brings
 - **The Archive** organizes private PDFs, folios, summaries, flashcards, and quizzes in customizable folders with reusable classifications. Each folder has Study and Planner sections.
 - **Daily Recollection** in The Archive brings due cards, decks, review history, and quizzes together across active archives. Learners can author material manually or approve local extractive drafts.
 - **Contemplation** records active intervals, reflections, and manual sessions. The persisted timer can also start inside an archive.
-- **The Planner** combines tasks and assignments, personal events, scheduled study, reminders, and completed study in the learner’s timezone. Undated tasks stay in the task list.
+- **The Planner** offers Year, Month, Week, and Day views in Philippine Standard Time. It combines tasks, events, reminders, and study sessions. Undated tasks stay in the task list.
 - **Correspondence & Support** gives learners a private request history. Administrators use **The Curator's Desk** to review and respond.
 - Registration creates learners. A local provisioning script creates administrators. Both roles use the same login.
 - **Scholar Profile** brings personal details, password changes, and preferences together. Learners can revoke remembered access in Preferences. Credentials can be autofilled by the browser’s password manager.
@@ -108,4 +108,4 @@ See the [Day 5 test guide](docs/ACTIVE_RECALL.md#testing) for coverage, a writab
 
 ## Limits and planned work
 
-This is a local Day 1–7 demonstration. A public deployment needs HTTPS, a production WSGI server, secure cookies, rate limiting, monitored logs, backups, and a pinned frontend asset bundle. Some existing screens use external Tailwind and Stitch assets. The Desk bundles the philosopher portrait locally and uses a local stylesheet. Planner reminders appear on open or refresh. [Desk architecture, attribution, and feed limits](docs/SANCTUARY_DESK.md)
+This is a local demonstration. The deployment review covers WSGI, HTTPS, MySQL connectivity, persistent private uploads, and launch checks. [Day 7.7 usability and deployment review](docs/FINAL_USABILITY.md)

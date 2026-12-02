@@ -5,7 +5,7 @@
   <h1>Document summary</h1>
   <p>Source: <a href="{{ url_for('materials.open_document', material_id=material.material_id) }}">{{ material.title }}</a></p>
   {% if existing %}
-    <p class="archive-meta">{{ 'Local extractive, learner-approved' if existing.provider == 'local-extractive' else 'Manual' }} · Created {{ existing.created_at.strftime('%b %d, %Y') }} · Updated {{ existing.updated_at.strftime('%b %d, %Y') }}</p>
+    <p class="archive-meta">{{ 'Local extractive, learner-approved' if existing.provider == 'local-extractive' else 'Manual' }} · Created {{ (existing.created_at|local_time).strftime('%b %d, %Y') }} · Updated {{ (existing.updated_at|local_time).strftime('%b %d, %Y') }}</p>
   {% endif %}
   {% include "_workspace_messages.html" %}
   {% if not archive.is_archived and can_generate %}

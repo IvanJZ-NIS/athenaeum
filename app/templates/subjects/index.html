@@ -1,17 +1,19 @@
-{% extends "workspace.html" %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}Archive classifications{% endblock %}
+{% block dialog_title %}Manage classifications{% endblock %}
 {% block content %}
+    {% if not dialog %}
     <a href="{{ url_for('archives.index') }}">
         Return to The Archive
     </a>
 
     <h1>Archive classifications</h1>
+    {% include "_workspace_messages.html" %}
+    {% endif %}
 
     <p>Create labels to organize your archives and study.</p>
 
-    {% include "_workspace_messages.html" %}
-
-    <a href="{{ url_for('subjects.create') }}">
+    <a href="{{ url_for('subjects.create') }}" class="archive-button" {% if dialog %}data-entry-step{% endif %}>
         Create label
     </a>
 
@@ -25,9 +27,10 @@
 
         <article>
 
-            <h2 class="subject-color" style="--subject-color: {{ subject.color }}">
+            {% set heading = 'h3' if dialog else 'h2' %}
+            <{{ heading }} class="subject-color" style="--subject-color: {{ subject.color }}">
                 {{ subject.name }}
-            </h2>
+            </{{ heading }}>
 
             <p>{{ subject.description or 'No description' }}</p>
 
@@ -40,7 +43,7 @@
             <a href="{{ url_for(
                 'subjects.edit',
                 subject_id=subject.subject_id
-            ) }}">
+            ) }}" {% if dialog %}data-entry-step{% endif %}>
                 Edit label
             </a>
 

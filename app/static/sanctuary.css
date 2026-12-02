@@ -21,12 +21,11 @@
 .bookmark-ribbon nav a:is(:hover,[aria-current]) { background:var(--theme-bookmark-hover,#fffefa); border-color:var(--theme-stitch,#8e9e89); }
 .bookmark-footer { position:relative; display:flex; justify-content:space-between; margin:.75rem .15rem 0; padding-top:.45rem; border-top:1px solid var(--theme-stitch,#aab9a9); color:var(--theme-sage,#445245); font:600 .65rem/1.5 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .sanctuary-account { margin-left:auto; position:relative; min-width:0; }
-.sanctuary-account summary { display:flex; align-items:center; gap:.55rem; list-style:none; cursor:pointer; font:600 .8rem Inter,sans-serif; overflow-wrap:anywhere; }
-.sanctuary-account summary::-webkit-details-marker { display:none; }
+.profile-link { display:flex; align-items:center; gap:.55rem; color:inherit; text-decoration:none; font:600 .8rem Inter,sans-serif; overflow-wrap:anywhere; }
+.profile-link:hover { text-decoration:underline; }
 .profile-initial { display:grid; place-items:center; width:2rem; height:2rem; flex:none; border:1px solid var(--theme-border,#d8c8bd); border-radius:50%; color:var(--theme-link,#713b2b); background:var(--theme-raised,#ece7e4); font:700 1rem "Playfair Display",Georgia,serif; }
-.profile-dropdown { position:absolute; right:0; z-index:3; min-width:11.5rem; margin-top:.4rem; background:var(--theme-surface,#fffdfa); padding:.5rem; border:1px solid var(--theme-border,#dbcbbf); box-shadow:0 .35rem 1rem var(--theme-shadow,#3e2d2228); }
-.profile-dropdown > a { display:block; padding:.4rem .55rem; }
-.profile-dropdown form { margin:.25rem .55rem; }
+.profile-signout { margin-block:2rem; padding-top:1rem; border-top:1px solid var(--rule); }
+.profile-signout button { background:transparent; color:var(--terracotta); }
 .sanctuary-split { display:grid; gap:1.5rem; align-items:start; }
 .sanctuary-primary { min-width:0; }
 .philosophical-panel { min-width:0; padding:1rem; border:1px solid var(--theme-border,#dacebc); border-top:3px double var(--theme-gold,#a18554); background:var(--theme-raised,#f1eade); overflow-wrap:anywhere; }

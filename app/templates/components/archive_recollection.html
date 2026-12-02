@@ -34,7 +34,7 @@
     <ul class="archive-activity">
       {% for item in upcoming %}
         <li><a href="{{ url_for('flashcards.deck', deck_id=item.deck_id) }}">{{ item.question }}</a>
-          <span class="archive-meta">{{ item.archive_name }} · {{ item.due_at.strftime('%b %d, %H:%M') }} UTC</span></li>
+          <span class="archive-meta">{{ item.archive_name }} · {{ (item.due_at|local_time).strftime('%b %d, %H:%M') }}</span></li>
       {% else %}<li>No upcoming reviews.</li>{% endfor %}
     </ul>
   </section>

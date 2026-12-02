@@ -1,5 +1,7 @@
 {% extends "standalone_layout.html" %}
 {% block title %}Scholar Profile{% endblock %}
+{% block head %}<script defer src="{{ url_for('static', filename='js/entry_dialog.js') }}"></script>{% endblock %}
+{% block dialogs %}{% include "components/entry_dialog.html" %}{% endblock %}
 {% block content %}
 <header class="archive-heading"><div><h1>Scholar Profile</h1><p>Manage your account and Sanctuary preferences.</p></div></header>
 {% include "_workspace_messages.html" %}
@@ -40,8 +42,7 @@
   <section id="preferences" class="archive-panel">
     <h2>Preferences</h2>
     <ul>
-      <li><a href="{{ url_for('study.index', _anchor='timezone') }}">Planner timezone</a></li>
-      <li><a href="{{ url_for('archives.labels') }}">Archive classifications</a></li>
+      <li><a href="{{ url_for('archives.labels') }}" data-entry-dialog="Manage classifications">Manage classifications</a></li>
       <li><a href="{{ url_for('news.sources') }}">Agora sources and bookmarks</a></li>
       <li><a href="{{ url_for('support.index') }}">Correspondence</a></li>
     </ul>
@@ -52,4 +53,11 @@
     </form>
   </section>
 </div>
+<section class="profile-signout" aria-labelledby="signout-heading">
+  <h2 id="signout-heading">Sign out</h2>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Log out</button>
+  </form>
+</section>
 {% endblock %}

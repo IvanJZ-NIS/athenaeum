@@ -2,7 +2,7 @@
 {% block title %}Manage Agora sources{% endblock %}
 {% block planner_content %}
 <header class="archive-heading">
-  <div><h1>Manage Agora sources</h1><p>Follow publishers and save websites for your reading list.</p></div>
+  <div><h1>Manage Agora sources</h1><p>Follow publishers for The Agora.</p></div>
   <a href="{{ url_for('main.dashboard') }}#agora">Return to The Agora</a>
 </header>
 {% if ready %}
@@ -27,8 +27,8 @@
     </article>
   {% else %}<p class="archive-empty">No approved sources match this search.</p>{% endfor %}
   <section id="bookmarks">
-    <h2>Website bookmarks</h2>
-    <p>Save a website to open it yourself, including a site or video channel without an approved feed.</p>
+    <h2>Saved reading list</h2>
+    <p>Articles saved from The Agora and websites you add yourself appear here.</p>
     <form method="POST" action="{{ url_for('news.bookmark') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="bookmark-title">Title</label><input id="bookmark-title" name="title" maxlength="150" required>
@@ -43,7 +43,7 @@
           <button type="submit" aria-label="Remove {{ item.title }}">Remove</button>
         </form>
       </li>
-    {% else %}<li>No saved websites yet.</li>{% endfor %}
+    {% else %}<li>No saved articles or websites yet.</li>{% endfor %}
     </ul>
   </section>
 {% else %}<p class="archive-empty">Apply migration 010 to manage Agora sources.</p>{% endif %}

@@ -62,7 +62,7 @@ def test_remember_restore_rotation_expiry_and_logout(app):
     stale.set_cookie(COOKIE_NAME, token)
     assert stale.get("/dashboard").location == "/auth/login"
 
-    assert submit(reopened, "/auth/logout", form="/dashboard").location == "/auth/login"
+    assert submit(reopened, "/auth/logout", form="/auth/profile").location == "/auth/login"
     assert not rows(app, "SELECT token_hash FROM remember_tokens WHERE user_id=%s", (user_id,))
     reopened.set_cookie(COOKIE_NAME, replacement)
     assert reopened.get("/dashboard").location == "/auth/login"

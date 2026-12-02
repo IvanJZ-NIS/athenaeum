@@ -17,8 +17,9 @@ def zone_for(name=DEFAULT_ZONE):
         raise ValueError("Use an IANA timezone such as Asia/Manila or America/New_York.") from None
 
 
-def local_time(utc_value, zone):
-    return utc_value.replace(tzinfo=timezone.utc).astimezone(zone)
+def local_time(utc_value, zone=None):
+    utc = utc_value.replace(tzinfo=timezone.utc) if utc_value.tzinfo is None else utc_value
+    return utc.astimezone(zone or zone_for())
 
 
 def _as_utc(local_value):

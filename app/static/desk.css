@@ -29,19 +29,12 @@
 .desk-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; flex-wrap: wrap; }
 .desk-heading > a, .desk-meta { color: var(--theme-muted,#5d534a); font: .77rem/1.55 var(--ui); }
 .desk-heading > a { color: var(--terracotta); }
-.desk-feed-controls { display: flex; gap: .55rem .75rem; flex-wrap: wrap; align-items: center; }
-.desk-feed-controls form, .heat-filters { display: flex; gap: .4rem .55rem; flex-wrap: wrap; align-items: center; }
+.heat-filters { display: flex; gap: .4rem .55rem; flex-wrap: wrap; align-items: center; }
 .desk-filter-field { display: inline-flex; gap: .4rem; align-items: center; min-width: 0; max-width: 100%; }
 .desk-filter-field select { min-width: 0; }
 .desk-main :is(button, input, select) { font: .78rem/1.3 var(--ui); }
 .desk-main button { border-radius: .18rem; }
-.desk-feed, .desk-obligations, .desk-links { list-style: none; margin: 0; padding: 0; }
-.desk-feed > li { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
-.desk-feed > li:last-child { margin-bottom: .8rem; }
-.desk-feed p { margin: 0 0 .2rem; }
-.desk-feed h3 { margin: 0 0 .25rem; font-size: 1.23rem; }
-.desk-feed h3 a { color: var(--ink); text-decoration: none; }
-.desk-feed h3 a:hover { text-decoration: underline; }
+.desk-obligations, .desk-links { list-style: none; margin: 0; padding: 0; }
 .desk-obligations > li, .desk-links > li { border-bottom: 1px solid var(--rule); padding: .45rem 0; overflow-wrap: anywhere; }
 .desk-obligations form { margin-top: .35rem; }
 .desk-obligations button { padding: .2rem .4rem; background: transparent; color: var(--terracotta); }

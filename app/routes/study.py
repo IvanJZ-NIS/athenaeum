@@ -10,6 +10,7 @@ from app.repositories.classification_repository import ClassificationRepository,
 from app.repositories.study_repositories import StudySessionRepository as Sessions
 from app.repositories.subject_repository import SubjectRepository
 from app.routes.planner_access import planner_access
+from app.routes.entry_dialog import form_saved, fragment_requested
 from app.routes.archive_access import owned_archive
 from app.services.planner_time import duration_label, local_time
 from app.services.study_analytics_service import StudyAnalyticsService
@@ -188,9 +189,12 @@ def edit(session_id=None):
             submission = request.form.get("submission") or submission
             response_status = 400
         else:
+            if record is None and fragment_requested():
+                flash("Study record saved.", "success")
+                return form_saved()
             return redirect(url_for("study.detail", session_id=session_id))
     return render_template("planner/manual_entry.html", record=record, draft=draft, zone=zone,
-                           submission=submission, **_choices(record)), response_status
+                           submission=submission, dialog=record is None and fragment_requested(), **_choices(record)), response_status
 
 
 @study_bp.post("/<int:session_id>/delete")
@@ -205,15 +209,3 @@ def delete(session_id):
         flash(str(error), "error")
         return redirect(url_for("study.detail", session_id=session_id))
     return redirect(url_for("study.history"))
-
-
-@study_bp.post("/timezone")
-@planner_access
-def timezone():
-    try:
-        StudyService.set_timezone(g.user.user_id, request.form.get("timezone", ""))
-    except ValueError as error:
-        flash(str(error), "error")
-        return _tracker(status=400)
-    flash("Planner timezone saved.", "success")
-    return redirect(url_for("study.index"))

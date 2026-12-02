@@ -89,7 +89,8 @@ def test_profile_updates_and_revokes_old_sessions(app):
     profile = client.get("/auth/profile")
     assert profile.status_code == 200
     assert profile.headers["Cache-Control"] == "private, no-store"
-    assert b"Return to Sanctuary Desk" in profile.data and b"sanctuary-bookmark" not in profile.data
+    assert b"Athenaeum home" in profile.data and b"sanctuary-bookmark" not in profile.data
+    assert b'"/auth/logout"' in profile.data
     assert b"sanctuary-bookmark" not in client.get("/support/").data
     assert b"sanctuary-bookmark" in client.get("/archives/").data
     details = {
@@ -176,7 +177,7 @@ def test_schema_and_registration_session_workflow(app):
     assert client.get("/admin/dashboard").status_code == 403
     assert client.get("/auth/logout").status_code == 405
     assert client.post("/auth/logout").status_code == 400
-    assert submit(client, "/auth/logout", form="/dashboard").location == "/auth/login"
+    assert submit(client, "/auth/logout", form="/auth/profile").location == "/auth/login"
     assert client.get("/subjects/").location == "/auth/login"
     assert login(client, account).location == "/dashboard"
 
@@ -203,7 +204,7 @@ def test_learning_workspace(app):
     dashboard = client.get("/dashboard")
     assert b"Welcome back, Test Learner" in dashboard.data
     assert b"No outstanding deadlines" in dashboard.data
-    for href in (b'"/archives/"', b'"/calendar/?date=', b'"/support/"', b'"/auth/logout"'):
+    for href in (b'"/archives/"', b'"/calendar/?date=', b'"/support/"', b'"/auth/profile"'):
         assert href in dashboard.data
 
     subject = {"name": "MySQL engineering", "description": "SQL and Flask", "color": "#5C6146"}

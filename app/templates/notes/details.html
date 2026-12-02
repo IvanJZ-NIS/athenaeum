@@ -4,7 +4,7 @@
   {% include "archives/_breadcrumbs.html" %}
   {% include "_workspace_messages.html" %}
   <h1>{{ note.title }}</h1>
-  <p class="archive-meta">{{ note.word_count }} words · Updated {{ note.updated_at.strftime('%b %d, %Y %H:%M') }}</p>
+  <p class="archive-meta">{{ note.word_count }} words · Updated {{ (note.updated_at|local_time).strftime('%b %d, %Y %H:%M') }}</p>
   <article class="archive-document-text">{{ note.content }}</article>
   {% if not archive.is_archived %}
     <a href="{{ url_for('notes.edit', note_id=note.note_id) }}">Edit or move folio</a>

@@ -1,9 +1,11 @@
-{% extends "workspace.html" %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}{{ 'Edit archive' if archive else 'Create archive' }}{% endblock %}
 {% block content %}
-  {% include "archives/_breadcrumbs.html" %}
-  <h1>{{ 'Edit archive' if archive else 'Create archive' }}</h1>
-  {% include "_workspace_messages.html" %}
+  {% if not dialog %}
+    {% include "archives/_breadcrumbs.html" %}
+    <h1>{{ 'Edit archive' if archive else 'Create archive' }}</h1>
+    {% include "_workspace_messages.html" %}
+  {% endif %}
   {% set color = request.form.get('color', archive.color if archive else '#5E2819') %}
   {% set custom = request.form.get('custom_color', color if color not in presets.values() else '') %}
   {% set subject_id = request.form.get('subject_id', archive.subject_id if archive and archive.subject_id else '') %}
@@ -13,16 +15,17 @@
     <input id="name" name="name" maxlength="150" required value="{{ request.form.get('name', archive.name if archive else '') }}">
     <label for="description">Description</label>
     <textarea id="description" name="description" maxlength="3000">{{ request.form.get('description', (archive.description or '') if archive else '') }}</textarea>
-    <label for="subject_id">Primary classification (optional)</label>
-    <select id="subject_id" name="subject_id">
+    <label for="subject_id">Default classification (optional)</label>
+    <select id="subject_id" name="subject_id" aria-describedby="archive-classification-help">
       <option value="">Personal collection</option>
       {% for subject in subjects %}
         <option value="{{ subject.subject_id }}" {% if subject_id|string == subject.subject_id|string %}selected{% endif %}>{{ subject.name }}{% if subject.is_archived %} (Archived){% endif %}</option>
       {% endfor %}
     </select>
+    <p class="archive-meta" id="archive-classification-help">Used when study sessions are started from this archive. Additional labels help you filter and organize folders.</p>
     {% if labels_ready %}
       <input type="hidden" name="edit_labels" value="yes">
-      <fieldset class="planner-fieldset"><legend>Archive classifications</legend>
+      <fieldset class="planner-fieldset"><legend>Additional labels</legend>
         {% for item in subjects %}
           <label><input type="checkbox" name="label_id" value="{{ item.subject_id }}"
             {% if (request.method == 'POST' and item.subject_id|string in request.form.getlist('label_id')) or

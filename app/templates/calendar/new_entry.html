@@ -1,12 +1,21 @@
-{% extends "planner/base.html" %}
-{% block title %}New planner entry{% endblock %}
+{% extends "modal_fragment.html" if dialog else "planner/base.html" %}
+{% block title %}New Planner Entry{% endblock %}
 {% block planner_content %}
-<h1>New planner entry</h1>
+{% if not dialog %}<h1>New Planner Entry</h1>{% endif %}
 {% if archive %}<p class="archive-meta">{{ archive.name }}</p>{% endif %}
-<div class="archive-grid">
-  <article><h2><a href="{{ url_for('tasks.create', archive_id=archive.archive_id if archive else none, date=date, label_id=label_id) }}">Task or assignment</a></h2><p>Track progress, priority, and an optional deadline.</p></article>
+{% set options = dict(archive_id=archive.archive_id if archive else none, date=date, label_id=label_id) %}
+{% if not dialog %}<form method="get">
+  <input type="hidden" name="date" value="{{ date }}">
+  {% if archive %}<input type="hidden" name="archive_id" value="{{ archive.archive_id }}">{% endif %}
+  {% if label_id %}<input type="hidden" name="label_id" value="{{ label_id }}">{% endif %}
+{% endif %}
+<label for="entry_type">Entry type</label>
+<select id="entry_type" name="entry_type" {% if dialog %}data-entry-picker{% endif %}>
+  <option value="{{ url_for('tasks.create', **options) if dialog else 'task' }}">Task or assignment</option>
   {% for category in event_types %}
-    <article><h2><a href="{{ url_for('calendar.edit', archive_id=archive.archive_id if archive else none, date=date, label_id=label_id, type=category) }}">{{ 'Personal event' if category == 'Personal' else category }}</a></h2></article>
+    <option value="{{ url_for('calendar.edit', type=category, **options) if dialog else category }}">{{ 'Personal event' if category == 'Personal' else category }}</option>
   {% endfor %}
-</div>
+</select>
+{% if dialog %}<div data-entry-fields></div>
+{% else %}<button type="submit">Continue</button></form>{% endif %}
 {% endblock %}

@@ -10,7 +10,7 @@
 {% for note in notes %}
   <article>
     <h3><a href="{{ url_for('notes.detail', note_id=note.note_id) }}">{{ note.title }}</a></h3>
-    <p class="archive-meta">{% if note.is_pinned %}Pinned · {% endif %}{{ note.word_count }} words · Updated {{ note.updated_at.strftime('%b %d, %Y') }}</p>
+    <p class="archive-meta">{% if note.is_pinned %}Pinned · {% endif %}{{ note.word_count }} words · Updated {{ (note.updated_at|local_time).strftime('%b %d, %Y') }}</p>
     <p>{{ note.excerpt }}</p>
     {% if not archive.is_archived %}
       {% if recall_ready %}<div class="archive-links">{{ generation_links(archive.archive_id, 'note:' ~ note.note_id) }}</div>{% endif %}

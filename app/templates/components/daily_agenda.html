@@ -1,6 +1,6 @@
-{% macro daily_agenda(day, entries) %}
+{% macro daily_agenda(day, entries, show_heading=true) %}
 <section aria-label="Selected date agenda">
-  <h2>{{ day.strftime('%A, %B %d, %Y') }}</h2>
+  {% if show_heading %}<h2>{{ day.strftime('%A, %B %d, %Y') }}</h2>{% endif %}
   {% for item in entries %}
   <article class="planner-entry{% if item.source == 'task' and item.completed %} planner-task-done{% endif %}" style="--entry-color: {{ item.color }}" data-calendar-key="{{ item.key }}">
     <h3><a href="{{ url_for(item.endpoint, **item.link) }}">{{ item.title }}</a></h3>

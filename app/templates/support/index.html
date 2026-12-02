@@ -48,7 +48,7 @@
             <p>{{ item.category }}</p>
             <p>{{ item.description }}</p>
             <p>Status: {{ item.status }}</p>
-            <p>Submitted: {{ item.created_at }}</p>
+            <p>Submitted {{ (item.created_at|local_time).strftime('%b %d, %Y %H:%M') }}</p>
 
             {% if item.admin_response %}
                 <h4>Curator's Response</h4>

@@ -36,7 +36,7 @@
   .standalone-header:has(.theme-candle) { flex-wrap:wrap; }
   .sanctuary-header:has(.theme-candle) { gap:.55rem; }
   .sanctuary-header .sanctuary-kicker { max-width:43%; }
-  .sanctuary-account summary > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .profile-link > span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
 @media (prefers-reduced-motion:reduce) {
   .theme-candle *, [data-theme="lumen"][data-theme-changing] .candle-flame { animation:none !important; transition:none; }

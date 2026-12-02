@@ -1,56 +1,51 @@
 <section id="agora" aria-labelledby="agora-heading">
-  <div class="desk-heading"><h2 id="agora-heading">The Agora</h2><a href="{{ url_for('news.sources') }}">Manage sources</a></div>
+  <div class="desk-heading"><h2 id="agora-heading">The Agora</h2>
+    <div class="archive-links">
+      <a href="{{ url_for('news.sources') }}">Manage sources</a>
+      {% if agora_ready %}<a href="{{ url_for('news.sources', _anchor='bookmarks') }}">Saved reading list</a>{% endif %}
+    </div>
+  </div>
   {% if not agora_ready %}
     <p class="archive-empty">Apply migration 010 to enable subscriptions and bookmarks.</p>
   {% elif not news_sources %}
-    <p class="archive-empty">Follow a source to start building your reading list.</p>
+    <p class="archive-empty">Follow a source to see its latest articles here.</p>
   {% else %}
-    <div class="desk-feed-controls">
-      <form method="GET" action="{{ url_for('main.dashboard') }}#agora">
-        {% for key, value in params.items() if key not in ('source', 'category') %}
-          <input type="hidden" name="{{ key }}" value="{{ value }}">
-        {% endfor %}
-        <span class="desk-filter-field">
-          <label for="feed-source">Source</label>
-          <select id="feed-source" name="source">
-            <option value="">All followed sources</option>
-            {% for source in news_sources %}<option value="{{ source.source_id }}" {% if params.get('source') == source.source_id %}selected{% endif %}>{{ source.name }}</option>{% endfor %}
-          </select>
-        </span>
-        <span class="desk-filter-field">
-          <label for="feed-category">Category</label>
-          <select id="feed-category" name="category">
-            <option value="">All categories</option>
-            {% for category in news_sources|map(attribute='category')|unique|sort %}
-              <option value="{{ category }}" {% if params.get('category') == category %}selected{% endif %}>{{ category }}</option>
-            {% endfor %}
-          </select>
-        </span>
-        <button type="submit">Filter</button>
-      </form>
+    <div class="agora-controls">
       <form method="POST" action="{{ url_for('news.refresh') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         {% for key, value in params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
         <button type="submit">Refresh sources</button>
       </form>
+      <p class="desk-meta">{% if last_refresh %}Last successful refresh {{ (last_refresh|local_time(zone)).strftime('%b %d, %Y at %H:%M') }}{% else %}Waiting for the first successful refresh.{% endif %}</p>
     </div>
-    <p class="desk-meta">{% if last_refresh %}Last successful refresh {{ (last_refresh|local_time(zone)).strftime('%b %d, %Y at %H:%M') }}{% else %}Waiting for the first successful refresh.{% endif %}</p>
-    <ol class="desk-feed">
-      {% for item in articles %}
-        <li>
-          <p class="desk-meta">{{ item.name }} · {{ item.category }} · {{ item.content_type }}</p>
-          <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h3>
-          {% if item.excerpt %}<p>{{ item.excerpt }}</p>{% endif %}
-          {% if item.published_at %}<time class="desk-meta" datetime="{{ item.published_at.isoformat() }}Z">{{ (item.published_at|local_time(zone)).strftime('%b %d, %Y') }}</time>
-          {% else %}<span class="desk-meta">Publication date unavailable</span>{% endif %}
-        </li>
-      {% else %}<li><p>No cached headlines match this view. Refresh your followed sources or clear the filters.</p></li>{% endfor %}
-    </ol>
-  {% endif %}
-  {% if bookmarks %}
-    <h3>Saved websites</h3>
-    <ul class="desk-links">
-      {% for item in bookmarks %}<li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></li>{% endfor %}
-    </ul>
+    {% if articles %}
+      <div data-agora-carousel data-featured="{{ request.args.get('featured', '') }}" aria-label="Latest from your sources" role="region">
+        <div class="agora-controls" data-agora-controls hidden>
+          <button type="button" data-agora-step="-1" aria-label="Previous featured item">‹</button>
+          <span data-agora-position role="status"></span>
+          <button type="button" data-agora-step="1" aria-label="Next featured item">›</button>
+        </div>
+        {% for item in articles %}
+          <article class="agora-card" data-agora-item="{{ item.item_id }}">
+            <p class="desk-meta">{{ item.name }} · {{ item.category }} · {{ item.content_type }}</p>
+            <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h3>
+            {% if item.excerpt %}<p>{{ item.excerpt|truncate(145) }}</p>{% endif %}
+            <div class="agora-controls">
+              {% if item.published_at %}<time class="desk-meta" datetime="{{ item.published_at.isoformat() }}Z">Published {{ (item.published_at|local_time(zone)).strftime('%b %d, %Y') }}</time>
+              {% else %}<span class="desk-meta">Publication date unavailable</span>{% endif %}
+              {% if item.bookmark_id %}
+                <span class="archive-meta">Saved</span>
+              {% else %}
+                <form method="POST" action="{{ url_for('news.save_article', item_id=item.item_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  {% for key, value in params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+                  <button type="submit">Save article</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}<p class="archive-empty">No cached headlines are available. Try refreshing your followed sources.</p>{% endif %}
   {% endif %}
 </section>

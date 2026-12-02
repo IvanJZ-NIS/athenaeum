@@ -42,6 +42,39 @@ class NewsRepository:
         return select(sql + " ORDER BY i.published_at DESC,i.item_id DESC LIMIT %s", (*params, limit))
 
     @staticmethod
+    def featured_candidates(user_id, approved_ids, *, source_id=None, category=""):
+        if not approved_ids:
+            return []
+        placeholders = ", ".join(["%s"] * len(approved_ids))
+        return select(f"""
+            WITH candidates AS (
+                SELECT i.item_id,i.title,i.url,i.excerpt,i.content_type,i.published_at,
+                    s.name,s.category,s.source_id,b.bookmark_id,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY s.source_id ORDER BY i.published_at DESC,i.item_id DESC
+                    ) AS latest
+                FROM user_news_sources p JOIN news_sources s USING (source_id)
+                JOIN news_items i USING (source_id)
+                LEFT JOIN news_bookmarks b ON b.user_id=p.user_id AND b.url_key=i.entry_key
+                WHERE p.user_id=%s AND p.is_enabled=TRUE AND s.is_active=TRUE
+                    AND s.source_id IN ({placeholders})
+                    AND (%s IS NULL OR s.source_id=%s) AND (%s='' OR s.category=%s)
+                    AND (i.published_at IS NULL OR i.published_at<=UTC_TIMESTAMP())
+            )
+            SELECT * FROM candidates WHERE latest<=%s ORDER BY published_at DESC,item_id DESC
+        """, (user_id, *approved_ids, source_id, source_id, category, category, max(30, len(approved_ids))))
+
+    @staticmethod
+    def followed_item(user_id, item_id):
+        return select("""
+            SELECT i.title,i.url,s.source_key,s.feed_url
+            FROM user_news_sources p JOIN news_sources s USING (source_id)
+            JOIN news_items i USING (source_id)
+            WHERE p.user_id=%s AND p.is_enabled=TRUE AND s.is_active=TRUE AND i.item_id=%s
+                AND (i.published_at IS NULL OR i.published_at<=UTC_TIMESTAMP())
+        """, (user_id, item_id), one=True)
+
+    @staticmethod
     def subscribe(user_id, source_id, enabled):
         with learner_transaction(user_id):
             if not select("SELECT source_id FROM news_sources WHERE source_id=%s AND is_active=TRUE",

@@ -2,11 +2,10 @@
 {% from "archives/_actions.html" import management %}
 {% block title %}The Archive{% endblock %}
 {% block content %}
-  {% include "archives/_breadcrumbs.html" %}
   <div class="archive-heading">
     <div><h1>The Archive</h1><p>Organize documents, folios, and summaries in personal folders.</p></div>
-    <div class="archive-links"><a href="{{ url_for('archives.labels') }}">Manage classifications</a>
-      <a class="archive-button" href="{{ url_for('archives.edit') }}">Create archive</a></div>
+    <div class="archive-links"><a href="{{ url_for('archives.labels') }}" data-entry-dialog="Manage classifications" data-entry-refresh>Manage classifications</a>
+      <a class="archive-button" href="{{ url_for('archives.edit') }}" data-entry-dialog="Create archive">Create archive</a></div>
   </div>
   {% include "_workspace_messages.html" %}
   <nav aria-label="Archive views">
@@ -17,6 +16,7 @@
     {% if archived %}<input type="hidden" name="view" value="archived">{% endif %}
     <label for="q">Search folders</label>
     <input id="q" name="q" value="{{ search }}" maxlength="150" type="search">
+    <span class="archive-classification-filter" data-entry-refresh-region="classification-filter" {% if not classifications %}hidden{% endif %}>
     {% if classifications %}
       <label for="label_id">Classification</label>
       <select id="label_id" name="label_id">
@@ -24,9 +24,10 @@
         {% for item in classifications %}<option value="{{ item.subject_id }}" {% if item.subject_id == label_id %}selected{% endif %}>{{ item.name }}</option>{% endfor %}
       </select>
     {% endif %}
+    </span>
     <button type="submit">Search</button>
   </form>
-  <div class="archive-grid">
+  <div class="archive-grid" data-entry-refresh-region="archive-folders">
     {% for folder in archives %}
       <article class="archive-card" style="--folder-color: {{ folder.color }}">
         <span class="archive-folder-icon" aria-hidden="true"></span>
@@ -41,7 +42,7 @@
           <p class="archive-meta">{{ folder.document_count }} documents · {{ folder.note_count }} folios · {{ folder.summary_count }} summaries</p>
           {% if folder.card_count is not none %}<p class="archive-meta">{{ folder.card_count }} flashcards · {{ folder.quiz_count }} quizzes</p>{% endif %}
           {% if study_seconds.get(folder.archive_id) %}<p class="archive-meta">{{ study_seconds[folder.archive_id]|duration_label }} completed study</p>{% endif %}
-          <p class="archive-meta">Updated <time datetime="{{ folder.updated_at.isoformat() }}">{{ folder.updated_at.strftime('%b %d, %Y') }}</time></p>
+          <p class="archive-meta">Updated <time datetime="{{ folder.updated_at.isoformat() }}">{{ (folder.updated_at|local_time).strftime('%b %d, %Y') }}</time></p>
         </div>
         {{ management(folder) }}
       </article>

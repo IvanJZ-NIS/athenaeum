@@ -5,7 +5,7 @@ from app.repositories.archive_repository import ArchiveRepository
 from app.repositories.classification_repository import ClassificationRepository as Labels, classifications_ready
 from app.repositories.study_repositories import StudySessionRepository as Sessions, learner_transaction
 from app.repositories.subject_repository import SubjectRepository
-from app.services.planner_time import optional_id, parse_local, text_field, zone_for
+from app.services.planner_time import optional_id, parse_local, text_field
 from app.services.study_timer import SessionStatus as Status, StudyTimer
 from app.services.study_tokens import issue, read
 
@@ -175,9 +175,3 @@ class StudyService:
             if row["status"] != Status.COMPLETED:
                 raise ValueError("Only completed records can be deleted.")
             Sessions.delete_completed(user_id, session_id)
-
-    @staticmethod
-    def set_timezone(user_id, value):
-        zone = zone_for(value)
-        with learner_transaction(user_id):
-            Sessions.set_timezone(user_id, zone.key)

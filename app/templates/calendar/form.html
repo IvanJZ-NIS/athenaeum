@@ -1,7 +1,7 @@
-{% extends "planner/base.html" %}
+{% extends "modal_fragment.html" if dialog else "planner/base.html" %}
 {% block title %}{{ 'Edit event' if record else 'Add event' }}{% endblock %}
 {% block planner_content %}
-<h1>{{ 'Edit event' if record else 'Add to your calendar' }}</h1>
+{% if not dialog %}<h1>{{ 'Edit event' if record else 'Add to your calendar' }}</h1>{% endif %}
 <p class="archive-meta">Timed events and reminders use {{ zone.key }}. All-day dates are inclusive.</p>
 <form method="POST" class="study-fields">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -10,10 +10,14 @@
   <input id="title" name="title" value="{{ draft.title or '' }}" maxlength="150" required>
   <label for="description">Description (optional)</label>
   <textarea id="description" name="description" maxlength="4000">{{ draft.description or '' }}</textarea>
+  {% if dialog %}
+  <input type="hidden" name="event_type" value="{{ draft.event_type }}">
+  {% else %}
   <label for="event_type">Category</label>
   <select id="event_type" name="event_type">
     {% for item in types %}<option value="{{ item }}" {% if item == draft.event_type %}selected{% endif %}>{{ item }}</option>{% endfor %}
   </select>
+  {% endif %}
   {% if linked %}
     <label for="archive_id">Archive (optional)</label>
     <select id="archive_id" name="archive_id">
@@ -32,14 +36,14 @@
     {% for item in tasks %}<option value="{{ item.task_id }}" {% if item.task_id|string == draft.task_id|string %}selected{% endif %}>{{ item.title }}</option>{% endfor %}
   </select>
   <label><input type="checkbox" id="is_all_day" name="is_all_day" value="yes" {% if draft.is_all_day %}checked{% endif %}> All-day event</label>
-  <p class="archive-meta">Use the fields for your selected event type. The other fields are ignored.</p>
-  <fieldset class="planner-fieldset"><legend>All-day dates</legend>
+  {% if not dialog %}<p class="archive-meta">Use the fields for your selected event type. The other fields are ignored.</p>{% endif %}
+  <fieldset class="planner-fieldset" data-all-day-fields><legend>All-day dates</legend>
     <label for="start_date">First day</label>
     <input id="start_date" name="start_date" type="date" value="{{ draft.start_date or '' }}">
     <label for="end_date">Last day (optional)</label>
     <input id="end_date" name="end_date" type="date" value="{{ draft.end_date or '' }}">
   </fieldset>
-  <fieldset class="planner-fieldset"><legend>Timed event</legend>
+  <fieldset class="planner-fieldset" data-timed-fields><legend>Timed event</legend>
     <label for="start_at">Starts</label>
     <input id="start_at" name="start_at" type="datetime-local" step="1" value="{{ draft.start_at or '' }}">
     <label for="end_at">Ends (optional)</label>

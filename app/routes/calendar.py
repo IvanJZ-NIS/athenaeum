@@ -9,8 +9,9 @@ from app.repositories.classification_repository import planner_links_ready
 from app.repositories.subject_repository import SubjectRepository
 from app.repositories.task_repository import TaskRepository
 from app.routes.planner_access import planner_access
+from app.routes.entry_dialog import form_saved, fragment_requested
 from app.services.calendar_service import CalendarService, PlannerFilter
-from app.services.planner_time import MAX_YEAR, MIN_YEAR, local_time, optional_id, parse_date
+from app.services.planner_time import local_time, optional_id, parse_date
 from app.services.reminder_service import ReminderService
 
 
@@ -40,7 +41,7 @@ def planner_context(zone, archive=None):
     user_id = g.user.user_id
     linked = planner_links_ready()
     try:
-        selected = parse_date(request.args["date"]) if "date" in request.args else today
+        selected = CalendarService.period_date(request.args, today)
         archive_id = archive.archive_id if archive else optional_id(request.args.get("archive_id"))
         label_id = optional_id(request.args.get("label_id"))
     except ValueError as error:
@@ -74,16 +75,14 @@ def planner_context(zone, archive=None):
         for item in entries:
             if item.source != "study" and not item.completed:
                 upcoming.setdefault(item.key, (day, item))
-    month = selected.replace(day=1)
-    prev_month = (month - timedelta(days=1)).replace(day=1)
-    next_month = (month + timedelta(days=32)).replace(day=1)
+    view = request.args.get("view", "month")
+    if view not in CalendarService.VIEWS:
+        abort(400)
     params = {"archive_id": archive_id, "label_id": label_id, "type": entry_type or None, "status": task_status or None}
     if archive:
         params["section"] = "planner"
     return {
-        "calendar": CalendarService.month(user_id, selected, zone, filters),
-        "previous": prev_month if prev_month.year >= MIN_YEAR else None,
-        "following": next_month if next_month.year <= MAX_YEAR else None,
+        "calendar": CalendarService.period(user_id, selected, zone, filters, view),
         "today": today, "zone": zone, "reminders": ReminderService.agenda(user_id, now, zone, filters),
         "filters": filters, "types": types, "task_status": task_status, "params": params,
         "planner_endpoint": "archives.detail" if archive else "calendar.index",
@@ -108,8 +107,17 @@ def new_entry():
     archive = ArchiveRepository.find_by_id(g.user.user_id, archive_id) if archive_id else None
     if archive_id and (not archive or archive.is_archived):
         abort(404)
+    event_types = CalendarService.event_types(planner_links_ready())
+    entry_type = request.args.get("entry_type")
+    if entry_type:
+        if entry_type not in (*event_types, "task"):
+            abort(400)
+        options = dict(archive_id=archive_id, label_id=label_id, date=selected)
+        if entry_type == "task":
+            return redirect(url_for("tasks.create", **options))
+        return redirect(url_for("calendar.edit", type=entry_type, **options))
     return render_template("calendar/new_entry.html", archive=archive, date=selected, label_id=label_id,
-                           event_types=CalendarService.event_types(planner_links_ready()))
+                           event_types=event_types, dialog=fragment_requested())
 
 
 @calendar_bp.route("/create", methods=["GET", "POST"])
@@ -130,6 +138,9 @@ def edit(event_id=None):
             flash(str(error), "error")
             response_status = 400
         else:
+            if not record and fragment_requested():
+                flash("Calendar entry saved.", "success")
+                return form_saved()
             return redirect(url_for("calendar.detail", event_id=event_id))
     elif record:
         for field in ("start_at", "end_at", "reminder_at"):
@@ -153,7 +164,8 @@ def edit(event_id=None):
         archive = ArchiveRepository.find_by_id(user_id, archive_id) if archive_id else None
         if archive_id and (not archive or archive.is_archived):
             abort(404)
-        draft.update(start_date=selected.isoformat(), is_all_day=event_type != CalendarService.PLANNED_STUDY,
+        draft.update(start_date=selected.isoformat(), start_at=selected.isoformat() + "T09:00",
+                     is_all_day=event_type != CalendarService.PLANNED_STUDY,
                      event_type=event_type, color="#5C6146", archive_id=archive_id,
                      subject_id=request.args.get("label_id", type=int) or (archive.subject_id if archive else None))
     subjects = [s for s in SubjectRepository.find_all(user_id, include_archived=True)
@@ -165,7 +177,7 @@ def edit(event_id=None):
             archives.append(existing)
     return render_template("calendar/form.html", record=record, draft=draft, zone=zone, types=types,
                            linked=linked, archives=archives, subjects=subjects,
-                           tasks=TaskRepository.find_all(user_id)), response_status
+                           tasks=TaskRepository.find_all(user_id), dialog=not record and fragment_requested()), response_status
 
 
 @calendar_bp.get("/<int:event_id>")

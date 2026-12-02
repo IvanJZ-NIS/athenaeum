@@ -224,9 +224,13 @@ def test_manual_study_associations_overlap_and_calendar_sources(app, monkeypatch
                   "start_at": "2026-11-30T01:00", "end_at": "2026-11-30T02:00", "color": "#674a13"}
     timed = submit(owner, create_event, timed_data).location
     assert timed and b"Early lecture" in owner.get(nov).data
-    assert submit(owner, "/study/timezone", {"timezone": "America/New_York"}, form="/study/").status_code == 302
-    assert b"Early lecture" not in owner.get(nov).data
-    assert b"Early lecture" in owner.get("/calendar/?date=2026-11-29").data
+    with app.app_context(), get_db().cursor() as cursor:
+        cursor.execute("UPDATE users SET study_timezone='America/New_York' WHERE user_id=%s",
+                       (rows(app, "SELECT user_id FROM calendar_events WHERE title='Early lecture'")[0]["user_id"],))
+        get_db().commit()
+    assert owner.get("/study/").data.find(b"Save timezone") == -1
+    assert b"Early lecture" in agenda(nov)
+    assert b"Early lecture" not in agenda("/calendar/?view=day&date=2026-11-29")
     assert b"Updated reminder" in owner.get(nov).data
     assert submit(owner, f"/tasks/{task_id}/delete", form=f"/tasks/{task_id}/edit").status_code == 302
     assert b"Related task" not in owner.get(event).data

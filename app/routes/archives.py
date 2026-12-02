@@ -14,10 +14,11 @@ from app.repositories.summary_repository import SummaryRepository
 from app.routes.archive_access import archive_access, owned_archive
 from app.routes.calendar import planner_context
 from app.routes.dialectics import recollection_context
+from app.routes.entry_dialog import form_saved, fragment_requested
 from app.routes.study import archive_tracker
 from app.routes.subjects import labels_page
 from app.services.archive_service import ArchiveService
-from app.services.planner_time import DEFAULT_ZONE, optional_id, zone_for
+from app.services.planner_time import optional_id, zone_for
 from app.services.quote_service import QuoteService
 from app.utils.decorators import learner_required
 
@@ -30,8 +31,8 @@ SECTIONS = {
 }
 
 
-def archive_reflection(zone_name):
-    return QuoteService.select_daily_quote(curated_quotes(), zone_name, theme="knowledge")
+def archive_reflection():
+    return QuoteService.select_daily_quote(curated_quotes(), theme="knowledge")
 
 
 @archives_bp.get("/")
@@ -55,12 +56,11 @@ def index():
     tags = ClassificationRepository.archives(user_id, [folder.archive_id for folder in folders]) if ready else {}
     tracker_ready = planner_ready()
     study_seconds = StudySessionRepository.archive_totals(user_id) if tracker_ready else {}
-    zone_name = (StudySessionRepository.timezone(user_id) if tracker_ready else None) or DEFAULT_ZONE
     return render_template("archives/index.html", archives=folders, archived=archived, search=search,
                            classifications=SubjectRepository.find_all(user_id, include_archived=True) if ready else [],
                            tags=tags, label_id=label_id, study_seconds=study_seconds, recall_ready=recall_ready,
                            recollection=recollection_context(user_id) if recall_ready else {},
-                           reflection=archive_reflection(zone_name))
+                           reflection=archive_reflection())
 
 
 @archives_bp.get("/labels")
@@ -80,8 +80,7 @@ def detail(archive_id, section):
     ready = classifications_ready()
     tags = ClassificationRepository.archives(user_id, [archive_id]).get(archive_id, []) if ready else []
     tracker_ready = planner_ready()
-    zone_name = (StudySessionRepository.timezone(user_id) if tracker_ready else None) or DEFAULT_ZONE
-    context = {"recall_ready": study_ready(), "tags": tags, "reflection": archive_reflection(zone_name)}
+    context = {"recall_ready": study_ready(), "tags": tags, "reflection": archive_reflection()}
     if section == "overview":
         context["recent"] = ArchiveRepository.recent_content(user_id, archive_id=archive_id)
         if context["recall_ready"] and not archive.is_archived:
@@ -104,7 +103,7 @@ def detail(archive_id, section):
         context["tracker_ready"] = tracker_ready
         context["archive_planner_ready"] = tracker_ready and planner_links_ready()
         if tracker_ready and (section == "study" or context["archive_planner_ready"]):
-            zone = zone_for(zone_name)
+            zone = zone_for()
             context.update(archive_tracker(archive, zone, tags) if section == "study" else planner_context(zone, archive))
     return render_template("archives/detail.html", archive=archive, sections=SECTIONS, section=section, **context)
 
@@ -132,6 +131,8 @@ def edit(archive_id=None):
             status = 400
         else:
             flash("Archive saved.", "success")
+            if archive is None and fragment_requested():
+                return form_saved(location="archives.index")
             return redirect(url_for("archives.detail", archive_id=archive_id))
     subjects = [
         subject for subject in SubjectRepository.find_all(user_id, include_archived=True)
@@ -139,7 +140,8 @@ def edit(archive_id=None):
         or (archive and archive.subject_id == subject.subject_id)
     ]
     return render_template("archives/form.html", archive=archive, presets=ArchiveService.COLORS, subjects=subjects,
-                           labels_ready=ready, current_labels=current_labels), status
+                           labels_ready=ready, current_labels=current_labels,
+                           dialog=archive is None and fragment_requested()), status
 
 
 @archives_bp.post("/<int:archive_id>/archive")

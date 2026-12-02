@@ -8,7 +8,7 @@
       {% for endpoint, label, illustration, active in [
         ('main.dashboard','Sanctuary Desk','temple',group == 'main'),
         ('archives.index','The Archive','book',archive_area),
-        ('study.index','Study Contemplation Tracker','hourglass',group in ('study','calendar','tasks'))] %}
+        ('study.index','Study Contemplation Tracker','hourglass',group in ('study','calendar','tasks') or request.endpoint == 'planner')] %}
         <a href="{{ url_for(endpoint) }}"{% if active %} aria-current="{{ 'page' if request.endpoint == endpoint else 'location' }}"{% endif %}>
           {% include "components/bookmark_illustration.html" %}
           <span>{{ label }}</span>

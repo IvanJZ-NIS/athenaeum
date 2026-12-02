@@ -4,12 +4,14 @@
 {% from "components/task_list.html" import task_list with context %}
 <div class="study-actions">
   {% if can_create %}
-    <a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat(), archive_id=filters.archive_id, label_id=filters.label_id) }}">New entry</a>
+    <a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat(), archive_id=filters.archive_id, label_id=filters.label_id) }}" data-entry-dialog="New Planner Entry">New entry</a>
   {% endif %}
   {% if not archive %}<a href="{{ url_for('study.history') }}">Completed study history</a>{% endif %}
 </div>
 <form method="GET" action="{{ url_for(planner_endpoint, archive_id=archive.archive_id, section='planner') if archive else url_for(planner_endpoint) }}" class="planner-filters">
   <input type="hidden" name="date" value="{{ calendar.selected.isoformat() }}">
+  <input type="hidden" name="view" value="{{ calendar.view }}">
+  {% if task_status %}<input type="hidden" name="status" value="{{ task_status }}">{% endif %}
   {% if planner_archives %}
     <label for="filter_archive">Archive</label>
     <select id="filter_archive" name="archive_id">
@@ -29,8 +31,10 @@
   </select>
   <button type="submit">Apply filters</button>
 </form>
-{{ calendar_grid(calendar, today, previous, following, planner_endpoint, params) }}
-{{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected]) }}
+{{ calendar_grid(calendar, today, planner_endpoint, params) }}
+{% if calendar.view != 'year' %}
+  {{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected], calendar.view != 'day') }}
+{% endif %}
 <section aria-labelledby="upcoming-obligations">
   <h2 id="upcoming-obligations">Upcoming obligations</h2>
   <ul class="archive-activity">
@@ -44,13 +48,13 @@
   <h2 id="planner-tasks">Tasks and assignments</h2>
   <nav aria-label="Filter tasks by status">
     {% for value, label in [('', 'All tasks'), ('Pending','Pending'), ('In Progress','In Progress'), ('Completed','Completed')] %}
-    <a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), **dict(params, status=value or none)) }}" {% if task_status == value %}aria-current="page"{% endif %}>{{ label }}</a>
+    <a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), view=calendar.view, **dict(params, status=value or none)) }}" {% if task_status == value %}aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
   {{ task_list(tasks, today, archive is defined and archive) }}
   <nav aria-label="Task pages">
-    {% if page > 1 %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), page=page-1, **params) }}">Previous page</a>{% endif %}
-    {% if has_next %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), page=page+1, **params) }}">Next page</a>{% endif %}
+    {% if page > 1 %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), view=calendar.view, page=page-1, **params) }}">Previous page</a>{% endif %}
+    {% if has_next %}<a href="{{ url_for(planner_endpoint, date=calendar.selected.isoformat(), view=calendar.view, page=page+1, **params) }}">Next page</a>{% endif %}
   </nav>
 </section>
 {% endif %}

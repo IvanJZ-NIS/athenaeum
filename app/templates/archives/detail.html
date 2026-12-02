@@ -43,7 +43,7 @@
       <article>
         <h3><a href="{{ url_for('materials.summary', material_id=item.material_id) }}">{{ item.body.title }}</a></h3>
         <p>{{ item.source_title }}</p>
-        <p class="archive-meta">Updated {{ item.updated_at.strftime('%b %d, %Y') }} · {{ 'Local extractive' if item.provider == 'local-extractive' else 'Manual' }}</p>
+        <p class="archive-meta">Updated {{ (item.updated_at|local_time).strftime('%b %d, %Y') }} · {{ 'Local extractive' if item.provider == 'local-extractive' else 'Manual' }}</p>
         {% if recall_ready and not archive.is_archived %}
           <div class="archive-links">{{ generation_links(archive.archive_id, 'summary:' ~ item.summary_id) }}</div>
         {% endif %}

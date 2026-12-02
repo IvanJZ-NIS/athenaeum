@@ -3,7 +3,7 @@
 {% block title %}Study history{% endblock %}
 {% block planner_content %}
 <h1>Study history</h1>
-<a class="archive-button" href="{{ url_for('study.edit') }}">Log past study</a>
+<a class="archive-button" href="{{ url_for('study.edit') }}" data-entry-dialog="Log past study">Log past study</a>
 {{ history_list(recent, zone) }}
 <nav aria-label="History pages">
   {% if page > 1 %}<a href="{{ url_for('study.history', page=page-1) }}">Previous page</a>{% endif %}

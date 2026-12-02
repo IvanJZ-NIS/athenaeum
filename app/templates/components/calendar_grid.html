@@ -1,40 +1,66 @@
-{% macro calendar_grid(calendar, today, previous, following, endpoint='calendar.index', params={}, anchor='') %}
-<section class="planner-calendar" aria-label="Monthly calendar">
-  <div class="archive-heading">
-    <h2>{{ calendar.selected.strftime('%B %Y') }}</h2>
-    <nav aria-label="Calendar months">
-      {% if previous %}<a href="{{ url_for(endpoint, date=previous.isoformat(), **params) }}{{ anchor }}">Previous month</a>{% endif %}
-      <a href="{{ url_for(endpoint, date=today.isoformat(), **params) }}{{ anchor }}">Today</a>
-      {% if following %}<a href="{{ url_for(endpoint, date=following.isoformat(), **params) }}{{ anchor }}">Next month</a>{% endif %}
-    </nav>
+{% macro calendar_grid(calendar, today, endpoint, params={}, anchor=none, compact=false) %}
+{% set selected = calendar.selected.isoformat() %}
+{% set view = calendar.view %}
+{% set query = params if compact else dict(params, view=view) %}
+<section class="planner-calendar" aria-label="Planner calendar">
+  <div class="calendar-toolbar">
+    <h2>{{ calendar.heading }}</h2>
+    <div class="calendar-arrows">
+      {% for label, symbol, day in [('Previous', '‹', calendar.previous), ('Next', '›', calendar.following)] %}
+        {% if day %}<a class="calendar-arrow" href="{{ url_for(endpoint, date=day.isoformat(), _anchor=anchor, **query) }}" aria-label="{{ label }} {{ view }}" title="{{ label }} {{ view }}">{{ symbol }}</a>{% endif %}
+      {% endfor %}
+    </div>
+    <form method="get" action="{{ url_for(endpoint, _anchor=anchor, **({'archive_id': params.archive_id, 'section': params.section} if endpoint == 'archives.detail' else {})) }}" class="calendar-period" data-calendar-period data-selected="{{ selected }}">
+      {% for key, value in params.items() if value is not none and key != 'section' and not (endpoint == 'archives.detail' and key == 'archive_id') %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endfor %}
+      {% if not compact %}
+      <label for="calendar-view">View</label>
+      <select name="view" id="calendar-view">
+        {% for option in ['year','month','week','day'] %}<option value="{{ option }}" {% if view == option %}selected{% endif %}>{{ option|capitalize }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <label for="calendar-period">{{ {'year':'Year','month':'Month','week':'Date in week','day':'Date'}[view] }}</label>
+      <input id="calendar-period" name="{{ 'period_date' if compact else 'period' }}" required
+        {% if view == 'year' %}type="number" min="1900" max="9998" value="{{ selected[:4] }}"
+        {% elif view == 'month' %}type="month" min="1900-01" max="9998-12" value="{{ selected[:7] }}"
+        {% else %}type="date" min="1900-01-01" max="9998-12-31" value="{{ selected }}"{% endif %}>
+      <button type="submit">Go</button>
+    </form>
   </div>
-  <div class="planner-month">
-    {% for label in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}
-    <span class="planner-weekday">{{ label }}</span>
-    {% endfor %}
-    {% for week in calendar.weeks %}
-    {% for day in week %}
-    {% set entries = calendar.agenda[day] %}
-    {% if 1900 <= day.year <= 9998 %}
-    <a href="{{ url_for(endpoint, date=day.isoformat(), **params) }}{{ anchor }}" class="planner-day {% if day.month != calendar.selected.month %}planner-adjacent{% endif %}"
-       {% if day == calendar.selected %}aria-current="page"{% endif %}
-       aria-label="{{ day.strftime('%A, %B %d, %Y') }}{% if day == today %}, today{% endif %}{% if entries %}, {{ entries|length }} {{ 'entry' if entries|length == 1 else 'entries' }}{% endif %}">
-      <span>{{ day.day }}</span>
-      <span class="planner-dots" aria-hidden="true">
-      {% for item in entries[:3] %}<i style="--entry-color: {{ item.color }}"></i>{% endfor %}
-      {% if entries|length > 3 %}<small>+{{ entries|length - 3 }}</small>{% endif %}
-      </span>
-    </a>
-    {% else %}
-    <span class="planner-day planner-adjacent">{{ day.day }}</span>
-    {% endif %}
-    {% endfor %}
-    {% endfor %}
-  </div>
-  <div class="planner-key archive-meta" aria-label="Calendar color key">
-    <span><i style="--entry-color: #7A3E2D"></i> Task deadline</span>
-    <span><i style="--entry-color: #5C6146"></i> Study</span>
-    <span>Personal events use their chosen color</span>
-  </div>
+  {% if view == 'year' %}
+    <div class="calendar-year">
+      {% for month, count in calendar.months %}
+        <a class="planner-day" href="{{ url_for(endpoint, date=month.isoformat(), **dict(params, view='month')) }}">
+          <strong>{{ month.strftime('%B') }}</strong><span>{{ count }} {{ 'entry' if count == 1 else 'entries' }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% elif calendar.weeks %}
+    <div class="planner-month">
+      {% for label in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<span class="planner-weekday">{{ label }}</span>{% endfor %}
+      {% for week in calendar.weeks %}
+        {% for day in week %}
+          {% set entries = calendar.agenda[day] %}
+          {% if 1900 <= day.year <= 9998 %}
+            <a href="{{ url_for(endpoint, date=day.isoformat(), _anchor=anchor, **query) }}" class="planner-day {% if view == 'month' and day.month != calendar.selected.month %}planner-adjacent{% endif %}"
+              {% if day == calendar.selected %}aria-current="page"{% endif %}
+              aria-label="{{ day.strftime('%A, %B %d, %Y') }}{% if day == today %}, today{% endif %}{% if entries %}, {{ entries|length }} {{ 'entry' if entries|length == 1 else 'entries' }}{% endif %}">
+              <span>{{ day.day }}</span>
+              <span class="planner-dots" aria-hidden="true">
+                {% for item in entries[:3] %}<i style="--entry-color: {{ item.color }}"></i>{% endfor %}
+                {% if entries|length > 3 %}<small>+{{ entries|length - 3 }}</small>{% endif %}
+              </span>
+            </a>
+          {% else %}<span class="planner-day planner-adjacent">{{ day.day }}</span>{% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <div class="planner-key archive-meta" aria-label="Calendar color key">
+      <span><i style="--entry-color: #7A3E2D"></i> Task deadline</span>
+      <span><i style="--entry-color: #5C6146"></i> Study</span>
+      <span>Personal events use their chosen color</span>
+    </div>
+  {% endif %}
 </section>
 {% endmacro %}

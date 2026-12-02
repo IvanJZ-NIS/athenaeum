@@ -6,9 +6,11 @@ from flask import (
     url_for,
     flash,
     g,
-    abort
+    abort,
+    make_response
 )
 
+from app.routes.entry_dialog import fragment_requested
 from app.utils.decorators import learner_required
 from app.repositories.subject_repository import (
     SubjectRepository
@@ -41,7 +43,20 @@ def labels_page():
     return render_template(
         "subjects/index.html",
         subjects=[item for item in subjects if search.casefold() in item.name.casefold()], search=search,
+        dialog=fragment_requested(),
     )
+
+
+def _label_form(subject=None, status=200):
+    return make_response(render_template("subjects/form.html", subject=subject, dialog=fragment_requested()),
+                         status, {"Cache-Control": "private, no-store"})
+
+
+def _label_saved(message):
+    flash(message, "success")
+    if fragment_requested():
+        return labels_page(), {"Cache-Control": "private, no-store"}
+    return redirect(url_for("subjects.index"))
 
 
 @subjects_bp.route("/create", methods=["GET", "POST"])
@@ -62,20 +77,11 @@ def create():
 
             flash(str(error), "error")
 
-            return render_template(
-                "subjects/form.html",
-                subject=None
-            ), 400
+            return _label_form(status=400)
 
-        flash("A new field of inquiry has been created.",
-              "success")
+        return _label_saved("Classification created.")
 
-        return redirect(url_for("subjects.index"))
-
-    return render_template(
-        "subjects/form.html",
-        subject=None
-    )
+    return _label_form()
 
 
 @subjects_bp.route(
@@ -108,19 +114,11 @@ def edit(subject_id):
 
             flash(str(error), "error")
 
-            return render_template(
-                "subjects/form.html",
-                subject=subject
-            ), 400
+            return _label_form(subject, 400)
 
-        flash("Subject updated.", "success")
+        return _label_saved("Classification updated.")
 
-        return redirect(url_for("subjects.index"))
-
-    return render_template(
-        "subjects/form.html",
-        subject=subject
-    )
+    return _label_form(subject)
 
 
 @subjects_bp.post("/<int:subject_id>/archive")
@@ -141,9 +139,7 @@ def archive(subject_id):
         True
     )
 
-    flash("Subject archived.", "success")
-
-    return redirect(url_for("subjects.index"))
+    return _label_saved("Classification deactivated.")
 
 
 @subjects_bp.post("/<int:subject_id>/restore")
@@ -164,6 +160,4 @@ def restore(subject_id):
         False
     )
 
-    flash("Subject restored.", "success")
-
-    return redirect(url_for("subjects.index"))
+    return _label_saved("Classification restored.")

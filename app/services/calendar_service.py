@@ -1,7 +1,7 @@
 import re
-from calendar import Calendar
+from calendar import Calendar, monthrange
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 
 from app.models.calendar_event import CalendarItem
 from app.repositories.archive_repository import ArchiveRepository
@@ -10,7 +10,7 @@ from app.repositories.calendar_repository import CalendarRepository as Events
 from app.repositories.study_repositories import learner_transaction
 from app.repositories.subject_repository import SubjectRepository
 from app.repositories.task_repository import TaskRepository
-from app.services.planner_time import local_time, optional_id, parse_date, parse_local, text_field, utc_midnight
+from app.services.planner_time import MAX_YEAR, MIN_YEAR, local_time, optional_id, parse_date, parse_local, text_field, utc_midnight
 from app.services.study_analytics_service import StudyAnalyticsService
 
 
@@ -31,6 +31,7 @@ class PlannerFilter:
 
 
 class CalendarService:
+    VIEWS = ("year", "month", "week", "day")
     TYPES = ("Personal", "Reminder", "Examination", "Appointment", "Other")
     PLANNED_STUDY = "Scheduled Study"
 
@@ -102,9 +103,53 @@ class CalendarService:
 
     @staticmethod
     def month(user_id, selected, zone, filters=PlannerFilter()):
-        weeks = Calendar().monthdatescalendar(selected.year, selected.month)
-        return {"weeks": weeks, "selected": selected,
-                "agenda": CalendarService.items(user_id, weeks[0][0], weeks[-1][-1], zone, filters)}
+        return CalendarService.period(user_id, selected, zone, filters, "month")
+
+    @staticmethod
+    def period_date(args, today):
+        value = args.get("period") or args.get("date")
+        if not value:
+            return today
+        if re.fullmatch(r"[0-9]{4}", value):
+            value += "-01"
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
+            value += "-01"
+        return parse_date(value)
+
+    @staticmethod
+    def period(user_id, selected, zone, filters=PlannerFilter(), view="month"):
+        year, month = selected.year, selected.month
+        weeks, months = [], []
+        if view == "year":
+            first, last = date(year, 1, 1), date(year, 12, 31)
+            heading = str(year)
+            previous, following = first.replace(year=year - 1), first.replace(year=year + 1)
+        elif view == "month":
+            weeks = Calendar().monthdatescalendar(year, month)
+            first, last = weeks[0][0], weeks[-1][-1]
+            beginning = selected.replace(day=1)
+            previous = (beginning - timedelta(days=1)).replace(day=1)
+            following = (beginning + timedelta(days=monthrange(year, month)[1]))
+            heading = selected.strftime("%B %Y")
+        elif view == "week":
+            first = selected - timedelta(days=selected.weekday())
+            last = first + timedelta(days=6)
+            weeks = [[first + timedelta(days=offset) for offset in range(7)]]
+            previous, following = selected - timedelta(days=7), selected + timedelta(days=7)
+            heading = f"{first:%b %d} – {last:%b %d, %Y}"
+        else:
+            first = last = selected
+            previous, following = selected - timedelta(days=1), selected + timedelta(days=1)
+            heading = selected.strftime("%A, %B %d, %Y")
+        agenda = CalendarService.items(user_id, first, last, zone, filters)
+        if view == "year":
+            entries = {number: set() for number in range(1, 13)}
+            for day, items in agenda.items():
+                entries[day.month].update(item.key for item in items)
+            months = [(date(year, number, 1), len(keys)) for number, keys in entries.items()]
+        return dict(view=view, selected=selected, weeks=weeks, months=months, agenda=agenda,
+                    heading=heading, previous=previous if previous.year >= MIN_YEAR else None,
+                    following=following if following.year <= MAX_YEAR else None)
 
     @staticmethod
     def items(user_id, first, last, zone, filters=PlannerFilter()):

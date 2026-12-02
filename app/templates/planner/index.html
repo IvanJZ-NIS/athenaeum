@@ -5,7 +5,7 @@
 {% block planner_content %}
 <header class="archive-hero study-banner">
   <div><h1>Study Contemplation Tracker</h1><p>A running timer continues when you leave the page. Pause it whenever you take a break.</p></div>
-  <a href="{{ url_for('study.edit') }}" class="archive-button">Log past study</a>
+  <a href="{{ url_for('study.edit') }}" data-entry-dialog="Log past study" class="archive-button">Log past study</a>
 </header>
 {% if current %}
   {{ timer(current, elapsed) }}
@@ -38,13 +38,4 @@
   </section>
 </div>
 <section><h2>Recent sessions</h2>{{ history_list(recent, zone) }}<a href="{{ url_for('study.history') }}">View study history</a></section>
-<details class="study-delete" id="timezone">
-  <summary>Planner timezone · {{ zone.key }}</summary>
-  <form method="POST" action="{{ url_for('study.timezone') }}">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label for="timezone">IANA timezone</label>
-    <input id="timezone" name="timezone" value="{{ zone.key }}" maxlength="64" required>
-    <button type="submit">Save timezone</button>
-  </form>
-</details>
 {% endblock %}

@@ -72,7 +72,7 @@ def test_owner_preferences_shared_cache_and_failed_refresh(app, monkeypatch):
     assert b"once a minute" in client.get("/dashboard").data
     reset_cooldowns()
     submit(client, "/agora/refresh", form="/agora/")
-    assert len(rows(app, "SELECT item_id FROM news_items WHERE source_id=%s", (source_id,))) == 1
+    assert len(rows(app, "SELECT item_id FROM news_items WHERE source_id=%s AND title='Learning Python'", (source_id,))) == 1
 
     def unavailable(source):
         raise FeedError("synthetic network failure")
@@ -85,7 +85,7 @@ def test_owner_preferences_shared_cache_and_failed_refresh(app, monkeypatch):
 
     submit(client, "/agora/bookmark", {"title": "Reading journal", "url": "https://example.com/journal"}, form="/agora/")
     record, = rows(app, "SELECT bookmark_id FROM news_bookmarks WHERE title='Reading journal'")
-    assert b"Reading journal" in client.get("/dashboard").data
+    assert b"Reading journal" in client.get("/agora/").data
     assert b"Reading journal" not in other.get("/agora/").data
     delete = f"/agora/bookmark/{record['bookmark_id']}/delete"
     assert submit(other, delete, form="/agora/").status_code == 404

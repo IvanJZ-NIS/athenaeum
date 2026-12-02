@@ -6,7 +6,7 @@
 {% for document in documents %}
   <article>
     <h3><a href="{{ url_for('materials.open_document', material_id=document.material_id) }}">{{ document.title }}</a></h3>
-    <p class="archive-meta">{{ document.original_filename }} · PDF · {{ document.size_label }} · Uploaded {{ document.created_at.strftime('%b %d, %Y') }}</p>
+    <p class="archive-meta">{{ document.original_filename }} · PDF · {{ document.size_label }} · Uploaded {{ (document.created_at|local_time).strftime('%b %d, %Y') }}</p>
     {% if document.description %}<p>{{ document.description }}</p>{% endif %}
     <p class="archive-meta">{{ 'Summary available' if document.summary_id else 'No summary yet' }}</p>
     <div class="archive-links">

@@ -58,7 +58,7 @@
 <ul class="archive-activity">
   {% for review in reviews %}
     <li><a href="{{ url_for('flashcards.deck', deck_id=review.deck_id) }}">{{ review.question }}</a>
-      <span class="archive-meta">{{ review.archive_name }} · {{ review.rating }} · {{ review.reviewed_at.strftime('%b %d, %H:%M') }} UTC</span></li>
+      <span class="archive-meta">{{ review.archive_name }} · {{ review.rating }} · {{ (review.reviewed_at|local_time).strftime('%b %d, %H:%M') }}</span></li>
   {% else %}<li>No reviews yet.</li>{% endfor %}
 </ul>
 {% endmacro %}
@@ -67,7 +67,7 @@
 <ul class="archive-activity">
   {% for item in attempts %}
     <li><a href="{{ url_for('quizzes.result', quiz_id=item.quiz_id, attempt_id=item.attempt_id) }}">{{ item.quiz_title }} · {{ item.score }}%</a>
-      <span class="archive-meta">{{ item.attempted_at.strftime('%b %d, %Y %H:%M') }} UTC</span></li>
+      <span class="archive-meta">{{ (item.attempted_at|local_time).strftime('%b %d, %Y %H:%M') }}</span></li>
   {% else %}<li>No attempts yet.</li>{% endfor %}
 </ul>
 {% endmacro %}

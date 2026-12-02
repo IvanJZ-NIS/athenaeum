@@ -12,7 +12,7 @@ def test_desk_agenda_heatmap_and_timer_use_original_records(app, monkeypatch):
     account = register(client)
     assert login(client, account).status_code == login(other, register(other)).status_code == 302
     desk = client.get("/dashboard").data
-    for content in (b"Philosophy of the Day", b"George Long", b"CC0 1.0", b"Upcoming obligations",
+    for content in (b"Philosophy of the Day", b"Translated by", b"Upcoming obligations",
                     b"Study activity", b'The Agora', b'New entry'):
         assert content in desk
     assert b'data-stat="active-subjects"' not in desk
@@ -42,7 +42,9 @@ def test_desk_agenda_heatmap_and_timer_use_original_records(app, monkeypatch):
     desk = client.get("/dashboard" + chart_params).data
     assert b"Working through the text" in desk and b"Reading archive" in desk
     assert b"00:45:00 across 2 days" in desk and b"00:15:00 active" in desk
-    assert b"Working through the text" in client.get("/dashboard?date=2026-12-01").data
+    day = client.get("/dashboard?date=2026-12-01").data
+    assert b"Working through the text" not in day.split(b'id="desk-planner"')[1]
+    assert b"Working through the text" in client.get("/calendar/?view=day&date=2026-12-01").data
     assert other.get("/dashboard" + chart_params).status_code == 400
 
     assert submit(client, "/tasks/create", {"title": "Annotated essay", "priority": "High",
@@ -53,7 +55,7 @@ def test_desk_agenda_heatmap_and_timer_use_original_records(app, monkeypatch):
     path = f"/tasks/{task['task_id']}/status"
     assert submit(client, path, {"status": "Completed", "return_desk": "yes"}, form="/dashboard").location == "/dashboard#upcoming-heading"
     assert b"Annotated essay" not in client.get("/dashboard").data
-    submit(client, path, {"status": "Pending"}, form="/dashboard")
+    submit(client, path, {"status": "Pending"}, form="/planner/")
     assert b"Annotated essay" in client.get("/dashboard").data
     assert client.post("/study/start", data=signed_form(client, "/study/") | {"title": "Current objective"}).status_code == 302
     assert b"Current objective" in client.get("/dashboard").data

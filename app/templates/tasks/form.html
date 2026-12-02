@@ -1,12 +1,13 @@
-{% extends "workspace.html" %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}Learning Objective{% endblock %}
 {% block content %}
-    <h1>
+    {% if not dialog %}<h1>
         {{ 'Edit Objective' if task
            else 'Establish an Objective' }}
     </h1>
 
     {% include "_workspace_messages.html" %}
+    {% endif %}
 
     <form method="POST">
 
@@ -109,7 +110,7 @@
 
     </form>
 
-    <a href="{{ url_for('calendar.index', archive_id=current_archive) if linked else url_for('tasks.index') }}">
+    {% if not dialog %}<a href="{{ url_for('calendar.index', archive_id=current_archive) if linked else url_for('tasks.index') }}">
         Cancel
-    </a>
+    </a>{% endif %}
 {% endblock %}

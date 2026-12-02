@@ -1,9 +1,9 @@
-{% extends "planner/base.html" %}
+{% extends "modal_fragment.html" if dialog else "planner/base.html" %}
 {% from "planner/_fields.html" import study_fields %}
 {% block title %}{{ 'Correct study record' if record else 'Log past study' }}{% endblock %}
 {% block planner_content %}
-<h1>{{ 'Correct study record' if record else 'Log past study' }}</h1>
-<p class="archive-meta">Times use {{ zone.key }}.</p>
+{% if not dialog %}<h1>{{ 'Correct study record' if record else 'Log past study' }}</h1>{% endif %}
+<p class="archive-meta">Times use Philippine Standard Time (Asia/Manila).</p>
 <form method="POST" class="study-fields">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="timezone" value="{{ zone.key }}">
