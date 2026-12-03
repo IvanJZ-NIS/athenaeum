@@ -2,7 +2,7 @@
 <section id="daily-recollection" aria-labelledby="daily-recollection-title">
 <header class="archive-hero study-banner">
   <div><h2 id="daily-recollection-title">Daily Recollection</h2><p>Review flashcards and take quizzes from your active archives.</p></div>
-  {{ review_button('Start review') }}
+  <a class="archive-button" data-entry-dialog="Review All Flashcards" href="{{ url_for('dialectics.setup') }}">Review All Flashcards</a>
 </header>
 {{ counts_panel(counts) }}
 <div class="study-columns">
@@ -23,9 +23,9 @@
     <h2>Quizzes</h2>
     {% for quiz in quizzes %}
       <article class="study-collection" style="--folder-color: {{ quiz.color }}">
-        <h3><a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">{{ quiz.title }}</a></h3>
+        <h3>{{ quiz.title }}</h3>
         <p class="archive-meta">{{ quiz.archive_name }} · {{ quiz.question_count }} questions{% if quiz.best_score is not none %} · Best {{ quiz.best_score }}%{% endif %}</p>
-        <a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>
+        <a data-entry-dialog="Take quiz" data-entry-refresh href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>
       </article>
     {% else %}<p class="archive-empty">No active quizzes with questions yet.</p>{% endfor %}
   </section>

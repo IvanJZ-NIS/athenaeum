@@ -1,8 +1,8 @@
 <ul class="archive-activity">
   {% for item in recent %}
     <li>
-      <a href="{{ url_for('notes.detail', note_id=item.item_id) if item.kind == 'note' else url_for('materials.summary' if item.kind == 'summary' else 'materials.open_document', material_id=item.item_id) }}">{{ item.title }}</a>
-      <span class="archive-meta">{{ {'note': 'Folio', 'document': 'PDF document', 'summary': 'Summary'}[item.kind] }}{% if not archive %} · {{ item.archive_name }}{% endif %}{% if item.updated_at %} · {{ (item.updated_at|local_time).strftime('%b %d, %Y') }}{% endif %}</span>
+      <a {% if item.kind == 'document' %}data-entry-dialog="Document preview"{% endif %} href="{{ url_for('notes.detail', note_id=item.item_id) if item.kind == 'note' else url_for('materials.summary' if item.kind == 'summary' else 'materials.open_document', material_id=item.item_id) }}">{{ item.title }}</a>
+      <span class="archive-meta">{{ {'note': 'Folio', 'document': 'Document', 'summary': 'Summary'}[item.kind] }}{% if not archive %} · {{ item.archive_name }}{% endif %}{% if item.updated_at %} · {{ (item.updated_at|local_time).strftime('%b %d, %Y') }}{% endif %}</span>
     </li>
   {% else %}
     <li>No recent archive activity.</li>

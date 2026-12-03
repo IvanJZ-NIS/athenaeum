@@ -1,6 +1,19 @@
 from datetime import datetime, timezone
 
 from app.database import get_db
+from flask import g
+
+
+def has_column(table, column):
+    if "schema_columns" not in g:
+        g.schema_columns = {}
+    key = (table, column)
+    if key not in g.schema_columns:
+        g.schema_columns[key] = bool(select("""
+            SELECT 1 FROM information_schema.columns
+            WHERE table_schema=DATABASE() AND table_name=%s AND column_name=%s
+        """, key, one=True))
+    return g.schema_columns[key]
 
 
 def utc_now():

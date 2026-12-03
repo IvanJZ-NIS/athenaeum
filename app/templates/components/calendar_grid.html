@@ -2,15 +2,16 @@
 {% set selected = calendar.selected.isoformat() %}
 {% set view = calendar.view %}
 {% set query = params if compact else dict(params, view=view) %}
-<section class="planner-calendar" aria-label="Planner calendar">
+{% set calendar_anchor = anchor or 'planner-calendar' %}
+<section class="planner-calendar" id="planner-calendar" aria-label="Planner calendar">
   <div class="calendar-toolbar">
     <h2>{{ calendar.heading }}</h2>
     <div class="calendar-arrows">
       {% for label, symbol, day in [('Previous', '‹', calendar.previous), ('Next', '›', calendar.following)] %}
-        {% if day %}<a class="calendar-arrow" href="{{ url_for(endpoint, date=day.isoformat(), _anchor=anchor, **query) }}" aria-label="{{ label }} {{ view }}" title="{{ label }} {{ view }}">{{ symbol }}</a>{% endif %}
+        {% if day %}<a class="calendar-arrow" data-workspace-navigation href="{{ url_for(endpoint, date=day.isoformat(), _anchor=calendar_anchor, **query) }}" aria-label="{{ label }} {{ view }}" title="{{ label }} {{ view }}">{{ symbol }}</a>{% endif %}
       {% endfor %}
     </div>
-    <form method="get" action="{{ url_for(endpoint, _anchor=anchor, **({'archive_id': params.archive_id, 'section': params.section} if endpoint == 'archives.detail' else {})) }}" class="calendar-period" data-calendar-period data-selected="{{ selected }}">
+    <form method="get" data-workspace-navigation action="{{ url_for(endpoint, _anchor=calendar_anchor, **({'archive_id': params.archive_id, 'section': params.section} if endpoint == 'archives.detail' else {})) }}" class="calendar-period" data-calendar-period data-selected="{{ selected }}">
       {% for key, value in params.items() if value is not none and key != 'section' and not (endpoint == 'archives.detail' and key == 'archive_id') %}
         <input type="hidden" name="{{ key }}" value="{{ value }}">
       {% endfor %}
@@ -31,7 +32,7 @@
   {% if view == 'year' %}
     <div class="calendar-year">
       {% for month, count in calendar.months %}
-        <a class="planner-day" href="{{ url_for(endpoint, date=month.isoformat(), **dict(params, view='month')) }}">
+        <a class="planner-day" data-workspace-navigation href="{{ url_for(endpoint, date=month.isoformat(), **dict(params, view='month')) }}">
           <strong>{{ month.strftime('%B') }}</strong><span>{{ count }} {{ 'entry' if count == 1 else 'entries' }}</span>
         </a>
       {% endfor %}
@@ -43,7 +44,9 @@
         {% for day in week %}
           {% set entries = calendar.agenda[day] %}
           {% if 1900 <= day.year <= 9998 %}
-            <a href="{{ url_for(endpoint, date=day.isoformat(), _anchor=anchor, **query) }}" class="planner-day {% if view == 'month' and day.month != calendar.selected.month %}planner-adjacent{% endif %}"
+            <a href="{{ url_for(endpoint, date=day.isoformat(), _anchor=calendar_anchor, **query) }}"
+              data-entry-url="{{ url_for('calendar.agenda', date=day.isoformat(), view=view, **params) if not compact else url_for('calendar.agenda', date=day.isoformat()) }}"
+              data-entry-dialog="Calendar entries" data-entry-refresh class="planner-day {% if view == 'month' and day.month != calendar.selected.month %}planner-adjacent{% endif %}"
               {% if day == calendar.selected %}aria-current="page"{% endif %}
               aria-label="{{ day.strftime('%A, %B %d, %Y') }}{% if day == today %}, today{% endif %}{% if entries %}, {{ entries|length }} {{ 'entry' if entries|length == 1 else 'entries' }}{% endif %}">
               <span>{{ day.day }}</span>

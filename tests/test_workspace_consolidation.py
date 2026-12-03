@@ -146,7 +146,9 @@ def test_archive_classifications_timer_snapshot_and_planner(app, monkeypatch):
     assert session["archive_id"] == archive_id
     timer = f"/study/{session['session_id']}"
     instant[0] += timedelta(minutes=45)
-    assert submit(owner, timer + "/finish", {"revision": 0, "reflection": "Check argument validity."}, form=study).location == timer
+    assert submit(owner, timer + "/finish", {"revision": 0}, form=study).location == timer
+    assert submit(owner, timer + "/reflection", {"revision": 1, "reflection": "Check argument validity."},
+                  form=timer).location == timer + "#session-reflection"
     assert submit(owner, path + "/edit", form | {"label_id": programming}).location == path
     assert b"Recorded classifications" in owner.get(timer).data and b"Philosophy" in owner.get(timer).data
     with app.app_context():

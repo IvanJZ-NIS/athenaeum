@@ -18,6 +18,15 @@
 
     </form>
 
+    <section aria-label="Account counts">
+      <h2>Accounts</h2>
+      <ul>{% for row in accounts %}<li>{{ row.role|capitalize }} · {{ 'Active' if row.is_active else 'Inactive' }} · {{ row.total }}</li>{% endfor %}</ul>
+      <details><summary>Recent learner accounts</summary>
+        <ul>{% for learner in learners %}
+          <li>{{ learner.display_name }} ({{ learner.username }}) · {{ 'Active' if learner.is_active else 'Inactive' }}</li>
+        {% else %}<li>No learner accounts.</li>{% endfor %}</ul>
+      </details>
+    </section>
     <section>
 
         <p>Total Requests: {{ statistics.total }}</p>

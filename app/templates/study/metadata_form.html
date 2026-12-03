@@ -1,13 +1,21 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% block title %}{{ 'Edit' if editing else 'Create' }} {{ label | lower }}{% endblock %}
-{% block study_content %}
+{% block dialog_title %}{{ 'Edit' if editing else 'Create' }} {{ label|lower }}{% endblock %}
+{% block content %}
+{% if not dialog %}{% include "_workspace_messages.html" %}
 <h1>{{ 'Edit' if editing else 'Create' }} {{ label | lower }}</h1>
+{% endif %}
 <form method="POST" class="study-fields">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label for="{{ name_field }}">{{ name_field | capitalize }}</label>
   <input id="{{ name_field }}" name="{{ name_field }}" value="{{ draft.get(name_field) or '' }}" required maxlength="150">
   <label for="description">Description (optional)</label>
   <textarea id="description" name="description" maxlength="4000">{{ draft.description or '' }}</textarea>
+  {% if threshold_ready %}
+    <label for="threshold">Passing threshold (%)</label>
+    <input type="number" id="threshold" name="threshold" min="1" max="100" required value="{{ request.form.get('threshold', draft.get('passing_threshold', 75)) }}">
+  {% endif %}
   <button type="submit">Save {{ label | lower }}</button>
 </form>
+{% if dialog and quiz_data %}<a data-entry-step href="{{ url_for('quizzes.quiz', quiz_id=quiz_data.quiz_id) }}">Back to question list</a>{% endif %}
 {% endblock %}

@@ -1,31 +1,47 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% block title %}{{ quiz.title }}{% endblock %}
-{% block study_content %}
+{% block dialog_title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+{% if not dialog %}
+{% include "_workspace_messages.html" %}
 <nav aria-label="Quiz navigation">
-  <a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">Back to quiz</a>
   <a href="{{ url_for('archives.detail', archive_id=quiz.archive_id, section='quizzes') }}">Archive quizzes</a>
 </nav>
 <h1>{{ quiz.title }}{% if is_preview %} · Preview{% endif %}</h1>
+{% endif %}
 {% if quiz.description %}<p>{{ quiz.description }}</p>{% endif %}
 {% if questions %}
+  {% if dialog and not token %}
+    <form method="get" action="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">
+      <input type="hidden" name="shuffle" value="no">
+      <label><input type="checkbox" name="shuffle" value="yes"> Shuffle question order</label>
+      <button type="submit" name="begin" value="yes">Begin quiz</button>
+    </form>
+  {% else %}
   {% if not is_preview %}<p>Choose one answer for each question.</p>{% endif %}
-  <form method="POST" class="study-assessment">
+  <form method="POST" class="study-assessment" {% if dialog %}data-quiz-steps{% endif %}>
     {% if not is_preview %}
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="attempt_token" value="{{ token }}">
     {% endif %}
     {% for item in questions %}
-      <fieldset>
+      <fieldset {% if dialog %}data-quiz-question{% endif %}>
         <legend>{{ loop.index }}. {{ item.question }}</legend>
         {% for choice in item.choices %}
           <label class="study-choice"><input type="radio" name="answer_{{ item.question_id }}" value="{{ loop.index0 }}"
-            {% if answers.get(item.question_id) == loop.index0 %}checked{% endif %} {% if not is_preview %}required{% endif %}>
+            {% if answers.get(item.question_id) == loop.index0 %}checked{% endif %} {% if not dialog and not is_preview %}required{% endif %}>
             <span>{{ choice }}</span></label>
         {% endfor %}
       </fieldset>
     {% endfor %}
+    {% if dialog %}<div class="archive-links" data-quiz-navigation>
+      <button type="button" data-quiz-step="-1">Previous question</button>
+      <button type="button" data-quiz-step="1">Next question</button>
+      <p role="status" data-quiz-progress></p>
+    </div>{% endif %}
     {% if not is_preview %}<button type="submit">Submit answers</button>{% endif %}
   </form>
-  {% if not is_preview and request.method == 'POST' %}<p><a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Start a fresh attempt</a></p>{% endif %}
+  {% if request.method == 'POST' %}<p><a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Start a fresh attempt</a></p>{% endif %}
+  {% endif %}
 {% else %}<p class="archive-empty">This quiz has no questions yet.</p>{% endif %}
 {% endblock %}

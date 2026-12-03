@@ -6,8 +6,8 @@
 {% endmacro %}
 
 {% macro generation_links(archive_id, source) %}
-  <a href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='flashcards', source=source) }}">Generate flashcards</a>
-  <a href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='quizzes', source=source) }}">Generate quiz questions</a>
+  <a data-entry-dialog="Generate flashcards" data-entry-refresh href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='flashcards', source=source) }}">Generate flashcards</a>
+  <a data-entry-dialog="Generate quiz questions" data-entry-refresh href="{{ url_for('study_generation.draft', archive_id=archive_id, mode='quizzes', source=source) }}">Generate quiz questions</a>
 {% endmacro %}
 
 {% macro delete_control(action, label, consequence='') %}
@@ -42,7 +42,7 @@
 {% endmacro %}
 
 {% macro source_label(source) %}
-  {% if source %}<p class="archive-meta">Draft source · {{ source.title }}{% if source.page %} · PDF page {{ source.page }}{% endif %}</p>{% endif %}
+  {% if source %}<p class="archive-meta">Draft source · {{ source.title }}{% if source.page %} · {{ source.location or ('Page or section ' ~ source.page) }}{% endif %}</p>{% endif %}
 {% endmacro %}
 
 {% macro counts_panel(counts) %}
@@ -67,7 +67,7 @@
 <ul class="archive-activity">
   {% for item in attempts %}
     <li><a href="{{ url_for('quizzes.result', quiz_id=item.quiz_id, attempt_id=item.attempt_id) }}">{{ item.quiz_title }} · {{ item.score }}%</a>
-      <span class="archive-meta">{{ (item.attempted_at|local_time).strftime('%b %d, %Y %H:%M') }}</span></li>
+      <span class="archive-meta">{{ (item.attempted_at|local_time).strftime('%b %d, %Y %H:%M') }} · {{ item.correct_answers }}/{{ item.total_questions }} correct · {{ item.total_questions - item.correct_answers }} incorrect</span></li>
   {% else %}<li>No attempts yet.</li>{% endfor %}
 </ul>
 {% endmacro %}

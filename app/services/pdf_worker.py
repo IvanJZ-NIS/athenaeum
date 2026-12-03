@@ -55,7 +55,14 @@ if __name__ == "__main__":
             stream_decoding_work_maximum_length=12_000_000,
             jbig2dec_binary=None,
         ):
-            output = extract(Path(sys.argv[2]), sys.argv[1])
+            path = Path(sys.argv[2])
+            if path.suffix == ".pdf":
+                output = extract(path, sys.argv[1])
+            else:
+                # Isolated Python omits the script directory from its import path.
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+                from text_document import document_text
+                output = document_text(path, sys.argv[1])
     except Exception:
-        output = {"error": "The PDF is malformed or exceeds the processing limits."}
+        output = {"error": "The document is malformed or exceeds the processing limits."}
     print(json.dumps(output, ensure_ascii=True))

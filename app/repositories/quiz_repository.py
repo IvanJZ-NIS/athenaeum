@@ -1,6 +1,6 @@
 import json
 
-from app.repositories.study_repository import select, write
+from app.repositories.study_repository import has_column, select, write
 
 
 class QuizRepository:
@@ -46,8 +46,9 @@ class QuizRepository:
 
     @staticmethod
     def questions(user_id, quiz_id, *, lock=False):
-        rows = select("""
-            SELECT * FROM quiz_questions WHERE user_id=%s AND quiz_id=%s ORDER BY question_id
+        order = "sort_order IS NULL, sort_order, question_id" if has_column("quiz_questions", "sort_order") else "question_id"
+        rows = select(f"""
+            SELECT * FROM quiz_questions WHERE user_id=%s AND quiz_id=%s ORDER BY {order}
         """ + (" FOR UPDATE" if lock else ""), (user_id, quiz_id))
         for row in rows:
             row["choices"] = json.loads(row["choices"])
@@ -56,21 +57,32 @@ class QuizRepository:
         return rows
 
     @staticmethod
-    def add_question(user_id, quiz_id, candidate, source=None):
-        return write("""
-            INSERT INTO quiz_questions
-                (user_id, quiz_id, question, choices, correct_choice_index, explanation, source_snapshot)
-            VALUES (%s,%s,%s,%s,%s,%s,%s)
-        """, (user_id, quiz_id, candidate["question"], json.dumps(candidate["choices"]),
-              candidate["correct_choice_index"], candidate["explanation"], json.dumps(source) if source else None))
+    def reorder(user_id, quiz_id, questions):
+        for position, question_id in enumerate(questions, 1):
+            write("UPDATE quiz_questions SET sort_order=%s WHERE user_id=%s AND quiz_id=%s AND question_id=%s",
+                  (position, user_id, quiz_id, question_id))
 
     @staticmethod
-    def save_quiz(user_id, archive_id, title, description, quiz_id):
+    def add_question(user_id, quiz_id, candidate, source=None):
+        topic = has_column("quiz_questions", "topic")
+        return write(f"""
+            INSERT INTO quiz_questions
+                (user_id, quiz_id, question, choices, correct_choice_index, explanation, source_snapshot{', topic' if topic else ''})
+            VALUES (%s,%s,%s,%s,%s,%s,%s{', %s' if topic else ''})
+        """, (user_id, quiz_id, candidate["question"], json.dumps(candidate["choices"]),
+              candidate["correct_choice_index"], candidate["explanation"], json.dumps(source) if source else None,
+              *((candidate.get("topic"),) if topic else ())))
+
+    @staticmethod
+    def save_quiz(user_id, archive_id, title, description, quiz_id, threshold=75):
         if quiz_id is None:
-            return write("INSERT INTO quizzes (user_id, archive_id, title, description) VALUES (%s,%s,%s,%s)",
-                         (user_id, archive_id, title, description))
-        write("UPDATE quizzes SET title=%s, description=%s WHERE user_id=%s AND archive_id=%s AND quiz_id=%s",
-              (title, description, user_id, archive_id, quiz_id))
+            quiz_id = write("INSERT INTO quizzes (user_id, archive_id, title, description) VALUES (%s,%s,%s,%s)",
+                            (user_id, archive_id, title, description))
+        else:
+            write("UPDATE quizzes SET title=%s, description=%s WHERE user_id=%s AND archive_id=%s AND quiz_id=%s",
+                  (title, description, user_id, archive_id, quiz_id))
+        if has_column("quizzes", "passing_threshold"):
+            write("UPDATE quizzes SET passing_threshold=%s WHERE user_id=%s AND quiz_id=%s", (threshold, user_id, quiz_id))
         return quiz_id
 
     @staticmethod
@@ -80,6 +92,9 @@ class QuizRepository:
             WHERE user_id=%s AND quiz_id=%s AND question_id=%s
         """, (candidate["question"], json.dumps(candidate["choices"]), candidate["correct_choice_index"],
               candidate["explanation"], user_id, quiz_id, question_id))
+        if has_column("quiz_questions", "topic"):
+            write("UPDATE quiz_questions SET topic=%s WHERE user_id=%s AND quiz_id=%s AND question_id=%s",
+                  (candidate.get("topic"), user_id, quiz_id, question_id))
 
     @staticmethod
     def delete_question(user_id, quiz_id, question_id):
@@ -88,12 +103,16 @@ class QuizRepository:
 
     @staticmethod
     def add_attempt(user_id, quiz, submission_key, outcome, attempted_at):
-        return write("""
+        attempt = write("""
             INSERT INTO quiz_attempts
                 (user_id, quiz_id, submission_key, quiz_title, total_questions, correct_answers, score, attempted_at)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
         """, (user_id, quiz["quiz_id"], submission_key, quiz["title"], outcome["total_questions"],
               outcome["correct_answers"], outcome["score"], attempted_at))
+        if has_column("quiz_attempts", "passing_threshold"):
+            write("UPDATE quiz_attempts SET passing_threshold=%s WHERE user_id=%s AND attempt_id=%s",
+                  (quiz.get("passing_threshold", 75), user_id, attempt))
+        return attempt
 
     @staticmethod
     def add_answer(user_id, attempt_id, position, snapshot, result):
@@ -152,6 +171,14 @@ class QuizRepository:
     def attempt(user_id, quiz_id, attempt_id):
         return select("SELECT * FROM quiz_attempts WHERE user_id=%s AND quiz_id=%s AND attempt_id=%s",
                       (user_id, quiz_id, attempt_id), one=True)
+
+    @staticmethod
+    def previous_attempt(user_id, quiz_id, attempt):
+        return select("""
+            SELECT attempt_id,score FROM quiz_attempts WHERE user_id=%s AND quiz_id=%s
+             AND (attempted_at, attempt_id) < (%s,%s)
+            ORDER BY attempted_at DESC,attempt_id DESC LIMIT 1
+        """, (user_id, quiz_id, attempt["attempted_at"], attempt["attempt_id"]), one=True)
 
     @staticmethod
     def answers(user_id, attempt_id):

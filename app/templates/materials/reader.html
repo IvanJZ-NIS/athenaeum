@@ -1,19 +1,35 @@
-{% extends "workspace.html" %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}{{ material.title }}{% endblock %}
+{% block dialog_title %}{{ material.title }}{% endblock %}
 {% block content %}
-  {% include "archives/_breadcrumbs.html" %}
-  {% include "_workspace_messages.html" %}
-  <h1>{{ material.title }}</h1>
-  <p class="archive-meta">{{ material.original_filename }} · PDF · {{ material.size_label }}</p>
+  {% if not dialog %}{% include "archives/_breadcrumbs.html" %}<h1>{{ material.title }}</h1>{% endif %}
+  <p class="archive-meta">{{ material.original_filename }} · {{ material.size_label }}</p>
   <div class="archive-links">
-    <a href="{{ url_for('materials.download', material_id=material.material_id) }}">Download original PDF</a>
-    {% if not archive.is_archived or material.summary_id %}<a href="{{ url_for('materials.summary', material_id=material.material_id) }}">Document summary</a>{% endif %}
-    <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>
+    <a href="{{ url_for('materials.download', material_id=material.material_id) }}">Download original</a>
+    {% if not dialog %}<a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>{% endif %}
   </div>
-  {% if problem %}<p class="archive-empty">{{ problem }}</p>{% else %}
-    <h2>Extracted text</h2>
-    {% for page in pages %}
-      <article><h3>Page {{ page.page }}</h3><div class="archive-document-text">{{ page.text }}</div></article>
-    {% endfor %}
+  {% if problem %}<p class="archive-empty">{{ problem }}</p>{% endif %}
+  {% if pdf and pdf_available %}
+    <iframe class="document-pdf" src="{{ url_for('materials.inline_pdf', material_id=material.material_id) }}"
+            title="PDF preview of {{ material.original_filename }}"></iframe>
+  {% endif %}
+  {% if pages %}
+    <details {% if not pdf %}open{% endif %}><summary>{{ 'Extracted text' if pdf else 'Text preview · formatting and media may differ from the original' }}</summary>
+      {% for page in pages %}
+        <article><h3>{{ page.label or ('Page ' ~ page.page) }}</h3>
+          {% if page.blocks is defined %}
+            {% for block in page.blocks %}
+              {% if block.kind in ('ordered', 'bullets') %}
+                {% set tag = 'ol' if block.kind == 'ordered' else 'ul' %}
+                <{{ tag }}>{% for item in block['items'] %}<li>{{ item }}</li>{% endfor %}</{{ tag }}>
+              {% elif block.kind == 'code' %}<pre class="archive-document-text"><code>{{ block.text }}</code></pre>
+              {% else %}<p class="archive-document-text">{{ block.text }}</p>{% endif %}
+            {% endfor %}
+          {% else %}
+            {% for paragraph in page.text.split('\n\n') %}<p class="archive-document-text">{{ paragraph }}</p>{% endfor %}
+          {% endif %}
+        </article>
+      {% endfor %}
+    </details>
   {% endif %}
 {% endblock %}

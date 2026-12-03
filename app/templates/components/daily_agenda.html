@@ -1,4 +1,4 @@
-{% macro daily_agenda(day, entries, show_heading=true) %}
+{% macro daily_agenda(day, entries, show_heading=true, in_dialog=false) %}
 <section aria-label="Selected date agenda">
   {% if show_heading %}<h2>{{ day.strftime('%A, %B %d, %Y') }}</h2>{% endif %}
   {% for item in entries %}
@@ -17,6 +17,12 @@
     <p>All day{% if item.end and item.start.date() != item.end.date() %} · {{ item.start.strftime('%b %d') }} to {{ item.end.strftime('%b %d') }}{% endif %}</p>
     {% elif item.start %}
     <p>{{ item.start.strftime('%b %d, %H:%M') }}{% if item.end %} to {{ item.end.strftime('%b %d, %H:%M') }}{% endif %}</p>
+    {% endif %}
+    {% if in_dialog and item.source == 'task' and not item.completed %}
+      <form method="post" action="{{ url_for('tasks.update_status', task_id=item.link.task_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" name="status" value="Completed">Mark complete</button>
+      </form>
     {% endif %}
   </article>
   {% else %}<p class="archive-empty">Nothing scheduled for this date.</p>{% endfor %}

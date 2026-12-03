@@ -199,9 +199,13 @@ def update_status(task_id):
     except ValueError as error:
 
         flash(str(error), "error")
+        if fragment_requested():
+            return str(error), 400
 
     else:
         flash("Task progress updated.", "success")
+        if fragment_requested():
+            return form_saved()
 
     if request.form.get("return_desk") == "yes":
         return redirect(url_for("main.dashboard") + "#upcoming-heading")

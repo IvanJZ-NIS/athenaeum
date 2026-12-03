@@ -1,0 +1,24 @@
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
+{% block title %}Review flashcards{% endblock %}
+{% block dialog_title %}Review All Flashcards{% endblock %}
+{% block content %}
+  {% if not dialog %}<h1>Review All Flashcards</h1>{% include "_workspace_messages.html" %}{% endif %}
+  {% if decks %}
+    <form method="post" action="{{ url_for('dialectics.start', archive_id=archive_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset class="planner-fieldset" data-deck-checklist>
+        <legend>Decks</legend>
+        <div class="archive-links"><button type="button" data-deck-choice="all">Select all</button><button type="button" data-deck-choice="none">Deselect all</button></div>
+        {% for deck in decks %}
+          <label><input type="checkbox" name="deck_ids" value="{{ deck.deck_id }}" {% if not deck.card_count %}disabled{% elif request.method != 'POST' or deck.deck_id|string in request.form.getlist('deck_ids') %}checked{% endif %}>
+            {{ deck.archive_name ~ ' · ' if not archive_id else '' }}{{ deck.name }} · {{ deck.card_count }} cards</label>
+        {% endfor %}
+      </fieldset>
+      <label for="review_mode">Review mode</label>
+      <select name="mode" id="review_mode"><option value="practice">Practice Only</option><option value="scheduled" {% if request.form.get('mode') == 'scheduled' %}selected{% endif %}>Spaced Repetition</option></select>
+      <p class="archive-meta">Practice leaves every card’s schedule intact. Spaced repetition presents participating cards that are due.</p>
+      <label><input type="checkbox" name="shuffle" value="yes" {% if request.form.get('shuffle') %}checked{% endif %}> Shuffle cards</label>
+      <button type="submit">Begin review</button>
+    </form>
+  {% else %}<p class="archive-empty">Create a deck to start reviewing.</p>{% endif %}
+{% endblock %}

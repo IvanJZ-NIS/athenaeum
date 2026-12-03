@@ -27,12 +27,12 @@ class MaterialRepository:
             return Material(**row) if row else None
 
     @staticmethod
-    def create(user_id, archive_id, title, original_filename, stored_filename, file_size, description):
+    def create(user_id, archive_id, title, original_filename, stored_filename, file_size, description, mime_type):
         material_id, _ = ArchiveRepository.write("""
             INSERT INTO materials (user_id, archive_id, title, original_filename, stored_filename,
                                    mime_type, file_size, description, updated_at)
-            VALUES (%s, %s, %s, %s, %s, 'application/pdf', %s, %s, CURRENT_TIMESTAMP)
-        """, (user_id, archive_id, title, original_filename, stored_filename, file_size, description),
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
+        """, (user_id, archive_id, title, original_filename, stored_filename, mime_type, file_size, description),
             user_id=user_id, archive_ids=(archive_id,))
         return material_id
 

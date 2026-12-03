@@ -7,8 +7,6 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="revision" value="{{ current.revision }}">
     {% if in_archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
-    <label for="reflection">Reflection (optional)</label>
-    <textarea id="reflection" name="reflection" maxlength="4000">{{ current.reflection or '' }}</textarea>
     <div class="study-actions">
       {% set action = 'pause' if current.status == 'Running' else 'resume' %}
       <button type="submit" formaction="{{ url_for('study.transition', session_id=current.session_id, action=action) }}">{{ action|capitalize }}</button>

@@ -83,12 +83,14 @@ def test_timer_rollback_recovery_and_midnight_allocation(app, monkeypatch):
     assert submit(recreated, path + "/resume", {"revision": 1}, form="/study/").status_code == 302
     instant[0] += timedelta(minutes=20)
     assert b'data-study-seconds="3000" data-running="yes"' in recreated.get("/study/").data
-    finish = submit(recreated, path + "/finish", {"revision": 2, "reflection": "Pay attention to the premise."}, form="/study/")
+    finish = submit(recreated, path + "/finish", {"revision": 2, "reflection": "x" * 4001}, form="/study/")
     assert finish.location == path
     assert b"00:50:00" in recreated.get(path).data
+    assert submit(recreated, path + "/reflection", {"revision": 3, "reflection": "Pay attention to the premise."},
+                  form=path).location == path + "#session-reflection"
     assert b"Pay attention to the premise." in recreated.get(path).data
     assert submit(recreated, path + "/finish", {"revision": 2}, form="/study/").status_code == 302
-    assert submit(recreated, path + "/resume", {"revision": 3}, form="/study/").status_code == 302
+    assert submit(recreated, path + "/resume", {"revision": 4}, form="/study/").status_code == 302
     assert len(rows(app, "SELECT * FROM study_session_segments WHERE session_id=%s", (sid,))) == 2
     with app.app_context():
         days = StudyAnalyticsService.daily(user_id, date(2026, 11, 29), date(2026, 11, 30), zone_for())
@@ -96,11 +98,11 @@ def test_timer_rollback_recovery_and_midnight_allocation(app, monkeypatch):
     assert [item.completed_count for item in days.values()] == [0, 1]
     assert all(b"Read slowly" in recreated.get(f"/calendar/?date=2026-11-{day}").data for day in (29, 30))
 
-    correction = {"revision": 3, "timezone": "Asia/Manila", "title": "Read slowly",
+    correction = {"revision": 4, "timezone": "Asia/Manila", "title": "Read slowly",
                   "trim_at": "2026-11-30T00:30:00", "reflection": "Corrected reflection"}
     assert submit(recreated, path + "/edit", correction).location == path
     assert b"00:40:00" in recreated.get(path).data
-    assert submit(recreated, path + "/delete", {"revision": 4, "confirm": "yes"}, form=path).status_code == 302
+    assert submit(recreated, path + "/delete", {"revision": 5, "confirm": "yes"}, form=path).status_code == 302
     assert recreated.get(path).status_code == 404
     assert not rows(app, "SELECT * FROM study_session_segments WHERE session_id=%s", (sid,))
 

@@ -72,7 +72,7 @@ class StudyGenerationService:
                 # A clipped sentence could give a misleading answer.
                 end = max(snippet.rfind(mark) for mark in ".!?。！？")
                 snippet = snippet[:end + 1]
-            bounded.append({"page": page["page"], "text": snippet})
+            bounded.append({"page": page["page"], "text": snippet, "label": page.get("label")})
             remaining -= min(remaining, len(original))
         source = {"title": title, "pages": bounded}
         provider = LocalExtractiveProvider()
@@ -82,9 +82,11 @@ class StudyGenerationService:
             candidates = provider.generate_flashcards(source, count)
         allowed = {page["page"] for page in bounded if page["page"] is not None}
         candidates = validate_candidates(candidates, count, quiz=quiz, allowed_pages=allowed)
+        labels = {page["page"]: page["label"] for page in bounded if page["label"]}
         token = issue("study-generation", {
             "user_id": user_id, "archive_id": archive_id, "kind": kind, "source_id": source_id, "title": title,
             "id": uuid4().hex, "quiz": quiz, "pages": [candidate.get("source_reference") for candidate in candidates],
+            "locations": [labels.get(candidate.get("source_reference")) for candidate in candidates],
         })
         return candidates, token
 
@@ -112,6 +114,7 @@ class StudyGenerationService:
             for index, candidate in zip(retained, candidates):
                 source = {"kind": draft["kind"], "id": draft["source_id"], "archive_id": archive_id,
                           "title": draft["title"], "page": draft["pages"][index], "provider": "local-extractive",
+                          "location": (draft.get("locations") or [None] * len(draft["pages"]))[index],
                           "draft_id": draft["id"]}
                 if quiz:
                     Quizzes.add_question(user_id, target_id, candidate, source)

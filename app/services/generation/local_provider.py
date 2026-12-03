@@ -45,7 +45,8 @@ class LocalExtractiveProvider(StudyGenerationProvider):
             "title": source_content["title"][:150],
             "overview": " ".join(sentence for _, _, sentence in excerpts),
             "key_concepts": [word for word, _ in frequencies.most_common(8) if len(word) <= 200],
-            "definitions": [],
+            "definitions": [sentence for _, _, sentence in excerpts
+                            if re.match(r"^[\w -]{2,65}\s(?:is|are|means|refers to)\s", sentence, re.IGNORECASE)],
             "takeaways": [sentence for _, _, sentence in excerpts],
             "source_references": sorted({page for _, page, _ in excerpts}),
         }
@@ -63,8 +64,9 @@ class LocalExtractiveProvider(StudyGenerationProvider):
         candidates = []
         seen = set()
         for page in pages:
-            for sentence in SENTENCE_BREAK.split(" ".join(page["text"].split())):
-                if not 24 <= len(sentence) <= 450:
+            blocks = re.split(r"\n\s*\n", page["text"])
+            for sentence in (sentence for block in blocks for sentence in SENTENCE_BREAK.split(" ".join(block.split()))):
+                if not 24 <= len(sentence) <= 190 or sentence[-1] not in ".!?。！？":
                     continue
                 matches = [match for match in re.finditer(r"[^\W\d_]{4,}", sentence)
                            if match.group().casefold() in terms]
@@ -72,9 +74,16 @@ class LocalExtractiveProvider(StudyGenerationProvider):
                     continue
                 match = max(matches, key=lambda item: (terms[item.group().casefold()], len(item.group())))
                 answer = match.group()
-                blanked = re.sub(r"(?<!\w)" + re.escape(answer) + r"(?!\w)", "____", sentence,
-                                 flags=re.IGNORECASE)
-                question = f"Fill in the missing word: {blanked}"
+                term = re.escape(answer)
+                if len(re.findall(rf"\b{term}\b", sentence, re.IGNORECASE)) != 1:
+                    continue
+                definition = re.fullmatch(r"(?P<concept>[\w -]{2,48}?)\s+(?:is|means|refers to)\s+(?P<meaning>.+)[.。]", sentence)
+                if definition and len(definition["concept"].split()) <= 5 and not quiz:
+                    question = f"How does the source define {definition['concept']}?"
+                    answer = definition["meaning"]
+                else:
+                    blanked = sentence[:match.start()] + "____" + sentence[match.end():]
+                    question = f"Which term completes this statement? {blanked}"
                 if question.casefold() in seen:
                     continue
                 candidate = {"question": question, "explanation": sentence}
@@ -82,7 +91,8 @@ class LocalExtractiveProvider(StudyGenerationProvider):
                     candidate["source_reference"] = page["page"]
                 if quiz:
                     present = set(_terms(sentence))
-                    other = [term for term in terms if term not in present][:3]
+                    other = sorted((term for term in terms if term not in present),
+                                   key=lambda term: (abs(len(term) - len(answer)), -terms[term], term))[:3]
                     if not other:
                         continue
                     choices = sorted([answer, *other], key=str.casefold)

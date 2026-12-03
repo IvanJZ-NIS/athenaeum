@@ -10,6 +10,7 @@ from app.repositories.subject_repository import SubjectRepository
 from app.repositories.task_repository import TaskRepository
 from app.routes.planner_access import planner_access
 from app.routes.entry_dialog import form_saved, fragment_requested
+from app.routes.archive_access import owned_archive
 from app.services.calendar_service import CalendarService, PlannerFilter
 from app.services.planner_time import local_time, optional_id, parse_date
 from app.services.reminder_service import ReminderService
@@ -33,6 +34,18 @@ def _today():
 @planner_access
 def index():
     return render_template("calendar/index.html", **planner_context(g.planner_zone))
+
+
+@calendar_bp.get("/agenda")
+@planner_access
+def agenda():
+    archive_id = request.args.get("archive_id", type=int)
+    archive = owned_archive(archive_id) if archive_id is not None else None
+    context = planner_context(g.planner_zone, archive)
+    if not fragment_requested():
+        return redirect(url_for(context["planner_endpoint"], date=context["calendar"]["selected"].isoformat(),
+                                view=context["calendar"]["view"], _anchor="planner-calendar", **context["params"]))
+    return render_template("calendar/day_dialog.html", **context)
 
 
 def planner_context(zone, archive=None):

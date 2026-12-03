@@ -1,4 +1,5 @@
-<div data-entry-fragment data-entry-title="{% block dialog_title %}{% endblock %}">
+<div data-entry-fragment data-entry-title="{% block dialog_title %}{% endblock %}"
+  {% if wide_dialog %}data-entry-wide{% endif %}{% if resume_dialog %} data-entry-resume="{{ resume_dialog }}"{% endif %}>
   {% include "_workspace_messages.html" %}
   {% block content %}{% block planner_content %}{% endblock %}{% endblock %}
 </div>

@@ -44,13 +44,14 @@ class FlashcardService:
         return current_app.config["STUDY_SCHEDULER"]
 
     @staticmethod
-    def start(user_id, archive_id=None, deck_id=None):
+    def start(user_id, archive_id=None, deck_id=None, *, deck_ids=None, shuffle=False):
         cutoff = utc_now()
         config_limit = current_app.config["STUDY_NEW_CARD_LIMIT"]
-        size = Cards.queue_size(user_id, cutoff, archive_id=archive_id, deck_id=deck_id)
+        size = Cards.queue_size(user_id, cutoff, archive_id=archive_id, deck_id=deck_id, deck_ids=deck_ids)
         return issue("study-session", {
             "user_id": user_id, "id": uuid4().hex, "cutoff": cutoff.isoformat(),
             "archive_id": archive_id, "deck_id": deck_id, "new_limit": config_limit,
+            "deck_ids": deck_ids, "shuffle": shuffle,
             "total": int(size["due"]) + min(config_limit, int(size["new"])),
         })
 
@@ -60,6 +61,7 @@ class FlashcardService:
         card = Cards.eligible(
             user_id, datetime.fromisoformat(session["cutoff"]), session["new_limit"] - int(progress["new"]),
             archive_id=session["archive_id"], deck_id=session["deck_id"], session_key=session["id"],
+            deck_ids=session.get("deck_ids"), shuffle=session.get("shuffle", False),
         )
         return card, progress["reviewed"]
 

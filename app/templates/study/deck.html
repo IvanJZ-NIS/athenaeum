@@ -18,7 +18,7 @@
 {% for card in cards %}
   <article>
     <h3>{{ card.question }}</h3>
-    <p class="archive-meta">{{ card.learning_state }}{% if card.learning_state != 'New' %} · Due {{ (card.due_at|local_time).strftime('%b %d, %Y %H:%M') }}{% endif %}</p>
+    <p class="archive-meta">{% if not card.get('is_scheduled', true) %}Practice only{% else %}{{ card.learning_state }}{% if card.learning_state != 'New' %} · Due {{ (card.due_at|local_time).strftime('%b %d, %Y %H:%M') }}{% endif %}{% endif %}</p>
     <details><summary>Preview answer</summary><p class="archive-document-text">{{ card.answer }}</p>
       {% if card.explanation %}<p class="archive-document-text">{{ card.explanation }}</p>{% endif %}
     </details>

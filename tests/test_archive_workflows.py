@@ -125,7 +125,8 @@ def test_documents_and_approved_summaries(app, monkeypatch, tmp_path):
                                    "draft_token": token}).status_code == 302
     assert b"Local extractive, learner-approved" in owner.get(summary).data
     assert submit(owner, summary, {"title": "Edited summary", "overview": "Edited overview"}).status_code == 302
-    assert b"Edited summary" in owner.get(first + "/summaries").data
+    assert owner.get(first + "/summaries").location == first + "/documents"
+    assert b"Edited summary" in owner.get(first + "/documents").data
     assert other.get(summary).status_code == 404
 
     assert submit(owner, path + "/edit", {"archive_id": foreign.rsplit("/", 1)[1],
@@ -133,7 +134,7 @@ def test_documents_and_approved_summaries(app, monkeypatch, tmp_path):
     assert submit(owner, path + "/edit", {"archive_id": second.rsplit("/", 1)[1],
                  "title": "Moved PDF", "description": "New description"}).status_code == 302
     assert b"Moved PDF" in owner.get(second + "/documents").data
-    assert b"Edited summary" in owner.get(second + "/summaries").data
+    assert b"Edited summary" in owner.get(second + "/documents").data
     assert list(tmp_path.iterdir()) == [stored_file]
     assert b"1 summaries" in owner.get("/archives/").data
 
@@ -142,7 +143,7 @@ def test_documents_and_approved_summaries(app, monkeypatch, tmp_path):
     assert submit(owner, blank + "/summary/preview", form=blank + "/summary").status_code == 400
     assert owner.post(path + "/delete").status_code == 400
     assert submit(owner, summary + "/delete", form=summary).status_code == 302
-    assert b"Edited summary" not in owner.get(second + "/summaries").data
+    assert b"Edited summary" not in owner.get(second + "/documents").data
     assert submit(owner, path + "/delete", form=second + "/documents").status_code == 302
     assert owner.get(path + "/download").status_code == 404
     assert not stored_file.exists()

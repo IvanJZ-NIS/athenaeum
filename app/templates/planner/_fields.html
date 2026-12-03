@@ -1,4 +1,4 @@
-{% macro study_fields(draft, subjects, archives) %}
+{% macro study_fields(draft, subjects, archives, include_reflection=false) %}
 <label for="title">Study objective</label>
 <input name="title" id="title" maxlength="150" value="{{ draft.title or '' }}" required>
 <label for="subject_id">Learning subject</label>
@@ -16,8 +16,10 @@
   {% endfor %}
 </select>
 <p class="archive-meta">Choosing an archive also uses its linked subject. If you select both, they must match.</p>
+{% if include_reflection %}
 <label for="reflection">Reflection (optional)</label>
 <textarea name="reflection" id="reflection" maxlength="4000">{{ draft.reflection or '' }}</textarea>
+{% endif %}
 {% endmacro %}
 
 {% macro history_list(recent, zone) %}

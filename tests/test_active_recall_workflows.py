@@ -79,6 +79,10 @@ def test_owned_deck_review_session_and_rollback(app, monkeypatch):
     assert submit(owner, card_form, candidate | {"question": "Second recall prompt"}).location == deck
     assert b"2 flashcards" in owner.get("/archives/").data
     first, second = rows(app, "SELECT * FROM flashcards WHERE deck_id=%s ORDER BY card_id", (deck_id,))
+    if "is_scheduled" in first:
+        setup = f"/dialectics/review/setup?archive_id={archive.rsplit('/', 1)[1]}"
+        practice = submit(owner, "/dialectics/review/start", {"mode": "practice", "deck_ids": deck_id}, form=setup).location
+        submit(owner, practice + "&position=2", {"card_ids": [first["card_id"], second["card_id"]]}, form=practice + "&position=2")
     started = submit(owner, "/dialectics/review/start/deck/" + str(deck_id), form=deck)
     assert b"0 of 2 reviewed" in owner.get(started.location).data
     start = "/dialectics/review/start"
@@ -222,7 +226,7 @@ def test_generation_sources_and_explicit_approval(app, monkeypatch, tmp_path):
     assert submit(owner, path, {"source": f"note:{foreign_note}", "action": "preview"}).status_code == 400
     preview = submit(owner, path, {"source": f"note:{note}", "action": "preview", "count": "2"})
     assert preview.status_code == 200
-    assert b"Fill in the missing word" in preview.data
+    assert b"Which term completes this statement?" in preview.data or b"How does the source define" in preview.data
     deck_id = int(deck.rsplit("/", 1)[1])
     assert not rows(app, "SELECT card_id FROM flashcards WHERE deck_id=%s", (deck_id,))
     approval = signed_submission(preview, "draft_token") | {
@@ -247,7 +251,7 @@ def test_generation_sources_and_explicit_approval(app, monkeypatch, tmp_path):
     summary, = rows(app, "SELECT summary_id FROM document_summaries WHERE material_id=%s", (pdf_id,))
     quiz_path = f"/study-generation/{archive_id}/quizzes"
     quiz_preview = submit(owner, quiz_path, {"source": f"summary:{summary['summary_id']}", "action": "preview"})
-    assert quiz_preview.status_code == 200 and b"Fill in the missing word" in quiz_preview.data
+    assert quiz_preview.status_code == 200 and b"Which term completes this statement?" in quiz_preview.data
     quiz_approval = signed_submission(quiz_preview, "draft_token") | {
         "action": "approve", "target_id": quiz.rsplit("/", 1)[1], "item0_question": "Approved quiz prompt",
         "item0_choices": "First option\nSecond option", "item0_correct_choice_index": "0",

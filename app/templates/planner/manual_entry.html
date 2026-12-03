@@ -4,12 +4,12 @@
 {% block planner_content %}
 {% if not dialog %}<h1>{{ 'Correct study record' if record else 'Log past study' }}</h1>{% endif %}
 <p class="archive-meta">Times use Philippine Standard Time (Asia/Manila).</p>
-<form method="POST" class="study-fields">
+<form method="POST" class="study-fields study-datetime-fields">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="timezone" value="{{ zone.key }}">
   {% if record %}<input type="hidden" name="revision" value="{{ record.revision }}">
   {% else %}<input type="hidden" name="submission" value="{{ submission }}">{% endif %}
-  {{ study_fields(draft, subjects, archives) }}
+  {{ study_fields(draft, subjects, archives, true) }}
   {% if not record or record.entry_type == 'Manual' %}
     <label for="started_at">Started</label>
     <input type="datetime-local" id="started_at" name="started_at" step="1" value="{{ draft.started_at or '' }}" required>

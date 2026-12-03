@@ -16,10 +16,10 @@ class StudyService:
         return issue("manual-study" if manual else "start-study", {"user_id": user_id, "key": uuid4().hex})
 
     @staticmethod
-    def _fields(form):
+    def _fields(form, *, include_reflection=True):
         return {
             "title": text_field(form.get("title"), "Study objective", 150, required=True),
-            "reflection": text_field(form.get("reflection"), "Reflection", 4000),
+            "reflection": text_field(form.get("reflection"), "Reflection", 4000) if include_reflection else "",
             "subject_id": optional_id(form.get("subject_id")), "archive_id": optional_id(form.get("archive_id")),
         }
 
@@ -60,7 +60,7 @@ class StudyService:
     @classmethod
     def create(cls, user_id, form, *, zone=None, manual=False, archive_id=None):
         key = read("manual-study" if manual else "start-study", form.get("submission", ""), user_id)["key"]
-        data = cls._fields(form)
+        data = cls._fields(form, include_reflection=manual)
         if archive_id is not None:
             data["archive_id"] = archive_id
         with learner_transaction(user_id):
@@ -113,7 +113,7 @@ class StudyService:
             raise ValueError("This form is out of date. Refresh to see the current session.")
 
     @classmethod
-    def transition(cls, user_id, session_id, revision, target, reflection):
+    def transition(cls, user_id, session_id, revision, target):
         with learner_transaction(user_id):
             session = Sessions.lock(user_id, session_id)
             cls._current_revision(session, revision)
@@ -133,9 +133,18 @@ class StudyService:
                 Sessions.add_segment(session_id, now)
             total = Sessions.total(segments)
             end = now if target in (Status.COMPLETED, Status.CANCELLED) else None
-            reflection = session["reflection"] if reflection is None else text_field(reflection, "Reflection", 4000)
-            Sessions.update_state(user_id, session_id, target.value, end, total, reflection)
+            Sessions.update_state(user_id, session_id, target.value, end, total, session["reflection"])
             return target
+
+    @classmethod
+    def save_reflection(cls, user_id, session_id, revision, reflection):
+        reflection = text_field(reflection, "Reflection", 4000)
+        with learner_transaction(user_id):
+            row = Sessions.lock(user_id, session_id)
+            cls._current_revision(row, revision)
+            if row["status"] != Status.COMPLETED:
+                raise ValueError("Finish the session before reflecting on it.")
+            Sessions.update_state(user_id, session_id, row["status"], row["ended_at"], row["active_seconds"], reflection)
 
     @classmethod
     def correct(cls, user_id, session_id, revision, form, zone):

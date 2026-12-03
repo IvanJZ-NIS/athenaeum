@@ -10,7 +10,19 @@
 </dl>
 <p class="archive-meta">{{ zone.key }}</p>
 {% if session_labels %}<p class="archive-meta">Recorded classifications · {{ session_labels|map(attribute='name')|join(' · ') }}</p>{% endif %}
-{% if record.reflection %}<h2>Reflection</h2><p class="archive-document-text">{{ record.reflection }}</p>{% endif %}
+{% if record.status == 'Completed' %}
+  <section id="session-reflection">
+    <h2>Reflection</h2>
+    <form class="study-fields" method="post" action="{{ url_for('study.reflection', session_id=record.session_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="revision" value="{{ record.revision }}">
+      <label for="reflection">What did you learn? (optional)</label>
+      <textarea id="reflection" name="reflection" maxlength="4000">{{ record.reflection or '' }}</textarea>
+      <button type="submit">Save reflection</button>
+    </form>
+    <a href="{{ url_for('study.history') }}">View study history</a>
+  </section>
+{% elif record.reflection %}<h2>Reflection</h2><p class="archive-document-text">{{ record.reflection }}</p>{% endif %}
 <h2>Active segments</h2>
 <ul class="archive-activity">
   {% for item in segments %}

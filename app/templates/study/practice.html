@@ -1,0 +1,29 @@
+{% extends "standalone_layout.html" %}
+{% block title %}Flashcard practice{% endblock %}
+{% block content %}
+<h1>Flashcard practice</h1>
+{% if card %}
+  <p class="archive-meta">Card {{ position + 1 }} of {{ total }} · Practice Only</p>
+  <article><h2>{{ card.question }}</h2>
+    <details><summary>Reveal answer</summary><p class="archive-document-text">{{ card.answer }}</p>
+      {% if card.explanation %}<p class="archive-document-text">{{ card.explanation }}</p>{% endif %}
+    </details>
+  </article>
+  <nav aria-label="Practice cards">
+    {% if position %}<a href="{{ url_for('dialectics.practice', session=session, position=position-1) }}">Previous card</a>{% endif %}
+    <a href="{{ url_for('dialectics.practice', session=session, position=position+1) }}">{{ 'Next card' if position + 1 < total else 'Finish practice' }}</a>
+  </nav>
+{% else %}
+  <p>Practice complete. Existing schedules are intact.</p>
+  {% if enrollment %}
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <fieldset class="planner-fieldset"><legend>Choose cards to add to spaced repetition</legend>
+        {% for item in enrollment %}<label><input type="checkbox" name="card_ids" value="{{ item.card_id }}"> {{ item.question }}</label>{% endfor %}
+      </fieldset>
+      <button type="submit">Confirm selected cards</button>
+    </form>
+  {% endif %}
+  <p><a href="{{ url_for('archives.detail', archive_id=archive_id, section='flashcards') if archive_id else url_for('archives.index', _anchor='daily-recollection') }}">Finish without scheduling</a></p>
+{% endif %}
+{% endblock %}

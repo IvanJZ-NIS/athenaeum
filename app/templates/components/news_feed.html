@@ -27,9 +27,13 @@
         </div>
         {% for item in articles %}
           <article class="agora-card" data-agora-item="{{ item.item_id }}">
-            <p class="desk-meta">{{ item.name }} · {{ item.category }} · {{ item.content_type }}</p>
-            <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h3>
-            {% if item.excerpt %}<p>{{ item.excerpt|truncate(145) }}</p>{% endif %}
+            <div class="agora-cover">
+              <img src="{{ url_for('static', filename='portraits/' ~ ('marcus-aurelius.jpg' if item.category == 'Science' else 'epictetus.png')) }}" alt="" loading="lazy">
+              <div class="agora-cover-copy">
+                <p>{{ item.name }} · {{ item.category }} · {{ item.content_type }}</p>
+                <h3><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a></h3>
+              </div>
+            </div>
             <div class="agora-controls">
               {% if item.published_at %}<time class="desk-meta" datetime="{{ item.published_at.isoformat() }}Z">Published {{ (item.published_at|local_time(zone)).strftime('%b %d, %Y') }}</time>
               {% else %}<span class="desk-meta">Publication date unavailable</span>{% endif %}
@@ -39,7 +43,7 @@
                 <form method="POST" action="{{ url_for('news.save_article', item_id=item.item_id) }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   {% for key, value in params.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
-                  <button type="submit">Save article</button>
+                  <button type="submit" aria-label="Save article"><span aria-hidden="true">☆</span> Save article</button>
                 </form>
               {% endif %}
             </div>

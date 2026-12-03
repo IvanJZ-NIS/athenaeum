@@ -10,7 +10,7 @@
           {% if archive_names.get(task.archive_id) %} · {{ archive_names[task.archive_id] }}{% endif %}
           {% if task.due_date < today %} · <strong class="desk-overdue">Overdue</strong>{% endif %}
         </div>
-        <form method="POST" action="{{ url_for('tasks.update_status', task_id=task.task_id) }}">
+        <form method="POST" data-workspace-action action="{{ url_for('tasks.update_status', task_id=task.task_id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="status" value="Completed">
           <input type="hidden" name="return_desk" value="yes">

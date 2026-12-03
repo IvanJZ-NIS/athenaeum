@@ -3,7 +3,6 @@
 {% block planner_content %}
 <header class="archive-heading">
   <div><h1>Manage Agora sources</h1><p>Follow publishers for The Agora.</p></div>
-  <a href="{{ url_for('main.dashboard') }}#agora">Return to The Agora</a>
 </header>
 {% if ready %}
   <form method="GET" role="search">
@@ -19,16 +18,30 @@
     <article>
       <h2><a href="{{ item.website_url }}" target="_blank" rel="noopener noreferrer">{{ item.name }}</a></h2>
       <p class="archive-meta">{{ item.category }} · {{ item.source_type }} · {{ 'Following' if item.enabled else 'Available' }}</p>
-      <form method="POST" action="{{ url_for('news.subscribe', source_id=item.source_id) }}">
+      <form method="POST" action="{{ url_for('news.subscribe', source_id=item.source_id, q=query or none, category=category or none) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="enabled" value="{{ 'no' if item.enabled else 'yes' }}">
         <button type="submit" aria-label="{{ 'Unfollow' if item.enabled else 'Follow' }} {{ item.name }}">{{ 'Unfollow' if item.enabled else 'Follow' }}</button>
       </form>
     </article>
   {% else %}<p class="archive-empty">No approved sources match this search.</p>{% endfor %}
+  <p><a href="{{ url_for('support.index', category='Feature Suggestion') }}">Suggest a feed through Correspondence</a></p>
   <section id="bookmarks">
     <h2>Saved reading list</h2>
-    <p>Articles saved from The Agora and websites you add yourself appear here.</p>
+    <p>Save articles and websites for later. Adding a website does not follow its feed.</p>
+    {% if category_ready %}
+      <form method="get" action="{{ url_for('news.sources', _anchor='bookmarks') }}">
+        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <label for="reading_category">Reading-list category</label>
+        <select id="reading_category" name="reading_category">
+          <option value="">All categories</option>
+          <option value="_unclassified" {% if reading_category == '_unclassified' %}selected{% endif %}>Unclassified</option>
+          {% for option in reading_categories %}<option {% if reading_category == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+        </select>
+        <button type="submit">Filter reading list</button>
+      </form>
+    {% endif %}
     <form method="POST" action="{{ url_for('news.bookmark') }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <label for="bookmark-title">Title</label><input id="bookmark-title" name="title" maxlength="150" required>
@@ -38,6 +51,17 @@
     <ul class="archive-activity">
     {% for item in bookmarks %}
       <li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
+        {% if category_ready %}
+          <form method="post" action="{{ url_for('news.categorize', bookmark_id=item.bookmark_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="saved_category-{{ item.bookmark_id }}">Category for {{ item.title }}</label>
+            <select name="category" id="saved_category-{{ item.bookmark_id }}">
+              <option value="">Unclassified</option>
+              {% for option in reading_categories %}<option {% if item.category == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+            </select>
+            <button type="submit">Save category</button>
+          </form>
+        {% endif %}
         <form method="POST" action="{{ url_for('news.remove_bookmark', bookmark_id=item.bookmark_id) }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" aria-label="Remove {{ item.title }}">Remove</button>

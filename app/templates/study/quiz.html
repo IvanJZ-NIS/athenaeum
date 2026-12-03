@@ -1,33 +1,43 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% from "study/_controls.html" import delete_control, attempt_list, source_label with context %}
 {% block title %}{{ quiz.title }}{% endblock %}
-{% block study_content %}
+{% block dialog_title %}Edit quiz · {{ quiz.title }}{% endblock %}
+{% block content %}
+{% if not dialog %}{% include "_workspace_messages.html" %}
 <header class="archive-hero" style="--folder-color: {{ archive.color }}">
   <div><p class="archive-meta">{{ archive.name }} · Quiz</p><h1>{{ quiz.title }}</h1><p>{{ quiz.description or '' }}</p></div>
 </header>
+{% endif %}
 <div class="study-actions">
-  {% if questions %}<a href="{{ url_for('quizzes.preview', quiz_id=quiz.quiz_id) }}">Preview quiz</a>{% endif %}
   {% if not archive.is_archived %}
-    {% if questions %}<a class="archive-button" href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>{% endif %}
-    <a href="{{ url_for('quizzes.edit_quiz', quiz_id=quiz.quiz_id) }}">Edit quiz</a>
-    <a href="{{ url_for('quizzes.edit_question', quiz_id=quiz.quiz_id) }}">Add question</a>
+    <a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('quizzes.edit_quiz', quiz_id=quiz.quiz_id) }}">Edit quiz details</a>
+    <a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('quizzes.edit_question', quiz_id=quiz.quiz_id) }}">Add question</a>
   {% endif %}
-  <a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id) }}">View quiz history</a>
+  <p class="archive-meta">Passing threshold · {{ quiz.get('passing_threshold', 75) }}%</p>
 </div>
 <h2>Questions</h2>
 {% for question in questions %}
   <article>
-    <h3>{{ question.question }}</h3>
+    <h3>{{ loop.index }}. {{ question.question }}</h3>
+    {% if question.topic %}<p class="archive-meta">{{ question.topic }}</p>{% endif %}
     {{ source_label(question.source_snapshot) }}
     {% if not archive.is_archived %}
       <div class="study-actions">
-        <a href="{{ url_for('quizzes.edit_question', quiz_id=quiz.quiz_id, question_id=question.question_id) }}">Edit choices and answer</a>
+        <a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('quizzes.edit_question', quiz_id=quiz.quiz_id, question_id=question.question_id) }}">Edit choices and answer</a>
+        {% if order_ready and questions|length > 1 %}
+          <form method="post" action="{{ url_for('quizzes.move_question', quiz_id=quiz.quiz_id, question_id=question.question_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            {% if not loop.first %}<button name="direction" value="up" aria-label="Move question {{ loop.index }} up">↑</button>{% endif %}
+            {% if not loop.last %}<button name="direction" value="down" aria-label="Move question {{ loop.index }} down">↓</button>{% endif %}
+          </form>
+        {% endif %}
         {{ delete_control(url_for('quizzes.delete_question', quiz_id=quiz.quiz_id, question_id=question.question_id), 'Remove question') }}
       </div>
     {% endif %}
   </article>
 {% else %}<p class="archive-empty">Add a question to make this quiz available.</p>{% endfor %}
-<h2>Recent attempts</h2>
+{% if not dialog %}<h2>Recent attempts</h2>
 {% if best is not none %}<p>Best score · {{ best }}%</p>{% endif %}
 {{ attempt_list(attempts) }}
+{% endif %}
 {% endblock %}

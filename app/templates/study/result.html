@@ -1,16 +1,28 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% block title %}Quiz results{% endblock %}
-{% block study_content %}
+{% block dialog_title %}Quiz results{% endblock %}
+{% block content %}
 <header class="archive-hero" style="--folder-color: {{ archive.color }}">
   <div><p class="archive-meta">Quiz results · {{ (attempt.attempted_at|local_time).strftime('%b %d, %Y %H:%M') }}</p>
     <h1>{{ attempt.quiz_title }}</h1><p>{{ attempt.correct_answers }} of {{ attempt.total_questions }} correct · <strong>{{ attempt.score }}%</strong></p>
+    <p>{{ attempt.total_questions - attempt.correct_answers }} incorrect · {{ 'Perfect score' if attempt.score == 100 else 'Passed' if attempt.score >= threshold else 'Below the passing threshold' }} · Threshold {{ threshold }}%</p>
   </div>
 </header>
 <nav aria-label="Quiz results actions">
-  {% if not archive.is_archived %}<a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Retake quiz</a>{% endif %}
+  {% if not archive.is_archived %}<a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Retake quiz</a>{% endif %}
   <a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id) }}">View quiz history</a>
   <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='quizzes') }}">Return to Archive</a>
 </nav>
+<p class="archive-meta">Best score · {{ best }}%{% if previous %} · Previous attempt · {{ previous.score }}% · {{ '%+.2f'|format(attempt.score - previous.score) }} percentage points{% endif %}</p>
+{% if reflection_quote %}
+  <figure><blockquote>{{ reflection_quote.quote_text }}</blockquote>
+    <figcaption>{{ reflection_quote.philosopher_name }} · <a href="{{ reflection_quote.source_url }}">{{ reflection_quote.source_work }}, {{ reflection_quote.source_reference }}</a> · {{ reflection_quote.translator }}</figcaption>
+  </figure>
+{% endif %}
+{% if topics %}
+  <h2>Results by topic</h2>
+  <ul>{% for topic, counts in topics|dictsort %}<li>{{ topic }} · {{ counts.correct }}/{{ counts.total }} correct{% if counts.total < 3 %} · Too few questions to assess this topic{% endif %}</li>{% endfor %}</ul>
+{% endif %}
 {% for answer in answers %}
   {% set snapshot = answer.question_snapshot %}
   <article>

@@ -6,6 +6,7 @@ from app.repositories.note_repository import NoteRepository
 from app.repositories.quiz_repository import QuizRepository as Quizzes
 from app.repositories.summary_repository import SummaryRepository
 from app.routes.archive_access import owned_archive
+from app.routes.entry_dialog import form_saved, fragment_requested
 from app.routes.study_access import form_candidate, owned_deck, owned_quiz, require_active, study_access
 from app.services.study_generation_service import StudyGenerationService as Generation
 from app.services.study_tokens import read
@@ -23,9 +24,9 @@ def draft(archive_id, mode):
     require_active(archive)
     user_id = g.user.user_id
     quiz = mode == "quizzes"
-    candidates, token, pages = [], "", []
+    candidates, token, pages, locations = [], "", [], []
     target_id = request.form.get("target_id", type=int)
-    source = request.values.get("source", "")
+    source = (request.form if request.method == "POST" else request.args).get("source", "")
     count = request.form.get("count", 1, type=int)
     enabled = current_app.config["LOCAL_STUDY_GENERATION_ENABLED"]
     status = 200
@@ -38,12 +39,14 @@ def draft(archive_id, mode):
                     raise ValueError("Select a source.")
                 candidates, token = Generation.preview(user_id, archive_id, kind, int(identifier), count, quiz=quiz)
                 pages = [item.get("source_reference") for item in candidates]
+                locations = read("study-generation", token, user_id).get("locations", [])
             elif action == "approve":
                 token = request.form.get("draft_token", "")
                 signed = read("study-generation", token, user_id)
                 if signed["archive_id"] != archive_id or signed["quiz"] != quiz:
                     raise ValueError("Open the original draft form.")
                 pages = signed["pages"]
+                locations = signed.get("locations", [])
                 candidates = [form_candidate(request.form, f"item{index}_", quiz=quiz) | {
                     "removed": request.form.get(f"item{index}_remove") == "yes"
                 } for index in range(len(pages))]
@@ -55,6 +58,8 @@ def draft(archive_id, mode):
                 target = owned_quiz(target_id) if quiz else owned_deck(target_id)
                 Generation.approve(user_id, archive_id, target, token, retained, quiz=quiz)
                 flash("Approved questions saved.", "success")
+                if fragment_requested():
+                    return form_saved()
                 return redirect(url_for("quizzes.quiz", quiz_id=target_id) if quiz
                                 else url_for("flashcards.deck", deck_id=target_id))
             else:
@@ -63,7 +68,7 @@ def draft(archive_id, mode):
             flash(str(error), "error")
             status = 400
     sources = {
-        "PDF documents": [(f"document:{item.material_id}", item.title)
+        "Documents": [(f"document:{item.material_id}", item.title)
                           for item in MaterialRepository.find_all(user_id, archive_id)],
         "Notes and folios": [(f"note:{item.note_id}", item.title)
                             for item in NoteRepository.find_all(user_id, archive_id)],
@@ -72,5 +77,6 @@ def draft(archive_id, mode):
     }
     return render_template("study/generation.html", archive=archive, quiz=quiz, mode=mode, source=source,
                            count=count, max_count=Generation.MAX_COUNT, sources=sources, enabled=enabled,
-                           candidates=candidates, token=token, pages=pages, target_id=target_id,
-                           targets=Quizzes.quizzes(user_id) if quiz else Cards.decks(user_id)), status
+                           candidates=candidates, token=token, pages=pages, locations=locations, target_id=target_id,
+                           targets=Quizzes.quizzes(user_id) if quiz else Cards.decks(user_id),
+                           dialog=fragment_requested(), wide_dialog=True), status

@@ -2,12 +2,12 @@
 
 Athenaeum is a philosophy-inspired workspace for independent learners. It brings learning subjects, personal tasks, deadlines, and correspondence into one Flask application.
 
-## Day 1–7.7 features
+## Day 1–8.1 features
 
 - **Sanctuary Desk** combines Philosophy of the Day, The Agora, the study activity heatmap, the embedded Planner, obligations, reminders, and active study status.
 - **Lumen and Noctis** are candle-controlled learner themes. The Desk, Archive, and Study Tracker each show a themed daily quotation and its matching portrait. [Themes and quote sources](docs/LUMEN_NOCTIS.md)
 - **The Agora** lets learners follow approved science and programming publishers or save personal website bookmarks. News is cached on explicit refresh.
-- **The Archive** organizes private PDFs, folios, summaries, flashcards, and quizzes in customizable folders with reusable classifications. Each folder has Study and Planner sections.
+- **The Archive** organizes private PDF, Markdown, DOCX, and PPTX documents alongside folios, flashcards, and quizzes. Approved summaries appear with their documents.
 - **Daily Recollection** in The Archive brings due cards, decks, review history, and quizzes together across active archives. Learners can author material manually or approve local extractive drafts.
 - **Contemplation** records active intervals, reflections, and manual sessions. The persisted timer can also start inside an archive.
 - **The Planner** offers Year, Month, Week, and Day views in Philippine Standard Time. It combines tasks, events, reminders, and study sessions. Undated tasks stay in the task list.
@@ -69,7 +69,7 @@ Generate a Flask secret locally with the command below. Put the result in `SECRE
 
 Run the schema checker first. If it reports missing Archive components, complete the earlier migrations before applying 006. Follow the [Day 5 Workbench steps](docs/ACTIVE_RECALL.md#upgrade-an-existing-database). Earlier installations may first require migrations 002–004. [Archive migration guide](docs/ARCHIVE.md#install-or-migrate)
 
-Use the incremental scripts for upgrades. Complete 005 and 006 for the Archive and active recall, 007 and 008 for the timer and calendar, 009 for workspace consolidation, 010 for The Agora, and 011 for Scholar Profile. [Day 7.5 Workbench steps](docs/DESIGN_RESTORATION.md#upgrade-an-existing-database-in-mysql-workbench)
+Use the incremental scripts for upgrades. Complete 005 and 006 for the Archive and active recall, 007 and 008 for the timer and calendar, 009 for workspace consolidation, 010 for The Agora, 011 for Scholar Profile, and 012 for the Day 8.1 learning refinements. [Day 8.1 Workbench steps](docs/LEARNING_REFINEMENTS.md#upgrade-an-existing-mysql-database)
 
 To compare Workbench with Flask, run the following in Workbench and compare the host name and port with the checker output. `USE athenaeum` also selects the database for subsequent unqualified queries in that tab.
 

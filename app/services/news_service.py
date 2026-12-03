@@ -27,24 +27,28 @@ class NewsService:
         return featured
 
     @staticmethod
-    def save_bookmark(user_id, title, raw_url):
+    def save_bookmark(user_id, title, raw_url, category=None):
         title = text_field(title, "Bookmark title", 150, required=True)
         url = safe_link(raw_url)
-        NewsRepository.save_bookmark(user_id, title, url, sha256(url.encode("utf-8")).digest())
+        NewsRepository.save_bookmark(user_id, title, url, sha256(url.encode("utf-8")).digest(), category)
 
     @staticmethod
     def refresh(user_id):
         now = utc_now()
         updated = unavailable = 0
         for source in NewsRepository.begin_refresh(user_id, now):
-            if not NewsRepository.claim_source(source["source_id"], now):
-                continue
             try:
-                result = FeedFetchService.fetch(source)
+                updated += NewsService.refresh_source(source, now)
             except FeedError:
                 unavailable += 1
-                continue
-            NewsRepository.publish(source["source_id"], now, result.articles, result.etag,
-                                   result.last_modified, utc_now())
-            updated += 1
         return updated, unavailable
+
+    @staticmethod
+    def refresh_source(source, now=None):
+        now = now or utc_now()
+        if not NewsRepository.claim_source(source["source_id"], now):
+            return 0
+        result = FeedFetchService.fetch(source)
+        NewsRepository.publish(source["source_id"], now, result.articles, result.etag,
+                               result.last_modified, utc_now())
+        return 1

@@ -44,6 +44,7 @@ def test_safe_bounded_parser_and_network_destinations(monkeypatch):
 
 
 def test_owner_preferences_shared_cache_and_failed_refresh(app, monkeypatch):
+    monkeypatch.setattr(FeedFetchService, "fetch", lambda source: FeedResult(parse_entries(RSS), '"cached"', None))
     client, other = app.test_client(), app.test_client()
     for learner in (client, other):
         assert login(learner, register(learner)).status_code == 302
@@ -60,7 +61,6 @@ def test_owner_preferences_shared_cache_and_failed_refresh(app, monkeypatch):
             cursor.execute("UPDATE user_news_sources SET last_requested_at=NULL WHERE source_id=%s", (source_id,))
             get_db().commit()
 
-    monkeypatch.setattr(FeedFetchService, "fetch", lambda source: FeedResult(parse_entries(RSS), '"cached"', None))
     reset_cooldowns()
     assert submit(client, "/agora/refresh", form="/agora/").status_code == 302
     data = client.get("/dashboard").data

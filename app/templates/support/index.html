@@ -15,7 +15,7 @@
         <label for="category">Category</label>
         <select id="category" name="category" required>
             <option>Technical Issue</option>
-            <option>Feature Suggestion</option>
+            <option {% if request.args.get('category') == 'Feature Suggestion' %}selected{% endif %}>Feature Suggestion</option>
             <option>Account Assistance</option>
             <option>General Support</option>
         </select>

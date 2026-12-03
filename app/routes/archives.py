@@ -26,7 +26,7 @@ from app.utils.decorators import learner_required
 archives_bp = Blueprint("archives", __name__, url_prefix="/archives")
 SECTIONS = {
     "overview": "Overview", "documents": "Documents & Modules", "notes": "Notes & Folios",
-    "summaries": "Summaries", "flashcards": "Flashcards", "quizzes": "Quizzes",
+    "flashcards": "Flashcards", "quizzes": "Quizzes",
     "study": "Study", "planner": "Planner",
 }
 
@@ -73,6 +73,9 @@ def labels():
 @archives_bp.get("/<int:archive_id>/<section>")
 @archive_access
 def detail(archive_id, section):
+    if section == "summaries":
+        owned_archive(archive_id)
+        return redirect(url_for("archives.detail", archive_id=archive_id, section="documents"))
     if section not in SECTIONS:
         abort(404)
     archive = owned_archive(archive_id)
@@ -92,13 +95,12 @@ def detail(archive_id, section):
         context["quizzes"] = Quizzes.quizzes(user_id, archive_id)
     elif section == "documents":
         context["documents"] = MaterialRepository.find_all(user_id, archive_id)
+        context["summaries"] = {item["material_id"]: item for item in SummaryRepository.find_all(user_id, archive_id)}
     elif section == "notes":
         search = request.args.get("q", "").strip()
         if len(search) > 150:
             abort(400)
         context.update(search=search, notes=NoteRepository.find_all(user_id, archive_id, search))
-    elif section == "summaries":
-        context["summaries"] = SummaryRepository.find_all(user_id, archive_id)
     elif section in ("study", "planner"):
         context["tracker_ready"] = tracker_ready
         context["archive_planner_ready"] = tracker_ready and planner_links_ready()
@@ -131,8 +133,8 @@ def edit(archive_id=None):
             status = 400
         else:
             flash("Archive saved.", "success")
-            if archive is None and fragment_requested():
-                return form_saved(location="archives.index")
+            if fragment_requested():
+                return form_saved(location="archives.index" if archive is None else None)
             return redirect(url_for("archives.detail", archive_id=archive_id))
     subjects = [
         subject for subject in SubjectRepository.find_all(user_id, include_archived=True)
@@ -141,7 +143,7 @@ def edit(archive_id=None):
     ]
     return render_template("archives/form.html", archive=archive, presets=ArchiveService.COLORS, subjects=subjects,
                            labels_ready=ready, current_labels=current_labels,
-                           dialog=archive is None and fragment_requested()), status
+                           dialog=fragment_requested()), status
 
 
 @archives_bp.post("/<int:archive_id>/archive")

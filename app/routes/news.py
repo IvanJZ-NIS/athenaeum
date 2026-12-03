@@ -1,8 +1,9 @@
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from app.repositories.news_repository import NewsRepository
+from app.repositories.study_repository import has_column
 from app.services.dashboard_service import DashboardService
-from app.services.feed_fetch_service import APPROVED_FEEDS
+from app.services.feed_fetch_service import APPROVED_FEEDS, FeedError
 from app.services.news_service import NewsService
 from app.utils.decorators import learner_required
 
@@ -22,9 +23,18 @@ def sources():
     available = NewsRepository.sources(user_id) if ready else []
     found = [row for row in available if query.casefold() in row["name"].casefold()
              and (not category or row["category"] == category)]
+    reading_category = request.args.get("reading_category", "")
+    categories = sorted({row["category"] for row in available if row["category"]})
+    bookmarks = NewsRepository.bookmarks(user_id) if ready else []
+    reading_categories = sorted(set(categories) | {item["category"] for item in bookmarks if item["category"]})
+    if reading_category not in ("", "_unclassified", *reading_categories):
+        abort(400)
+    if reading_category:
+        bookmarks = [item for item in bookmarks if (item["category"] or "_unclassified") == reading_category]
     return render_template("news/source.html", sources=found, query=query, ready=ready, category=category,
-                           categories=sorted({row["category"] for row in available}),
-                           bookmarks=NewsRepository.bookmarks(user_id) if ready else [],
+                           categories=categories, bookmarks=bookmarks, reading_category=reading_category,
+                           reading_categories=reading_categories,
+                           category_ready=ready and has_column("news_bookmarks", "category"),
                            approved=APPROVED_FEEDS), {"Cache-Control": "private, no-store"}
 
 
@@ -40,7 +50,18 @@ def subscribe(source_id):
         abort(400)
     if not NewsRepository.subscribe(g.user.user_id, source_id, request.form["enabled"] == "yes"):
         abort(404)
-    return redirect(url_for("news.sources"))
+    if request.form["enabled"] == "yes":
+        if not source["last_successful_fetch_at"]:
+            try:
+                updated = NewsService.refresh_source(source)
+                flash("Following now. Headlines are available in The Agora." if updated else
+                      "Following now. The first refresh was requested recently. Try Refresh sources shortly.",
+                      "success")
+            except FeedError:
+                flash("Following now. The publisher is unavailable. Try Refresh sources shortly.", "error")
+        else:
+            flash("Following now. Cached headlines are available in The Agora.", "success")
+    return redirect(url_for("news.sources", q=request.args.get("q"), category=request.args.get("category")))
 
 
 @news_bp.post("/refresh")
@@ -87,6 +108,23 @@ def remove_bookmark(bookmark_id):
     return redirect(url_for("news.sources") + "#bookmarks")
 
 
+@news_bp.post("/bookmark/<int:bookmark_id>/category")
+@learner_required
+def categorize(bookmark_id):
+    if not NewsRepository.ready() or not has_column("news_bookmarks", "category"):
+        abort(503)
+    category = request.form.get("category", "")
+    user_id = g.user.user_id
+    categories = {item["category"] for item in NewsRepository.sources(user_id)}
+    categories.update(item["category"] for item in NewsRepository.bookmarks(user_id))
+    if category and category not in categories:
+        abort(400)
+    if not 0 < bookmark_id < 2**64 or not NewsRepository.categorize(user_id, bookmark_id, category or None):
+        abort(404)
+    flash("Reading-list category updated.", "success")
+    return redirect(url_for("news.sources", _anchor="bookmarks"))
+
+
 @news_bp.post("/articles/<int:item_id>/save")
 @learner_required
 def save_article(item_id):
@@ -105,7 +143,7 @@ def save_article(item_id):
         title = item["title"]
         if len(title) > 150:
             title = title[:149].rstrip() + "…"
-        NewsService.save_bookmark(g.user.user_id, title, item["url"])
+        NewsService.save_bookmark(g.user.user_id, title, item["url"], item["category"])
         flash("Article saved to your reading list.", "success")
     except ValueError as error:
         flash(str(error), "error")

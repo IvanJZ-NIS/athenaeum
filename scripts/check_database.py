@@ -59,6 +59,7 @@ EXPECTED_COLUMNS = {
         "name": "varchar(150)", "description": "text", "created_at": "timestamp", "updated_at": "timestamp",
     },
     "flashcards": {
+        "is_scheduled": "tinyint(1)",
         "card_id": "int unsigned", "user_id": "int unsigned", "deck_id": "int unsigned",
         "question": "text", "answer": "text", "explanation": "text", "source_snapshot": "json",
         "learning_state": "enum('New','Learning','Review','Relearning')", "due_at": "datetime",
@@ -72,15 +73,18 @@ EXPECTED_COLUMNS = {
         "reviewed_at": "datetime", "session_key": "char(32)",
     },
     "quizzes": {
+        "passing_threshold": "tinyint unsigned",
         "quiz_id": "int unsigned", "user_id": "int unsigned", "archive_id": "int unsigned",
         "title": "varchar(150)", "description": "text", "created_at": "timestamp", "updated_at": "timestamp",
     },
     "quiz_questions": {
+        "topic": "varchar(100)", "sort_order": "smallint unsigned",
         "question_id": "int unsigned", "user_id": "int unsigned", "quiz_id": "int unsigned",
         "question": "text", "choices": "json", "correct_choice_index": "tinyint unsigned",
         "explanation": "text", "source_snapshot": "json",
     },
     "quiz_attempts": {
+        "passing_threshold": "tinyint unsigned",
         "attempt_id": "bigint unsigned", "user_id": "int unsigned", "quiz_id": "int unsigned",
         "submission_key": "char(32)", "quiz_title": "varchar(150)", "total_questions": "smallint unsigned",
         "correct_answers": "smallint unsigned", "score": "decimal(5,2)", "attempted_at": "datetime",
@@ -124,7 +128,8 @@ EXPECTED_COLUMNS = {
     "news_items": {"item_id": "bigint unsigned", "source_id": "int unsigned", "entry_key": "binary(32)",
                    "title": "varchar(250)", "url": "varchar(2048)", "excerpt": "varchar(280)",
                    "content_type": "enum('Article','Video')", "published_at": "datetime", "fetched_at": "datetime"},
-    "news_bookmarks": {"bookmark_id": "bigint unsigned", "user_id": "int unsigned", "title": "varchar(150)",
+    "news_bookmarks": {
+        "category": "varchar(48)","bookmark_id": "bigint unsigned", "user_id": "int unsigned", "title": "varchar(150)",
                        "url": "varchar(2048)", "url_key": "binary(32)", "created_at": "datetime"},
 }
 EXPECTED_INDEXES = {

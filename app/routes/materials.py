@@ -4,6 +4,7 @@ from app.repositories.archive_repository import ArchiveRepository
 from app.repositories.material_repository import MaterialRepository
 from app.repositories.summary_repository import SummaryRepository
 from app.routes.archive_access import archive_access, owned_archive
+from app.routes.entry_dialog import form_saved, fragment_requested
 from app.services.document_processing_service import extract_pages
 from app.services.material_service import MaterialService
 from app.services.summary_service import SummaryService
@@ -55,9 +56,12 @@ def edit(material_id=None):
             status = 400
         else:
             flash("Document saved.", "success")
+            if fragment_requested():
+                return form_saved()
             return redirect(url_for("materials.open_document", material_id=material_id))
     return render_template("materials/upload.html", material=material, archive=archive,
-                           folders=ArchiveRepository.find_all(user_id) if material else []), status
+                           folders=ArchiveRepository.find_all(user_id) if material else [],
+                           dialog=fragment_requested()), status
 
 
 @materials_bp.get("/<int:material_id>")
@@ -66,18 +70,26 @@ def open_document(material_id):
     material = _owned_material(material_id)
     archive = owned_archive(material.archive_id)
     pages, problem = [], None
+    pdf = material.mime_type == "application/pdf"
+    pdf_available = False
     try:
-        pages = extract_pages(MaterialService.storage_path(material.stored_filename))
+        path = MaterialService.storage_path(material.stored_filename)
+        if not path.is_file():
+            raise ValueError("The stored document is unavailable.")
+        pdf_available = pdf
+        pages = extract_pages(path)
     except ValueError as error:
         problem = str(error)
-    return render_template("materials/reader.html", material=material, archive=archive, pages=pages, problem=problem), {
+    return render_template("materials/reader.html", material=material, archive=archive, pages=pages, problem=problem,
+                           pdf=pdf, pdf_available=pdf_available, dialog=fragment_requested(), wide_dialog=True), {
         "Cache-Control": "private, no-store",
     }
 
 
 @materials_bp.get("/<int:material_id>/download")
+@materials_bp.get("/<int:material_id>/inline", defaults={"inline": True}, endpoint="inline_pdf")
 @archive_access
-def download(material_id):
+def download(material_id, inline=False):
     material = _owned_material(material_id)
     owned_archive(material.archive_id)
     try:
@@ -86,9 +98,13 @@ def download(material_id):
         abort(404)
     if not path.is_file():
         abort(404)
-    response = send_file(path, as_attachment=True, download_name=material.original_filename, mimetype="application/pdf")
+    if inline and material.mime_type != "application/pdf":
+        abort(404)
+    response = send_file(path, as_attachment=not inline, download_name=material.original_filename,
+                         mimetype=material.mime_type)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'self'; object-src 'none'"
     return response
 
 
@@ -147,4 +163,4 @@ def delete_summary(material_id):
     except ValueError as error:
         abort(409, description=str(error))
     flash("Summary removed.", "success")
-    return redirect(url_for("archives.detail", archive_id=material.archive_id, section="summaries"))
+    return redirect(_documents_url(material.archive_id))

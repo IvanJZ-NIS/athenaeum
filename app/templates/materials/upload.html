@@ -1,9 +1,12 @@
-{% extends "workspace.html" %}
-{% block title %}{{ 'Edit document' if material else 'Upload PDF' }}{% endblock %}
+{% extends "modal_fragment.html" if dialog else "workspace.html" %}
+{% block title %}{{ 'Edit document' if material else 'Upload document' }}{% endblock %}
+{% block dialog_title %}{{ 'Edit document' if material else 'Upload document' }}{% endblock %}
 {% block content %}
+  {% if not dialog %}
   {% include "archives/_breadcrumbs.html" %}
-  <h1>{{ 'Edit document' if material else 'Upload PDF' }}</h1>
+  <h1>{{ 'Edit document' if material else 'Upload document' }}</h1>
   {% include "_workspace_messages.html" %}
+  {% endif %}
   <form method="POST" {% if not material %}enctype="multipart/form-data"{% endif %}>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="title">Document title</label>
@@ -12,10 +15,11 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" maxlength="3000">{{ request.form.get('description', (material.description or '') if material else '') }}</textarea>
     {% if not material %}
-      <label for="document">PDF document (up to {{ config.MAX_FILE_SIZE // (1024 * 1024) }} MB)</label>
-      <input id="document" type="file" name="document" accept=".pdf,application/pdf" required>
+      <label for="document">PDF, Markdown, DOCX or PPTX (up to {{ config.MAX_FILE_SIZE // (1024 * 1024) }} MB)</label>
+      {% if request.method == 'POST' %}<p>Choose the file again before retrying.</p>{% endif %}
+      <input id="document" type="file" name="document" accept=".pdf,.md,.docx,.pptx" required>
     {% endif %}
     <button type="submit">{{ 'Save changes' if material else 'Upload document' }}</button>
   </form>
-  <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>
+  {% if not dialog %}<a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section='documents') }}">Back to documents</a>{% endif %}
 {% endblock %}

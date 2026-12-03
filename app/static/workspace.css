@@ -145,3 +145,16 @@ main > form input[type="checkbox"], main > form input[type="radio"] { width: aut
 .agora-controls[hidden], .agora-card[hidden] { display:none; }
 .agora-card { margin-top:.55rem; }
 .agora-card p { margin:.3rem 0; }
+.entry-dialog-wide { width:min(100% - 1.5rem,70rem); }
+.document-pdf { display:block; width:100%; height:64vh; margin-block:1rem; border:1px solid var(--rule); }
+.folder-swatches { display:flex; flex-wrap:wrap; gap:.45rem; }
+.folder-swatches[hidden], [data-color-picker][hidden] { display:none; }
+.folder-swatches button { background:var(--swatch); width:2rem; height:2rem; padding:0; border-color:var(--rule); }
+.folder-swatches button[aria-pressed=true] { outline:2px solid var(--olive); outline-offset:2px; }
+.agora-cover { position:relative; display:grid; align-items:end; overflow:hidden; min-height:13rem; border-radius:.3rem; background:#403428; isolation:isolate; }
+.agora-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 27%; opacity:.64; z-index:-2; }
+.agora-cover::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(transparent 10%,#241b15ee 72%); }
+.agora-cover-copy { padding:.9rem; color:#fff3d6; }
+.agora-cover h3 a { color:inherit; }
+.agora-card > .agora-controls { justify-content:space-between; padding-top:.45rem; }
+.study-datetime-fields input[type="datetime-local"] { accent-color:var(--olive); color:var(--theme-ink,#28211c); }

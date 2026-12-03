@@ -1,9 +1,10 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% from "study/_controls.html" import item_fields %}
 {% block title %}Generate {{ 'quiz questions' if quiz else 'flashcards' }}{% endblock %}
-{% block study_content %}
-<h1>Generate {{ 'quiz questions' if quiz else 'flashcards' }}</h1>
-<p>Local extractive drafts turn sentences from your source into fill-in-the-blank questions. Review each draft before saving.</p>
+{% block dialog_title %}Generate {{ 'quiz questions' if quiz else 'flashcards' }}{% endblock %}
+{% block content %}{% if not dialog %}{% include "_workspace_messages.html" %}{% endif %}
+{% if not dialog %}<h1>Generate {{ 'quiz questions' if quiz else 'flashcards' }}</h1>{% endif %}
+<p>Local extractive drafts use your source text to create definition and term questions. Review each draft before saving.</p>
 {% if not enabled %}
   <p class="archive-empty">Local study generation is disabled.</p>
 {% elif candidates %}
@@ -21,7 +22,7 @@
     {% for candidate in candidates %}
       {% set prefix = 'item' ~ loop.index0 ~ '_' %}
       <fieldset class="study-candidate">
-        <legend>Draft {{ loop.index }}{% if pages[loop.index0] %} · PDF page {{ pages[loop.index0] }}{% endif %}</legend>
+        <legend>Draft {{ loop.index }}{% if pages[loop.index0] %} · {{ locations[loop.index0] or ('PDF page ' ~ pages[loop.index0]) }}{% endif %}</legend>
         {{ item_fields(candidate, quiz, prefix) }}
         <label><input type="checkbox" name="{{ prefix }}remove" value="yes" {% if candidate.removed %}checked{% endif %}> Remove from approved questions</label>
       </fieldset>
@@ -29,7 +30,7 @@
     {% if targets %}<button type="submit" name="action" value="approve" formnovalidate>Save approved questions</button>
     {% else %}<p>Create a {{ 'quiz' if quiz else 'deck' }} to save drafts.</p>{% endif %}
   </form>
-  <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode=mode) }}">Discard preview</a>
+  <a {% if dialog %}data-entry-step{% endif %} href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode=mode) }}">Discard preview</a>
 {% elif sources.values() | select | list %}
   <form method="POST" class="study-fields">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -47,7 +48,7 @@
     <button type="submit" name="action" value="preview">Preview drafts</button>
   </form>
 {% else %}
-  <p class="archive-empty">Add a PDF, folio, or summary to this archive to use local generation.</p>
+  <p class="archive-empty">Add a document, folio, or summary to this archive to use local generation.</p>
 {% endif %}
-<p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=mode) }}">Return to {{ 'quizzes' if quiz else 'flashcard decks' }} for manual creation</a></p>
+{% if not dialog %}<p><a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=mode) }}">Return to {{ 'quizzes' if quiz else 'flashcard decks' }} for manual creation</a></p>{% endif %}
 {% endblock %}

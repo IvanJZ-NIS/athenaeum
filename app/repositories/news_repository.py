@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from app.database import get_db
 from app.repositories.study_repositories import learner_transaction
-from app.repositories.study_repository import select, write
+from app.repositories.study_repository import has_column, select, write
 
 
 class NewsRepository:
@@ -67,7 +67,7 @@ class NewsRepository:
     @staticmethod
     def followed_item(user_id, item_id):
         return select("""
-            SELECT i.title,i.url,s.source_key,s.feed_url
+            SELECT i.title,i.url,s.source_key,s.feed_url,s.category
             FROM user_news_sources p JOIN news_sources s USING (source_id)
             JOIN news_items i USING (source_id)
             WHERE p.user_id=%s AND p.is_enabled=TRUE AND s.is_active=TRUE AND i.item_id=%s
@@ -88,13 +88,14 @@ class NewsRepository:
 
     @staticmethod
     def bookmarks(user_id, limit=50):
-        return select("""
-            SELECT bookmark_id,title,url,created_at FROM news_bookmarks
+        category = "category" if has_column("news_bookmarks", "category") else "NULL AS category"
+        return select(f"""
+            SELECT bookmark_id,title,url,created_at,{category} FROM news_bookmarks
             WHERE user_id=%s ORDER BY created_at DESC,bookmark_id DESC LIMIT %s
         """, (user_id, limit))
 
     @staticmethod
-    def save_bookmark(user_id, title, url, key):
+    def save_bookmark(user_id, title, url, key, category=None):
         with learner_transaction(user_id):
             existing = select("SELECT 1 FROM news_bookmarks WHERE user_id=%s AND url_key=%s", (user_id, key), one=True)
             if not existing and select("SELECT COUNT(*) AS total FROM news_bookmarks WHERE user_id=%s",
@@ -104,6 +105,19 @@ class NewsRepository:
                 INSERT INTO news_bookmarks (user_id,title,url,url_key) VALUES (%s,%s,%s,%s)
                 ON DUPLICATE KEY UPDATE title=%s
             """, (user_id, title, url, key, title))
+            if category and has_column("news_bookmarks", "category"):
+                write("UPDATE news_bookmarks SET category=COALESCE(category,%s) WHERE user_id=%s AND url_key=%s",
+                      (category, user_id, key))
+
+    @staticmethod
+    def categorize(user_id, bookmark_id, category):
+        with learner_transaction(user_id):
+            if not select("SELECT 1 FROM news_bookmarks WHERE user_id=%s AND bookmark_id=%s",
+                          (user_id, bookmark_id), one=True):
+                return False
+            write("UPDATE news_bookmarks SET category=%s WHERE user_id=%s AND bookmark_id=%s",
+                  (category, user_id, bookmark_id))
+            return True
 
     @staticmethod
     def delete_bookmark(user_id, bookmark_id):
@@ -134,8 +148,11 @@ class NewsRepository:
             with db.cursor() as cursor:
                 cursor.execute("""
                     UPDATE news_sources SET last_fetched_at=%s WHERE source_id=%s AND is_active=TRUE
-                    AND (last_fetched_at IS NULL OR last_fetched_at <= %s)
-                """, (now, source_id, now - timedelta(minutes=15)))
+                    AND (last_fetched_at IS NULL
+                         OR (last_fetched_at <= %s AND (last_successful_fetch_at IS NULL
+                             OR last_successful_fetch_at < last_fetched_at))
+                         OR last_fetched_at <= %s)
+                """, (now, source_id, now - timedelta(minutes=1), now - timedelta(minutes=15)))
                 claimed = cursor.rowcount == 1
             db.commit()
             return claimed

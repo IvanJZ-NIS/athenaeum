@@ -1,17 +1,22 @@
-{% extends "study/base.html" %}
+{% extends "modal_fragment.html" if dialog else "study/base.html" %}
 {% from "study/_controls.html" import item_fields %}
 {% set label = 'question' if quiz else 'flashcard' %}
 {% block title %}{{ 'Edit' if editing else 'Create' }} {{ label }}{% endblock %}
-{% block study_content %}
+{% block dialog_title %}{{ 'Edit' if editing else 'Create' }} {{ label }}{% endblock %}
+{% block content %}
+{% if not dialog %}{% include "_workspace_messages.html" %}
 <h1>{{ 'Edit' if editing else 'Create' }} {{ label }}</h1>
+{% endif %}
 <p class="archive-meta">{{ parent }}</p>
 <form method="POST" class="study-fields">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {{ item_fields(card, quiz) }}
+  {% if topic_ready %}<label for="topic">Question topic (optional)</label><input id="topic" name="topic" maxlength="100" value="{{ card.topic or '' }}">{% endif %}
   {% if editing and not quiz %}
     <label class="study-check"><input type="checkbox" name="reset" value="yes"> Reset the schedule if this edit changes the meaning.</label>
     <p class="archive-meta">By default, edits keep the current schedule. A reset makes the card new and keeps earlier review history.</p>
   {% endif %}
   <button type="submit">Save {{ label }}</button>
 </form>
+{% if dialog and quiz_data %}<a data-entry-step href="{{ url_for('quizzes.quiz', quiz_id=quiz_data.quiz_id) }}">Back to question list</a>{% endif %}
 {% endblock %}

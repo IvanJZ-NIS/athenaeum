@@ -1,5 +1,6 @@
 {% extends "modal_fragment.html" if dialog else "workspace.html" %}
 {% block title %}{{ 'Edit archive' if archive else 'Create archive' }}{% endblock %}
+{% block dialog_title %}{{ 'Edit archive' if archive else 'Create archive' }}{% endblock %}
 {% block content %}
   {% if not dialog %}
     {% include "archives/_breadcrumbs.html" %}
@@ -9,7 +10,7 @@
   {% set color = request.form.get('color', archive.color if archive else '#5E2819') %}
   {% set custom = request.form.get('custom_color', color if color not in presets.values() else '') %}
   {% set subject_id = request.form.get('subject_id', archive.subject_id if archive and archive.subject_id else '') %}
-  <form method="POST">
+  <form method="POST" data-folder-color>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="name">Folder name</label>
     <input id="name" name="name" maxlength="150" required value="{{ request.form.get('name', archive.name if archive else '') }}">
@@ -39,6 +40,13 @@
     <select id="color" name="color">
       {% for name, hex in presets.items() %}<option value="{{ hex }}" {% if color == hex %}selected{% endif %}>{{ name }} · {{ hex }}</option>{% endfor %}
     </select>
+    <div class="folder-swatches" hidden aria-label="Folder color presets">
+      {% for name, hex in presets.items() %}
+        <button type="button" data-color-swatch="{{ hex }}" style="--swatch:{{ hex }}" aria-label="{{ name }}" aria-pressed="false"></button>
+      {% endfor %}
+    </div>
+    <label for="folder_picker" data-color-picker hidden>Choose a custom color</label>
+    <input id="folder_picker" data-color-picker type="color" value="{{ custom if custom|length == 7 else color }}" hidden>
     <label for="custom_color">Custom hex color (optional)</label>
     <input id="custom_color" name="custom_color" maxlength="7" pattern="#[0-9a-fA-F]{6}" placeholder="#5E2819" value="{{ custom }}">
     <button type="submit">Save archive</button>

@@ -65,13 +65,24 @@ def test_modal_endpoints_preserve_input_and_use_existing_writes(app):
     assert len(result) == 1 and result[0]["started_at"].hour == 15 and result[0]["active_seconds"] == 2700
 
 
-def test_featured_save_survives_cache_removal(app):
+def test_featured_save_survives_cache_removal(app, monkeypatch):
+    from app.services.feed_fetch_service import APPROVED_FEEDS
+    from app.services.news_service import NewsService
+
+    monkeypatch.setattr(NewsService, "refresh_source", lambda source: 0)
     client, other = app.test_client(), app.test_client()
     for learner in (client, other):
         login(learner, register(learner))
-    source, = rows(app, "SELECT source_id FROM news_sources WHERE source_key='nasa-news'")
-    source_id = source["source_id"]
     suffix = uuid4().hex
+    source_key = "test-" + suffix
+    feed_url = "https://example.com/feed/" + suffix
+    monkeypatch.setitem(APPROVED_FEEDS, source_key, feed_url)
+    with app.app_context(), get_db().cursor() as cursor:
+        cursor.execute("""INSERT INTO news_sources(source_key,name,source_type,website_url,feed_url,category)
+                           VALUES (%s,'Test publisher','RSS','https://example.com',%s,'Science')""",
+                       (source_key, feed_url))
+        source_id = cursor.lastrowid
+        get_db().commit()
     submit(client, f"/agora/source/{source_id}", {"enabled": "yes"}, form="/agora/")
     with app.app_context(), get_db().cursor() as cursor:
         for title, date_value, url in (("Older dispatch", "2026-11-30", "https://example.com/day77-old"),
@@ -95,6 +106,12 @@ def test_featured_save_survives_cache_removal(app):
     assert b"Older dispatch" in client.get("/dashboard").data
     assert b"Newest dispatch" in client.get("/agora/").data
     assert b"Newest dispatch" not in other.get("/agora/").data
+    category_url = f"/agora/bookmark/{bookmarked['bookmark_id']}/category"
+    assert b"Newest dispatch" in client.get("/agora/?reading_category=Science").data
+    assert submit(other, category_url, {"category": "Science"}, form="/agora/").status_code == 404
+    assert submit(client, category_url, {"category": ""}, form="/agora/").status_code == 302
+    assert b"Newest dispatch" in client.get("/agora/?reading_category=_unclassified").data
+    assert b"Newest dispatch" not in client.get("/agora/?reading_category=Science").data
     assert submit(client, f"/agora/bookmark/{bookmarked['bookmark_id']}/delete", form="/agora/").status_code == 302
     assert b"Newest dispatch" not in client.get("/agora/").data
 

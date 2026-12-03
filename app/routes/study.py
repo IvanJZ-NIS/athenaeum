@@ -133,8 +133,7 @@ def transition(session_id, action):
     if action == "cancel" and request.form.get("confirm") != "yes":
         abort(400, description="Confirm cancellation first.")
     try:
-        status = StudyService.transition(g.user.user_id, session_id, _revision(), targets[action],
-                                         request.form.get("reflection"))
+        status = StudyService.transition(g.user.user_id, session_id, _revision(), targets[action])
     except ValueError as error:
         flash(str(error), "error")
         return redirect(tracker_url)
@@ -161,6 +160,18 @@ def detail(session_id):
     labels = ClassificationRepository.session_labels(g.user.user_id, session_id) if classifications_ready() else []
     return render_template("planner/detail.html", record=record, zone=g.planner_zone,
                            segments=Sessions.segments(g.user.user_id, session_id), session_labels=labels)
+
+
+@study_bp.post("/<int:session_id>/reflection")
+@planner_access
+def reflection(session_id):
+    _owned(session_id)
+    try:
+        StudyService.save_reflection(g.user.user_id, session_id, _revision(), request.form.get("reflection"))
+        flash("Reflection saved.", "success")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("study.detail", session_id=session_id, _anchor="session-reflection"))
 
 
 @study_bp.route("/manual", methods=["GET", "POST"])

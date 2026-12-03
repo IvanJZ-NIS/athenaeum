@@ -5,7 +5,7 @@
     <p class="archive-meta">{{ task.subject_name or 'Personal task' }} · {{ task.priority }} priority · {{ task.due_date or 'No deadline' }} · {{ task.status }}
     {% if (today and task.due_date and task.due_date < today and not task.is_completed) or (not today and task.is_overdue) %} · <strong>Overdue</strong>{% endif %}</p>
     {% if task.description %}<p>{{ task.description }}</p>{% endif %}
-    <form method="POST" action="{{ url_for('tasks.update_status', task_id=task.task_id) }}">
+    <form method="POST" {% if today %}data-workspace-action{% endif %} action="{{ url_for('tasks.update_status', task_id=task.task_id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {% if in_archive %}<input type="hidden" name="return_archive" value="yes">{% endif %}
       <select name="status" aria-label="Status for {{ task.title }}">

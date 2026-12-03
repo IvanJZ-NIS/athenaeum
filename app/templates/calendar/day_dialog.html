@@ -1,0 +1,9 @@
+{% extends "modal_fragment.html" %}
+{% from "components/daily_agenda.html" import daily_agenda with context %}
+{% block dialog_title %}{{ calendar.selected.strftime('%A, %B %d, %Y') }}{% endblock %}
+{% block content %}
+  {% if can_create %}
+  <p><a class="archive-button" data-entry-step href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat(), archive_id=filters.archive_id, label_id=filters.label_id) }}">New entry on this date</a></p>
+  {% endif %}
+  {{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected], false, true) }}
+{% endblock %}

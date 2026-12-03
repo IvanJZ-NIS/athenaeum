@@ -3,6 +3,7 @@
 {% from "study/_controls.html" import generation_links, review_button with context %}
 {% block title %}{{ archive.name }}{% endblock %}
 {% block content %}
+<div data-entry-refresh-region="archive-workspace">
   {% include "archives/_breadcrumbs.html" %}
   {% include "_workspace_messages.html" %}
   <header class="archive-hero" style="--folder-color: {{ archive.color }}">
@@ -14,16 +15,15 @@
     {% for item in tags %}<li style="--label-color: {{ item.color }}">{{ item.name }}</li>{% endfor %}
   </ul>{% endif %}
   {% if archive.is_archived %}<p class="archive-meta">Restore this archive to add, move, or edit its content.</p>{% endif %}
-  <nav class="archive-sections" aria-label="Archive sections">
+  <nav id="archive-sections" class="archive-sections" aria-label="Archive sections">
     {% for key, label in sections.items() %}
-      <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=key) }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ url_for('archives.detail', archive_id=archive.archive_id, section=key, _anchor='archive-sections') }}" {% if section == key %}aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
   {% if section == 'overview' %}
     <dl class="archive-counts">
       <div><dt>Documents</dt><dd>{{ archive.document_count }}</dd></div>
       <div><dt>Folios</dt><dd>{{ archive.note_count }}</dd></div>
-      <div><dt>Summaries</dt><dd>{{ archive.summary_count }}</dd></div>
     </dl>
     {% if study_counts is defined %}
       <h2>Active Recall</h2>
@@ -37,20 +37,6 @@
     {% include "materials/index.html" %}
   {% elif section == 'notes' %}
     {% include "notes/index.html" %}
-  {% elif section == 'summaries' %}
-    <h2>Document summaries</h2>
-    {% for item in summaries %}
-      <article>
-        <h3><a href="{{ url_for('materials.summary', material_id=item.material_id) }}">{{ item.body.title }}</a></h3>
-        <p>{{ item.source_title }}</p>
-        <p class="archive-meta">Updated {{ (item.updated_at|local_time).strftime('%b %d, %Y') }} · {{ 'Local extractive' if item.provider == 'local-extractive' else 'Manual' }}</p>
-        {% if recall_ready and not archive.is_archived %}
-          <div class="archive-links">{{ generation_links(archive.archive_id, 'summary:' ~ item.summary_id) }}</div>
-        {% endif %}
-      </article>
-    {% else %}
-      <p class="archive-empty">No approved summaries yet. Open a document to write one or preview a local extractive draft.</p>
-    {% endfor %}
   {% elif section == 'flashcards' %}
     <h2>Flashcard decks</h2>
     {% if not recall_ready %}
@@ -59,8 +45,8 @@
       {% if not archive.is_archived %}
         <div class="study-actions">
           <a class="archive-button" href="{{ url_for('flashcards.edit_deck', archive_id=archive.archive_id) }}">Create deck</a>
-          <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='flashcards') }}">Generate flashcards</a>
-          {{ review_button('Review this archive', archive_id=archive.archive_id) }}
+          <a data-entry-dialog="Generate study questions" data-entry-refresh href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='flashcards') }}">Generate flashcards</a>
+          <a class="archive-button" data-entry-dialog="Review All Flashcards" href="{{ url_for('dialectics.setup', archive_id=archive.archive_id) }}">Review All Flashcards</a>
         </div>
       {% endif %}
       {% for deck in decks %}
@@ -78,14 +64,15 @@
       {% if not archive.is_archived %}
         <div class="study-actions">
           <a class="archive-button" href="{{ url_for('quizzes.edit_quiz', archive_id=archive.archive_id) }}">Create quiz</a>
-          <a href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='quizzes') }}">Generate quiz questions</a>
+          <a data-entry-dialog="Generate study questions" data-entry-refresh href="{{ url_for('study_generation.draft', archive_id=archive.archive_id, mode='quizzes') }}">Generate quiz questions</a>
         </div>
       {% endif %}
       {% for quiz in quizzes %}
-        <article><h3><a href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">{{ quiz.title }}</a></h3>
+        <article><div class="archive-heading"><h3>{{ quiz.title }}</h3>
+          {% if not archive.is_archived %}<a data-entry-dialog="Edit quiz" data-entry-refresh href="{{ url_for('quizzes.quiz', quiz_id=quiz.quiz_id) }}">Edit quiz</a>{% endif %}</div>
           <p class="archive-meta">{{ quiz.question_count }} questions{% if quiz.best_score is not none %} · Best {{ quiz.best_score }}%{% endif %}</p>
           <div class="study-actions">
-            {% if quiz.question_count and not archive.is_archived %}<a href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>{% endif %}
+            {% if quiz.question_count and not archive.is_archived %}<a data-entry-dialog="Take quiz" data-entry-refresh href="{{ url_for('quizzes.take', quiz_id=quiz.quiz_id) }}">Take quiz</a>{% endif %}
             <a href="{{ url_for('quizzes.history', quiz_id=quiz.quiz_id) }}">View quiz history</a>
           </div>
         </article>
@@ -98,4 +85,5 @@
     {% if archive_planner_ready %}{% include "calendar/_workspace.html" %}
     {% else %}<p>Apply migrations 008 and 009 to open this archive’s Planner.</p>{% endif %}
   {% endif %}
+</div>
 {% endblock %}

@@ -1,23 +1,31 @@
 {% from "study/_controls.html" import generation_links %}
 <div class="archive-heading">
   <h2>Documents &amp; Modules</h2>
-  {% if not archive.is_archived %}<a class="archive-button" href="{{ url_for('materials.edit', archive_id=archive.archive_id) }}">Upload PDF</a>{% endif %}
+  {% if not archive.is_archived %}<a class="archive-button" data-entry-dialog="Upload document" data-entry-refresh href="{{ url_for('materials.edit', archive_id=archive.archive_id) }}">Upload document</a>{% endif %}
 </div>
 {% for document in documents %}
   <article>
-    <h3><a href="{{ url_for('materials.open_document', material_id=document.material_id) }}">{{ document.title }}</a></h3>
-    <p class="archive-meta">{{ document.original_filename }} · PDF · {{ document.size_label }} · Uploaded {{ (document.created_at|local_time).strftime('%b %d, %Y') }}</p>
+    <h3><a data-entry-dialog="Document preview" href="{{ url_for('materials.open_document', material_id=document.material_id) }}">{{ document.title }}</a></h3>
+    <p class="archive-meta">{{ document.original_filename }} · {{ document.size_label }} · Uploaded {{ (document.created_at|local_time).strftime('%b %d, %Y') }}</p>
     {% if document.description %}<p>{{ document.description }}</p>{% endif %}
-    <p class="archive-meta">{{ 'Summary available' if document.summary_id else 'No summary yet' }}</p>
+    {% set approved = summaries.get(document.material_id) %}
+    {% if approved %}
+      <details><summary>Read approved summary · {{ 'Local extractive' if approved.provider == 'local-extractive' else 'Manual' }}</summary>
+        <h4>{{ approved.body.title }}</h4><p class="archive-document-text">{{ approved.body.overview }}</p>
+        {% for label, values in [('Key concepts', approved.body.key_concepts), ('Definitions', approved.body.definitions), ('Takeaways', approved.body.takeaways)] if values %}
+          <h4>{{ label }}</h4><ul>{% for item in values %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endfor %}
+        {% if approved.body.source_references %}<p class="archive-meta">Source sections · {{ approved.body.source_references|join(', ') }}</p>{% endif %}
+      </details>
+    {% endif %}
     <div class="archive-links">
-      <a href="{{ url_for('materials.open_document', material_id=document.material_id) }}">Open document</a>
       <a href="{{ url_for('materials.download', material_id=document.material_id) }}">Download</a>
-      {% if not archive.is_archived or document.summary_id %}<a href="{{ url_for('materials.summary', material_id=document.material_id) }}">{{ 'View summary' if document.summary_id else 'Summarize' }}</a>{% endif %}
+      {% if not archive.is_archived %}<a href="{{ url_for('materials.summary', material_id=document.material_id) }}">{{ 'Edit or regenerate summary' if approved else 'Create or generate summary' }}</a>{% endif %}
       {% if not archive.is_archived %}<a href="{{ url_for('materials.edit', material_id=document.material_id) }}">Edit or move</a>{% endif %}
       {% if recall_ready and not archive.is_archived %}{{ generation_links(archive.archive_id, 'document:' ~ document.material_id) }}{% endif %}
     </div>
     {% if not archive.is_archived %}
-      <form method="POST" action="{{ url_for('materials.delete', material_id=document.material_id) }}" onsubmit="return confirm('Remove this PDF and its summary?')">
+      <form method="POST" action="{{ url_for('materials.delete', material_id=document.material_id) }}" onsubmit="return confirm('Remove this document and its summary?')">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">Remove document</button>
       </form>

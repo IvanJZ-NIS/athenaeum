@@ -29,7 +29,8 @@
         {% include "components/news_feed.html" %}
         {% if heatmap %}{% include "components/study_heatmap.html" %}{% endif %}
       </div>
-      <aside class="desk-planner" aria-label="Planner and obligations">
+      <aside class="desk-planner" aria-label="Planner and obligations" data-entry-refresh-region="desk-planner">
+        <p role="status" data-workspace-status hidden></p>
         <section id="desk-planner">
           <div class="desk-heading">
             <h2>The Planner</h2>
@@ -39,7 +40,7 @@
             {% from "components/calendar_grid.html" import calendar_grid %}
             {% from "components/daily_agenda.html" import daily_agenda %}
             {{ calendar_grid(calendar, today, 'main.dashboard', planner_params, 'desk-planner', true) }}
-            <p><a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat()) }}" data-entry-dialog="New Planner Entry">New entry</a></p>
+            <p><a class="archive-button" href="{{ url_for('calendar.new_entry', date=calendar.selected.isoformat()) }}" data-entry-dialog="New Planner Entry" data-entry-refresh>New entry</a></p>
             {{ daily_agenda(calendar.selected, calendar.agenda[calendar.selected]|rejectattr('source', 'equalto', 'study')|list) }}
           {% else %}
             <p class="archive-empty"><a href="{{ url_for('calendar.index') }}">Complete Planner database setup</a> to see your calendar and study activity here.</p>

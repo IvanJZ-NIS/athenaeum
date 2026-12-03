@@ -3,7 +3,7 @@ import json
 from datetime import timedelta
 
 from app.models.flashcard_deck import CardCounts
-from app.repositories.study_repository import select, write
+from app.repositories.study_repository import has_column, select, write
 
 
 class FlashcardRepository:
@@ -13,7 +13,8 @@ class FlashcardRepository:
         WHERE c.user_id=%s
     """
     DECKS = """
-        SELECT d.*, a.name AS archive_name, a.color, a.is_archived
+        SELECT d.*, a.name AS archive_name, a.color, a.is_archived,
+            (SELECT COUNT(*) FROM flashcards c WHERE c.user_id=d.user_id AND c.deck_id=d.deck_id) AS card_count
         FROM flashcard_decks d JOIN archives a USING (user_id, archive_id)
         WHERE d.user_id=%s
     """
@@ -59,19 +60,22 @@ class FlashcardRepository:
         else:
             scope = FlashcardRepository.CARDS + " AND d.deck_id=%s"
             params = [user_id, deck_id]
+        scheduled = "c.is_scheduled=TRUE" if has_column("flashcards", "is_scheduled") else "TRUE"
         tomorrow = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
-        row = select("""
-            SELECT COUNT(*) AS total, SUM(c.learning_state='New') AS new,
-                   SUM(c.learning_state IN ('Learning','Relearning')) AS learning,
-                   SUM(c.learning_state<>'New' AND c.due_at<=%s) AS due,
-                   SUM(c.learning_state<>'New' AND c.due_at<%s) AS due_today
+        row = select(f"""
+            SELECT COUNT(*) AS total, SUM({scheduled} AND c.learning_state='New') AS new,
+                   SUM({scheduled} AND c.learning_state IN ('Learning','Relearning')) AS learning,
+                   SUM({scheduled} AND c.learning_state<>'New' AND c.due_at<=%s) AS due,
+                   SUM({scheduled} AND c.learning_state<>'New' AND c.due_at<%s) AS due_today
         """ + scope, [now, tomorrow, *params], one=True)
         return CardCounts.from_row(row)
 
     @staticmethod
-    def eligible(user_id, cutoff, new_limit, *, archive_id=None, deck_id=None, session_key=None):
+    def eligible(user_id, cutoff, new_limit, *, archive_id=None, deck_id=None, session_key=None,
+                 deck_ids=None, shuffle=False):
         """Pick oldest due cards first, breaking ties by primary key."""
         sql, params = FlashcardRepository._scope(user_id, archive_id, deck_id)
+        sql += FlashcardRepository._participating(deck_ids, params)
         sql += """
             AND c.due_at<=%s
             AND (c.learning_state<>'New' OR %s>0)
@@ -79,14 +83,26 @@ class FlashcardRepository:
                 SELECT 1 FROM flashcard_review_logs h
                 WHERE h.user_id=c.user_id AND h.session_key=%s AND h.card_id=c.card_id
             )
-            ORDER BY (c.learning_state='New'), c.due_at, c.card_id LIMIT 1
         """
+        order = "SHA2(CONCAT(%s, ':', c.card_id), 256)" if shuffle else "c.due_at"
+        values = [*params, cutoff, new_limit, session_key]
+        if shuffle:
+            values.append(session_key)
         return select("SELECT c.*, a.archive_id, a.name AS archive_name, a.color, d.name AS deck_name"
-                      + sql, [*params, cutoff, new_limit, session_key], one=True)
+                      + sql + f" ORDER BY (c.learning_state='New'), {order}, c.card_id LIMIT 1", values, one=True)
 
     @staticmethod
-    def queue_size(user_id, cutoff, *, archive_id=None, deck_id=None):
+    def _participating(deck_ids, params):
+        clause = " AND c.is_scheduled=TRUE" if has_column("flashcards", "is_scheduled") else ""
+        if deck_ids:
+            params.extend(deck_ids)
+            clause += " AND c.deck_id IN (" + ",".join(["%s"] * len(deck_ids)) + ")"
+        return clause
+
+    @staticmethod
+    def queue_size(user_id, cutoff, *, archive_id=None, deck_id=None, deck_ids=None):
         sql, params = FlashcardRepository._scope(user_id, archive_id, deck_id)
+        sql += FlashcardRepository._participating(deck_ids, params)
         return select("""
             SELECT COALESCE(SUM(c.learning_state='New'), 0) AS new,
                    COALESCE(SUM(c.learning_state<>'New'), 0) AS due
@@ -111,8 +127,9 @@ class FlashcardRepository:
 
     @staticmethod
     def upcoming(user_id, now, limit=5):
+        scheduled = FlashcardRepository._participating(None, [])
         return select("SELECT c.question, c.due_at, d.deck_id, a.name AS archive_name"
-                      + FlashcardRepository.CARDS + """
+                      + FlashcardRepository.CARDS + scheduled + """
             AND a.is_archived=FALSE AND c.learning_state<>'New' AND c.due_at>%s
             ORDER BY c.due_at, c.card_id LIMIT %s
         """, (user_id, now, limit))
@@ -128,11 +145,30 @@ class FlashcardRepository:
 
     @staticmethod
     def add_card(user_id, deck_id, candidate, now, source=None):
-        return write("""
-            INSERT INTO flashcards (user_id, deck_id, question, answer, explanation, due_at, source_snapshot)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
+        field, value = (", is_scheduled", ", FALSE") if has_column("flashcards", "is_scheduled") else ("", "")
+        return write(f"""
+            INSERT INTO flashcards (user_id, deck_id, question, answer, explanation, due_at, source_snapshot{field})
+            VALUES (%s, %s, %s, %s, %s, %s, %s{value})
         """, (user_id, deck_id, candidate["question"], candidate["answer"], candidate["explanation"],
               now, json.dumps(source) if source else None))
+
+    @staticmethod
+    def practice_cards(user_id, archive_id, deck_ids):
+        sql, params = FlashcardRepository._scope(user_id, archive_id, None)
+        sql += " AND c.deck_id IN (" + ",".join(["%s"] * len(deck_ids)) + ")"
+        schedule = "c.is_scheduled" if has_column("flashcards", "is_scheduled") else "TRUE AS is_scheduled"
+        return select(f"SELECT c.card_id,c.deck_id,c.question,{schedule}" + sql + " ORDER BY c.card_id LIMIT 251",
+                      [*params, *deck_ids])
+
+    @staticmethod
+    def enroll(user_id, card_ids):
+        placeholders = ",".join(["%s"] * len(card_ids))
+        write(f"""
+            UPDATE flashcards c JOIN flashcard_decks d USING (user_id, deck_id)
+            JOIN archives a USING (user_id, archive_id) SET c.is_scheduled=TRUE
+            WHERE c.user_id=%s AND a.is_archived=FALSE AND c.is_scheduled=FALSE
+            AND c.card_id IN ({placeholders})
+        """, (user_id, *card_ids))
 
     @staticmethod
     def save_deck(user_id, archive_id, name, description, deck_id):

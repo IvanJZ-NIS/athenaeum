@@ -11,6 +11,7 @@ from flask import (
 
 from app.utils.decorators import admin_required
 from app.repositories.request_repository import RequestRepository
+from app.repositories.study_repository import select
 
 
 admin_bp = Blueprint(
@@ -48,8 +49,13 @@ def dashboard():
     return render_template(
         "admin/dashboard.html",
         requests=requests,
-        statistics=statistics
-    )
+        statistics=statistics,
+        accounts=select("SELECT role,is_active,COUNT(*) AS total FROM users GROUP BY role,is_active"),
+        learners=select("""
+            SELECT username,display_name,is_active FROM users WHERE role='learner'
+            ORDER BY user_id DESC LIMIT 25
+        """),
+    ), {"Cache-Control": "private, no-store"}
 
 
 @admin_bp.post("/requests/<int:request_id>/review")
